@@ -18,7 +18,7 @@ void main() {
   test('Oturum yoksa yalnızca açık sayfalar', () {
     expect(authRedirect(loggedOut, '/splash'), '/login');
     expect(authRedirect(loggedOut, '/student'), '/login');
-    for (final path in ['/login', '/register', '/device-mismatch', '/settings']) {
+    for (final path in ['/login', '/register', '/device-request', '/settings']) {
       expect(authRedirect(loggedOut, path), isNull, reason: path);
     }
   });
@@ -35,6 +35,9 @@ void main() {
     expect(authRedirect(as(UserRole.admin), '/super'), '/teacher');
     expect(authRedirect(as(UserRole.admin), '/student'), '/teacher');
     expect(authRedirect(as(UserRole.superAdmin), '/teacher'), isNull);
+    expect(authRedirect(as(UserRole.superAdmin), '/teacher/device-requests'), isNull);
+    expect(authRedirect(as(UserRole.admin), '/teacher/device-requests'), isNull);
+    expect(authRedirect(as(UserRole.student), '/teacher/device-requests'), '/student');
     expect(authRedirect(as(UserRole.student), '/settings'), isNull);
   });
 }

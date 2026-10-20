@@ -6,11 +6,12 @@ import '../core/error_messages.dart';
 import '../features/auth/auth_controller.dart';
 import '../l10n/app_localizations.dart';
 
-/// Rol ana sayfaları sonraki fazlarda dolacak; şimdilik karşılama + ayarlar.
+/// Rol ana sayfaları sonraki fazlarda dolacak; şimdilik karşılama + kısayollar.
 class RoleHomePlaceholder extends ConsumerWidget {
-  const RoleHomePlaceholder({super.key, required this.icon});
+  const RoleHomePlaceholder({super.key, required this.icon, this.children = const []});
 
   final IconData icon;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,19 +30,40 @@ class RoleHomePlaceholder extends ConsumerWidget {
         ],
       ),
       body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 72, color: theme.colorScheme.primary),
-            const SizedBox(height: 16),
-            if (user != null) ...[
-              Text(l10n.homeWelcome(user.firstName), style: theme.textTheme.headlineSmall),
-              const SizedBox(height: 4),
-              Text(l10n.roleName(user.role), style: theme.textTheme.bodyLarge),
-            ],
-            const SizedBox(height: 24),
-            Text(l10n.comingSoon, style: theme.textTheme.bodySmall),
-          ],
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Icon(icon, size: 72, color: theme.colorScheme.primary),
+                const SizedBox(height: 16),
+                if (user != null) ...[
+                  Text(
+                    l10n.homeWelcome(user.firstName),
+                    style: theme.textTheme.headlineSmall,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.roleName(user.role),
+                    style: theme.textTheme.bodyLarge,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+                const SizedBox(height: 24),
+                ...children,
+                if (children.isEmpty)
+                  Text(
+                    l10n.comingSoon,
+                    style: theme.textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

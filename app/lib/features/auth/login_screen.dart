@@ -8,6 +8,7 @@ import '../../core/validators.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/error_banner.dart';
 import '../../shared/password_field.dart';
+import '../device_request/device_request_repository.dart';
 import 'auth_controller.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -23,6 +24,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _password = TextEditingController();
   bool _loading = false;
   String? _error;
+  bool _hasPendingRequest = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Uygulama yeniden açıldığında bekleyen cihaz talebine dönüş yolu.
+    ref.read(deviceRequestRepositoryProvider).savedToken.then((token) {
+      if (mounted && token != null) setState(() => _hasPendingRequest = true);
+    });
+  }
 
   @override
   void dispose() {
@@ -42,8 +53,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       // Yönlendirmeyi router yapar.
     } on ApiException catch (e) {
       if (!mounted) return;
-      if (e.code == 'DEVICE_MISMATCH') {
-        context.go('/device-mismatch', extra: e.details['device_request_token']);
+      if (e.code == 'DEVICE_MISMATCH' || e.code == 'DEVICE_REQUEST_PENDING') {
+        context.go('/device-request', extra: e.details['device_request_token']);
         return;
       }
       setState(() => _error = AppLocalizations.of(context).apiError(e));
@@ -91,6 +102,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 32),
+                      if (_hasPendingRequest) ...[
+                        Card.filled(
+                          child: ListTile(
+                            leading: const Icon(Icons.hourglass_top_rounded),
+                            title: Text(l10n.deviceRequestPendingBanner),
+                            trailing: TextButton(
+                              onPressed: () => context.go('/device-request'),
+                              child: Text(l10n.deviceRequestViewStatus),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
                       if (_error != null) ...[ErrorBanner(_error!), const SizedBox(height: 16)],
                       TextFormField(
                         controller: _identifier,

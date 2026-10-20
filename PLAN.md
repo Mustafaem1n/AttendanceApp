@@ -1,6 +1,6 @@
 # 📋 Yoklama — QR Tabanlı Üniversite Yoklama Uygulaması
 
-> **Durum:** Faz 0–1 tamamlandı · Sıradaki: Faz 2
+> **Durum:** Faz 0–2 tamamlandı · Sıradaki: Faz 3
 > **Son güncelleme:** 2026-10-20
 > **İşaretleme:** `- [ ]` yapılmadı · `- [x]` tamamlandı · `- [~]` devam ediyor / kısmen
 
@@ -392,7 +392,7 @@ device_change_requests ek: partial UNIQUE (user_id) WHERE status='pending'
 | GET | `/admin/export?course_id=&section_id=&from=&to=&format=csv\|xlsx` | Matris export |
 
 ### Hata Kodları (istemcide TR/EN çevrilir)
-`VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `TOKEN_EXPIRED`, `TOKEN_INVALID`, `TOKEN_REVOKED`, `EMAIL_TAKEN`, `STUDENT_NO_TAKEN`, `ACCOUNT_DISABLED`, `PLATFORM_NOT_ALLOWED`, `INVALID_CREDENTIALS`, `DEVICE_MISMATCH`, `DEVICE_TAKEN`, `DEVICE_REQUEST_PENDING`, `QR_EXPIRED`, `QR_INVALID`, `SESSION_CLOSED`, `NOT_ENROLLED`, `ALREADY_MARKED`, `SESSION_ALREADY_OPEN`, `SCHEDULE_CONFLICT`, `RATE_LIMITED`
+`VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `TOKEN_EXPIRED`, `TOKEN_INVALID`, `TOKEN_REVOKED`, `EMAIL_TAKEN`, `STUDENT_NO_TAKEN`, `ACCOUNT_DISABLED`, `PLATFORM_NOT_ALLOWED`, `INVALID_CREDENTIALS`, `DEVICE_MISMATCH`, `DEVICE_TAKEN`, `DEVICE_REQUEST_PENDING`, `REQUEST_ALREADY_DECIDED`, `NOT_FOUND`, `QR_EXPIRED`, `QR_INVALID`, `SESSION_CLOSED`, `NOT_ENROLLED`, `ALREADY_MARKED`, `SESSION_ALREADY_OPEN`, `SCHEDULE_CONFLICT`, `RATE_LIMITED`
 
 ---
 
@@ -560,14 +560,16 @@ yoklama/
 > **Faz 1 notları:** Cihaz kilidi yalnızca öğrencilere uygulanır; öğretmenlerin `devices` kaydı yoktur (FCM token'ları için Faz 7'de ayrı çözüm gerekir). Öğrenciler `platform=web` ile giriş yapamaz (`PLATFORM_NOT_ALLOWED`). Hata gövdesi: `{"error": {"code", "message", "details"}}`; `DEVICE_MISMATCH` yanıtında `details.device_request_token` (15 dk) döner.
 
 ### Faz 2 — Cihaz Değişikliği Talebi
-- [ ] `device_request_token` (kısa ömürlü, yalnızca talep oluşturma yetkisi)
-- [ ] `POST /devices/change-requests` (mesaj ≤ 300 karakter, bekleyen talep varsa güncelle)
-- [ ] Talebin hedef öğretmenlerini belirleme (kayıtlı derslerin öğretmenleri / super admin)
-- [ ] `approve` → eski cihazı pasifle, `token_version++`, yeni cihazı bağla (tek transaction)
-- [ ] `reject`
-- [ ] Testler: onay sonrası eski token'ın reddedilmesi, çift onay yarışı
-- [ ] Flutter: "Cihaz Uyuşmazlığı" ekranı + mesaj formu + "beklemede" durumu (periyodik kontrol)
-- [ ] Flutter (öğretmen): Cihaz Talepleri listesi + onay/ret + eski/yeni cihaz karşılaştırması
+- [x] `device_request_token` (kısa ömürlü, yalnızca talep oluşturma yetkisi)
+- [x] `POST /devices/change-requests` (mesaj ≤ 300 karakter, bekleyen talep varsa güncelle)
+- [~] Talebin hedef öğretmenlerini belirleme (kayıtlı derslerin öğretmenleri / super admin) — şimdilik yalnızca super admin; öğretmen koşulu Faz 3'te `visible_students()` içine eklenecek
+- [x] `approve` → eski cihazı pasifle, `token_version++`, yeni cihazı bağla (tek transaction)
+- [x] `reject`
+- [x] Testler: onay sonrası eski token'ın reddedilmesi, çift onay yarışı
+- [x] Flutter: "Cihaz Uyuşmazlığı" ekranı + mesaj formu + "beklemede" durumu (periyodik kontrol)
+- [x] Flutter (öğretmen): Cihaz Talepleri listesi + onay/ret + eski/yeni cihaz karşılaştırması
+
+> **Faz 2 notları:** Girişte verilen `device_request_token` 15 dk geçerlidir; talep gönderilince 7 gün geçerli yeni bir token döner (öğrenci "beklemede" durumunu izleyebilsin, uygulama yeniden açılınca dönebilsin). Token yalnızca verildiği cihazdan (`X-Install-Id`) kullanılabilir. Bekleyen talebi olan cihazdan giriş `DEVICE_REQUEST_PENDING` döner. Onay, yeni cihaz bu arada başka öğrenciye bağlandıysa `DEVICE_TAKEN` (409) ile reddedilir ve talep beklemede kalır. Çift karar `REQUEST_ALREADY_DECIDED` (409). Ek uç: `GET /admin/students/{id}/devices` (FR-16).
 
 ### Faz 3 — Dönem, Ders, Şube, Program
 - [ ] Model + migration: `terms`, `courses`, `sections`, `schedule_slots`, `enrollments`
@@ -577,6 +579,7 @@ yoklama/
 - [ ] Ders/şube güncelleme, silme/arşivleme
 - [ ] `GET /admin/schedule`
 - [ ] Öğrenci: `GET /courses/search?code=`, `POST /enrollments`, `DELETE /enrollments/{id}`, `GET /me/schedule`
+- [ ] Cihaz talebi yetkisi: `services/device_requests.visible_students()` → öğrencinin aktif kaydı olan derslerin öğretmenleri (FR-14); dersi olmayan öğrenci → super admin
 - [ ] Testler
 - [ ] Flutter: **Ders Ekle formu** (Ad*, Kod*, Şube, Derslik, sınır %, ➕/➖ gün-saat satırları)
 - [ ] Flutter: Öğretmen "Derslerim" + şube detayı (öğrenci listesi)

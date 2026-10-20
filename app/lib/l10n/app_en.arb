@@ -10,7 +10,6 @@
   "themeDark": "Dark",
   "languageLabel": "Language",
   "comingSoon": "Coming soon",
-
   "identifierLabel": "Email or student number",
   "passwordLabel": "Password",
   "passwordConfirmLabel": "Confirm password",
@@ -25,21 +24,23 @@
   "registerTitle": "Student Sign Up",
   "registerInfo": "Your account is bound to the first device you sign in on. Changing devices requires teacher approval.",
   "haveAccount": "Already have an account?",
-
   "validationRequired": "This field is required",
   "validationEmail": "Enter a valid email",
   "validationStudentNo": "Letters and digits only, 3-32 characters",
   "validationPasswordLength": "Password must be at least 8 characters",
   "validationPasswordMatch": "Passwords do not match",
-
   "deviceMismatchTitle": "Different device",
   "deviceMismatchBody": "Your account is bound to another device. To sign in on this device, you need approval from your course teacher.",
   "deviceMismatchReinstallHint": "If you deleted and reinstalled the app, this device also counts as a new device.",
-  "deviceRequestAction": "Send device change request",
   "backToLogin": "Back to sign in",
-
   "homeWelcome": "Hello, {name}",
-  "@homeWelcome": {"placeholders": {"name": {"type": "String"}}},
+  "@homeWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "roleStudent": "Student",
   "roleTeacher": "Teacher",
   "roleSuperAdmin": "System administrator",
@@ -47,7 +48,6 @@
   "logoutAction": "Sign out",
   "logoutConfirmBody": "Your account stays bound to this device even after signing out.",
   "cancel": "Cancel",
-
   "errorInvalidCredentials": "Incorrect email/student number or password.",
   "errorDeviceTaken": "This device is bound to another student account. Only one student account can be used per device.",
   "errorDeviceMismatch": "Your account is bound to another device.",
@@ -58,5 +58,70 @@
   "errorSessionExpired": "Your session has expired, please sign in again.",
   "errorValidation": "Please check the information you entered.",
   "errorNetwork": "Could not reach the server. Check your internet connection.",
-  "errorUnknown": "An unexpected error occurred."
+  "errorUnknown": "An unexpected error occurred.",
+  "deviceRequestMessageLabel": "Write a short note to your teacher",
+  "deviceRequestMessageHint": "e.g. My phone broke, I got a new one.",
+  "deviceRequestSend": "Send request",
+  "deviceRequestPendingTitle": "Your request is pending",
+  "deviceRequestPendingBody": "You can sign in on this device once your course teacher approves the request. This screen updates automatically.",
+  "deviceRequestApprovedTitle": "Your request was approved",
+  "deviceRequestApprovedBody": "You can now sign in on this device. Your session on the old device has been closed.",
+  "deviceRequestRejectedTitle": "Your request was rejected",
+  "deviceRequestRejectedBody": "Your teacher did not approve the request. You can update your note and send it again.",
+  "deviceRequestSendAgain": "Send a new request",
+  "deviceRequestEditMessage": "Edit message",
+  "deviceRequestYourMessage": "Your message",
+  "deviceRequestSentAt": "Sent: {date}",
+  "@deviceRequestSentAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceRequestExpired": "Your request session has expired. Sign in again to see the status.",
+  "deviceRequestPendingBanner": "You have a pending device change request.",
+  "deviceRequestViewStatus": "View status",
+  "refresh": "Refresh",
+  "retry": "Try again",
+  "deviceRequestsTitle": "Device requests",
+  "deviceRequestsPending": "Pending",
+  "deviceRequestsAll": "All",
+  "deviceRequestsEmpty": "No pending device requests.",
+  "deviceRequestsEmptyAll": "No device requests yet.",
+  "oldDevice": "Old device",
+  "newDevice": "New device",
+  "noDevice": "No bound device",
+  "approve": "Approve",
+  "reject": "Reject",
+  "approveConfirmTitle": "Approve device change?",
+  "approveConfirmBody": "{name}'s session on the old device will be closed and the account will be bound to the new device.",
+  "@approveConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectConfirmTitle": "Reject the request?",
+  "requestApproved": "Request approved",
+  "requestRejected": "Request rejected",
+  "statusPending": "Pending",
+  "statusApproved": "Approved",
+  "statusRejected": "Rejected",
+  "decidedBy": "{name} · {date}",
+  "@decidedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeviceRequestPending": "The request you sent from this device is pending approval.",
+  "errorRequestAlreadyDecided": "This request has already been decided.",
+  "errorNotFound": "Record not found.",
+  "errorForbidden": "You are not allowed to do this."
 }

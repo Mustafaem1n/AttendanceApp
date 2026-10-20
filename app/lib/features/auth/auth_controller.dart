@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api_error.dart';
 import '../../core/storage.dart';
 import '../../core/token_store.dart';
+import '../device_request/device_request_repository.dart';
 import 'auth_repository.dart';
 import 'user.dart';
 
@@ -37,6 +38,8 @@ class AuthController extends AsyncNotifier<AppUser?> {
     final result = await _repo.login(identifier.trim(), password);
     await _tokens.save(access: result.accessToken, refresh: result.refreshToken);
     await _cacheUser(result.user);
+    // Bu cihaz artık bağlı; eski cihaz talebi takibine gerek yok.
+    await ref.read(deviceRequestRepositoryProvider).clearToken();
     state = AsyncData(result.user);
   }
 

@@ -33,6 +33,15 @@ class ApiException implements Exception {
   String toString() => 'ApiException($code, $statusCode, $message)';
 }
 
+/// Dio hatalarını [ApiException]'a çevirir.
+Future<T> guardApi<T>(Future<T> Function() request) async {
+  try {
+    return await request();
+  } on DioException catch (e) {
+    throw ApiException.fromDio(e);
+  }
+}
+
 extension DioErrorCode on DioException {
   String? get apiCode {
     final data = response?.data;

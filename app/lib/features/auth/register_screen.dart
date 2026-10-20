@@ -54,8 +54,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           );
     } on ApiException catch (e) {
       if (!mounted) return;
-      if (e.code == 'DEVICE_MISMATCH') {
-        context.go('/device-mismatch', extra: e.details['device_request_token']);
+      if (e.code == 'DEVICE_MISMATCH' || e.code == 'DEVICE_REQUEST_PENDING') {
+        context.go('/device-request', extra: e.details['device_request_token']);
         return;
       }
       setState(() => _error = AppLocalizations.of(context).apiError(e));

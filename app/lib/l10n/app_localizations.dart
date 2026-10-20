@@ -285,12 +285,6 @@ abstract class AppLocalizations {
   /// **'Uygulamayı silip yeniden yüklediysen bu cihaz da yeni cihaz sayılır.'**
   String get deviceMismatchReinstallHint;
 
-  /// No description provided for @deviceRequestAction.
-  ///
-  /// In tr, this message translates to:
-  /// **'Cihaz değişikliği talebi gönder'**
-  String get deviceRequestAction;
-
   /// No description provided for @backToLogin.
   ///
   /// In tr, this message translates to:
@@ -410,6 +404,252 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Beklenmeyen bir hata oluştu.'**
   String get errorUnknown;
+
+  /// No description provided for @deviceRequestMessageLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğretmenine kısa bir açıklama yaz'**
+  String get deviceRequestMessageLabel;
+
+  /// No description provided for @deviceRequestMessageHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn. Telefonum bozuldu, yenisini aldım.'**
+  String get deviceRequestMessageHint;
+
+  /// No description provided for @deviceRequestSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talebi gönder'**
+  String get deviceRequestSend;
+
+  /// No description provided for @deviceRequestPendingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talebin onay bekliyor'**
+  String get deviceRequestPendingTitle;
+
+  /// No description provided for @deviceRequestPendingBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dersinin öğretmeni talebini onayladığında bu cihazdan giriş yapabileceksin. Bu ekran otomatik olarak güncellenir.'**
+  String get deviceRequestPendingBody;
+
+  /// No description provided for @deviceRequestApprovedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talebin onaylandı'**
+  String get deviceRequestApprovedTitle;
+
+  /// No description provided for @deviceRequestApprovedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Artık bu cihazdan giriş yapabilirsin. Eski cihazındaki oturum kapatıldı.'**
+  String get deviceRequestApprovedBody;
+
+  /// No description provided for @deviceRequestRejectedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talebin reddedildi'**
+  String get deviceRequestRejectedTitle;
+
+  /// No description provided for @deviceRequestRejectedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğretmenin talebini onaylamadı. Açıklamanı güncelleyip yeniden gönderebilirsin.'**
+  String get deviceRequestRejectedBody;
+
+  /// No description provided for @deviceRequestSendAgain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni talep gönder'**
+  String get deviceRequestSendAgain;
+
+  /// No description provided for @deviceRequestEditMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajı düzenle'**
+  String get deviceRequestEditMessage;
+
+  /// No description provided for @deviceRequestYourMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajın'**
+  String get deviceRequestYourMessage;
+
+  /// No description provided for @deviceRequestSentAt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gönderildi: {date}'**
+  String deviceRequestSentAt(String date);
+
+  /// No description provided for @deviceRequestExpired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talep oturumunun süresi doldu. Durumu görmek için tekrar giriş yap.'**
+  String get deviceRequestExpired;
+
+  /// No description provided for @deviceRequestPendingBanner.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen bir cihaz değişikliği talebin var.'**
+  String get deviceRequestPendingBanner;
+
+  /// No description provided for @deviceRequestViewStatus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durumu gör'**
+  String get deviceRequestViewStatus;
+
+  /// No description provided for @refresh.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenile'**
+  String get refresh;
+
+  /// No description provided for @retry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get retry;
+
+  /// No description provided for @deviceRequestsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz talepleri'**
+  String get deviceRequestsTitle;
+
+  /// No description provided for @deviceRequestsPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen'**
+  String get deviceRequestsPending;
+
+  /// No description provided for @deviceRequestsAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get deviceRequestsAll;
+
+  /// No description provided for @deviceRequestsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen cihaz talebi yok.'**
+  String get deviceRequestsEmpty;
+
+  /// No description provided for @deviceRequestsEmptyAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz cihaz talebi yok.'**
+  String get deviceRequestsEmptyAll;
+
+  /// No description provided for @oldDevice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eski cihaz'**
+  String get oldDevice;
+
+  /// No description provided for @newDevice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni cihaz'**
+  String get newDevice;
+
+  /// No description provided for @noDevice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlı cihaz yok'**
+  String get noDevice;
+
+  /// No description provided for @approve.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onayla'**
+  String get approve;
+
+  /// No description provided for @reject.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddet'**
+  String get reject;
+
+  /// No description provided for @approveConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz değişikliği onaylansın mı?'**
+  String get approveConfirmTitle;
+
+  /// No description provided for @approveConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} adlı öğrencinin eski cihazındaki oturumu kapatılacak ve hesabı yeni cihaza bağlanacak.'**
+  String approveConfirmBody(String name);
+
+  /// No description provided for @rejectConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talep reddedilsin mi?'**
+  String get rejectConfirmTitle;
+
+  /// No description provided for @requestApproved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talep onaylandı'**
+  String get requestApproved;
+
+  /// No description provided for @requestRejected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talep reddedildi'**
+  String get requestRejected;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekliyor'**
+  String get statusPending;
+
+  /// No description provided for @statusApproved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylandı'**
+  String get statusApproved;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddedildi'**
+  String get statusRejected;
+
+  /// No description provided for @decidedBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · {date}'**
+  String decidedBy(String name, String date);
+
+  /// No description provided for @errorDeviceRequestPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihaz için gönderdiğin talep onay bekliyor.'**
+  String get errorDeviceRequestPending;
+
+  /// No description provided for @errorRequestAlreadyDecided.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu talep zaten karara bağlanmış.'**
+  String get errorRequestAlreadyDecided;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt bulunamadı.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem için yetkin yok.'**
+  String get errorForbidden;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

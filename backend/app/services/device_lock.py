@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError
 from app.core.security import create_device_request_token
-from app.models import Device, User
+from app.models import Device, DeviceChangeRequest, DeviceRequestStatus, User
 from app.schemas.auth import DeviceInfo
 
 
@@ -30,16 +30,21 @@ async def bind_or_verify_device(db: AsyncSession, user: User, info: DeviceInfo) 
     if active is not None:
         if active.install_id == info.install_id:
             return active
-        raise AppError(
-            403,
-            "DEVICE_MISMATCH",
-            "Hesabın başka bir cihaza bağlı",
-            {
-                "device_request_token": create_device_request_token(
-                    user.id, info.model_dump(mode="json")
-                )
-            },
+        # Bu cihazdan gönderilmiş bekleyen bir talep varsa istemci doğrudan durumu gösterir.
+        pending = await db.scalar(
+            select(DeviceChangeRequest.id).where(
+                DeviceChangeRequest.user_id == user.id,
+                DeviceChangeRequest.status == DeviceRequestStatus.PENDING,
+                DeviceChangeRequest.new_install_id == info.install_id,
+            )
         )
+        code, message = (
+            ("DEVICE_REQUEST_PENDING", "Cihaz değişikliği talebin onay bekliyor")
+            if pending
+            else ("DEVICE_MISMATCH", "Hesabın başka bir cihaza bağlı")
+        )
+        token = create_device_request_token(user.id, info.model_dump(mode="json"))
+        raise AppError(403, code, message, {"device_request_token": token})
 
     # İlk giriş: cihaz (install_id veya hardware_id) başka bir hesapta aktif mi?
     owner_filter = Device.install_id == info.install_id

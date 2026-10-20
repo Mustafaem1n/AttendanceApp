@@ -1,0 +1,257 @@
+"""Cihaz değişikliği talepleri (FR-14, FR-15, FR-16)."""
+
+from datetime import UTC, datetime
+
+from sqlalchemy import ColumnElement, false, select, text, true
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
+
+from app.core.errors import AppError, forbidden
+from app.core.security import (
+    DEVICE_REQUEST_STATUS_LIFETIME,
+    create_device_request_token,
+    decode_token,
+)
+from app.models import Device, DeviceChangeRequest, DeviceRequestStatus, User, UserRole
+from app.schemas.auth import DeviceInfo
+from app.schemas.devices import (
+    AdminDeviceRequest,
+    CreateDeviceRequest,
+    DeviceSummary,
+    MyDeviceRequest,
+    MyDeviceRequestResponse,
+    StudentSummary,
+)
+
+
+def _not_found() -> AppError:
+    return AppError(404, "NOT_FOUND")
+
+
+# --- Öğrenci tarafı -------------------------------------------------------------------
+
+
+def authorize_request_token(token: str, install_id: str | None) -> tuple[int, DeviceInfo]:
+    """device_request_token'ı doğrular; yalnızca token'ın verildiği cihazdan kullanılabilir."""
+    payload = decode_token(token, "device_request")
+    device = DeviceInfo.model_validate((payload.extra or {}).get("device"))
+    if install_id != device.install_id:
+        raise forbidden("DEVICE_MISMATCH")
+    return payload.sub, device
+
+
+async def _ensure_device_free(db: AsyncSession, user_id: int, device: DeviceInfo) -> None:
+    """Yeni cihaz başka bir öğrencinin aktif cihazı olamaz (FR-12)."""
+    owner = Device.install_id == device.install_id
+    if device.hardware_id:
+        owner = owner | (Device.hardware_id == device.hardware_id)
+    taken = await db.scalar(
+        select(Device.id).where(Device.is_active, Device.user_id != user_id, owner).limit(1)
+    )
+    if taken:
+        raise AppError(409, "DEVICE_TAKEN", "Bu cihaz başka bir öğrenci hesabına bağlı")
+
+
+def _my_request(req: DeviceChangeRequest) -> MyDeviceRequest:
+    return MyDeviceRequest(
+        id=req.id,
+        status=req.status,
+        message=req.message,
+        new_device=DeviceSummary(platform=req.new_platform, model=req.new_model),
+        created_at=req.created_at,
+        decided_at=req.decided_at,
+    )
+
+
+async def create_or_update(
+    db: AsyncSession, token: str, install_id: str | None, body: CreateDeviceRequest
+) -> MyDeviceRequestResponse:
+    user_id, device = authorize_request_token(token, install_id)
+    user = await db.get(User, user_id)
+    if user is None or not user.is_active or not user.is_student:
+        raise forbidden()
+    await _ensure_device_free(db, user_id, device)
+
+    values = {
+        "new_install_id": device.install_id,
+        "new_hardware_id": device.hardware_id,
+        "new_platform": device.platform,
+        "new_model": device.model,
+        "new_fcm_token": body.fcm_token,
+        "message": body.message,
+    }
+    # Öğrenci başına tek bekleyen talep: varsa güncellenir (partial unique index üzerinden).
+    stmt = (
+        insert(DeviceChangeRequest)
+        .values(user_id=user_id, **values)
+        .on_conflict_do_update(
+            index_elements=[DeviceChangeRequest.user_id],
+            # Parametreli koşul partial index ile eşleşmez; index tanımındaki literal kullanılmalı.
+            index_where=text("status = 'pending'"),
+            set_={**values, "created_at": datetime.now(UTC)},
+        )
+        .returning(DeviceChangeRequest)
+    )
+    req = (await db.scalars(stmt, execution_options={"populate_existing": True})).one()
+    await db.commit()
+
+    return MyDeviceRequestResponse(
+        request=_my_request(req),
+        device_request_token=create_device_request_token(
+            user_id, device.model_dump(mode="json"), DEVICE_REQUEST_STATUS_LIFETIME
+        ),
+    )
+
+
+async def get_mine(db: AsyncSession, token: str, install_id: str | None) -> MyDeviceRequestResponse:
+    """Bu cihazdan gönderilen en son talep."""
+    user_id, device = authorize_request_token(token, install_id)
+    req = await db.scalar(
+        select(DeviceChangeRequest)
+        .where(
+            DeviceChangeRequest.user_id == user_id,
+            DeviceChangeRequest.new_install_id == device.install_id,
+        )
+        .order_by(DeviceChangeRequest.created_at.desc(), DeviceChangeRequest.id.desc())
+        .limit(1)
+    )
+    return MyDeviceRequestResponse(request=_my_request(req) if req else None)
+
+
+# --- Öğretmen tarafı ------------------------------------------------------------------
+
+
+def visible_students(actor: User) -> ColumnElement[bool]:
+    """`actor`'ün taleplerini görüp karar verebileceği öğrenciler (FR-14).
+
+    Super admin tümünü görür (dersi olmayan öğrencilerin talepleri ona düşer).
+    Öğretmen: öğrencinin kayıtlı olduğu derslerin öğretmeni.
+    TODO(Faz 3): enrollments tablosu gelince öğretmen koşulunu ekle.
+    """
+    if actor.role is UserRole.SUPER_ADMIN:
+        return true()
+    return false()
+
+
+async def list_for_admin(
+    db: AsyncSession, actor: User, status: DeviceRequestStatus | None
+) -> list[AdminDeviceRequest]:
+    student = aliased(User)
+    decider = aliased(User)
+    old = aliased(Device)
+    query = (
+        select(DeviceChangeRequest, student, old, decider)
+        .join(student, student.id == DeviceChangeRequest.user_id)
+        .outerjoin(old, (old.user_id == student.id) & old.is_active)
+        .outerjoin(decider, decider.id == DeviceChangeRequest.decided_by)
+        .where(visible_students(actor))
+        .order_by(DeviceChangeRequest.created_at.desc())
+        .limit(200)
+    )
+    if status is not None:
+        query = query.where(DeviceChangeRequest.status == status)
+
+    result = []
+    for req, stu, old_device, dec in (await db.execute(query)).all():
+        result.append(
+            AdminDeviceRequest(
+                id=req.id,
+                status=req.status,
+                message=req.message,
+                student=StudentSummary.model_validate(stu, from_attributes=True),
+                old_device=DeviceSummary.model_validate(old_device, from_attributes=True)
+                if old_device
+                else None,
+                new_device=DeviceSummary(platform=req.new_platform, model=req.new_model),
+                created_at=req.created_at,
+                decided_at=req.decided_at,
+                decided_by_name=f"{dec.first_name} {dec.last_name}" if dec else None,
+            )
+        )
+    return result
+
+
+async def _lock_pending(db: AsyncSession, actor: User, request_id: int) -> DeviceChangeRequest:
+    req = await db.scalar(
+        select(DeviceChangeRequest)
+        .where(DeviceChangeRequest.id == request_id, visible_students(actor))
+        .with_for_update()
+    )
+    if req is None:
+        raise _not_found()
+    if req.status is not DeviceRequestStatus.PENDING:
+        # İlk karar geçerlidir (FR-14).
+        raise AppError(409, "REQUEST_ALREADY_DECIDED", "Bu talep zaten karara bağlandı")
+    return req
+
+
+async def approve(db: AsyncSession, actor: User, request_id: int) -> None:
+    """Tek transaction: eski cihazı pasifle, token_version++, yeni cihazı bağla (FR-15)."""
+    req = await _lock_pending(db, actor, request_id)
+    # Girişlerle aynı kilit: onay sırasında aynı öğrencinin girişi araya giremez.
+    user = (await db.scalars(select(User).where(User.id == req.user_id).with_for_update())).one()
+
+    await _ensure_device_free(
+        db,
+        user.id,
+        DeviceInfo(
+            install_id=req.new_install_id,
+            hardware_id=req.new_hardware_id,
+            platform=req.new_platform,
+        ),
+    )
+
+    now = datetime.now(UTC)
+    old_devices = await db.scalars(
+        select(Device).where(Device.user_id == user.id, Device.is_active)
+    )
+    for device in old_devices:
+        device.is_active = False
+        device.revoked_at = now
+    await db.flush()  # partial unique index'ler yeni cihazdan önce boşalsın
+
+    db.add(
+        Device(
+            user_id=user.id,
+            install_id=req.new_install_id,
+            hardware_id=req.new_hardware_id,
+            platform=req.new_platform,
+            model=req.new_model,
+            fcm_token=req.new_fcm_token,
+        )
+    )
+    user.token_version += 1  # eski cihazdaki tüm token'lar anında geçersiz
+    req.status = DeviceRequestStatus.APPROVED
+    req.decided_by = actor.id
+    req.decided_at = now
+    try:
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise AppError(409, "DEVICE_TAKEN", "Bu cihaz başka bir öğrenci hesabına bağlı") from exc
+    # TODO(Faz 7): öğrenciye "talebin onaylandı" bildirimi
+
+
+async def reject(db: AsyncSession, actor: User, request_id: int) -> None:
+    req = await _lock_pending(db, actor, request_id)
+    req.status = DeviceRequestStatus.REJECTED
+    req.decided_by = actor.id
+    req.decided_at = datetime.now(UTC)
+    await db.commit()
+    # TODO(Faz 7): öğrenciye "talebin reddedildi" bildirimi
+
+
+async def device_history(db: AsyncSession, actor: User, student_id: int) -> list[Device]:
+    student = await db.scalar(
+        select(User).where(
+            User.id == student_id, User.role == UserRole.STUDENT, visible_students(actor)
+        )
+    )
+    if student is None:
+        raise _not_found()
+    devices = await db.scalars(
+        select(Device).where(Device.user_id == student_id).order_by(Device.bound_at.desc())
+    )
+    return list(devices)

@@ -19,15 +19,7 @@ class AuthRepository {
   final Dio _dio;
   final DeviceIdentity _device;
 
-  Future<T> _call<T>(Future<T> Function() request) async {
-    try {
-      return await request();
-    } on DioException catch (e) {
-      throw ApiException.fromDio(e);
-    }
-  }
-
-  Future<LoginResult> login(String identifier, String password) => _call(() async {
+  Future<LoginResult> login(String identifier, String password) => guardApi(() async {
     final res = await _dio.post<Map<String, dynamic>>(
       '/auth/login',
       data: {'identifier': identifier, 'password': password, ..._device.toJson()},
@@ -46,7 +38,7 @@ class AuthRepository {
     required String studentNo,
     required String email,
     required String password,
-  }) => _call(
+  }) => guardApi(
     () => _dio.post<void>(
       '/auth/register',
       data: {
@@ -59,13 +51,13 @@ class AuthRepository {
     ),
   );
 
-  Future<AppUser> me() => _call(() async {
+  Future<AppUser> me() => guardApi(() async {
     final res = await _dio.get<Map<String, dynamic>>('/auth/me');
     return AppUser.fromJson(res.data!);
   });
 
   Future<void> logout(String refreshToken) =>
-      _call(() => _dio.post<void>('/auth/logout', data: {'refresh_token': refreshToken}));
+      guardApi(() => _dio.post<void>('/auth/logout', data: {'refresh_token': refreshToken}));
 }
 
 final authRepositoryProvider = Provider<AuthRepository>(

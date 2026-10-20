@@ -108,9 +108,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Uygulamayı silip yeniden yüklediysen bu cihaz da yeni cihaz sayılır.';
 
   @override
-  String get deviceRequestAction => 'Cihaz değişikliği talebi gönder';
-
-  @override
   String get backToLogin => 'Girişe dön';
 
   @override
@@ -172,4 +169,137 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorUnknown => 'Beklenmeyen bir hata oluştu.';
+
+  @override
+  String get deviceRequestMessageLabel => 'Öğretmenine kısa bir açıklama yaz';
+
+  @override
+  String get deviceRequestMessageHint => 'Örn. Telefonum bozuldu, yenisini aldım.';
+
+  @override
+  String get deviceRequestSend => 'Talebi gönder';
+
+  @override
+  String get deviceRequestPendingTitle => 'Talebin onay bekliyor';
+
+  @override
+  String get deviceRequestPendingBody =>
+      'Dersinin öğretmeni talebini onayladığında bu cihazdan giriş yapabileceksin. Bu ekran otomatik olarak güncellenir.';
+
+  @override
+  String get deviceRequestApprovedTitle => 'Talebin onaylandı';
+
+  @override
+  String get deviceRequestApprovedBody =>
+      'Artık bu cihazdan giriş yapabilirsin. Eski cihazındaki oturum kapatıldı.';
+
+  @override
+  String get deviceRequestRejectedTitle => 'Talebin reddedildi';
+
+  @override
+  String get deviceRequestRejectedBody =>
+      'Öğretmenin talebini onaylamadı. Açıklamanı güncelleyip yeniden gönderebilirsin.';
+
+  @override
+  String get deviceRequestSendAgain => 'Yeni talep gönder';
+
+  @override
+  String get deviceRequestEditMessage => 'Mesajı düzenle';
+
+  @override
+  String get deviceRequestYourMessage => 'Mesajın';
+
+  @override
+  String deviceRequestSentAt(String date) {
+    return 'Gönderildi: $date';
+  }
+
+  @override
+  String get deviceRequestExpired =>
+      'Talep oturumunun süresi doldu. Durumu görmek için tekrar giriş yap.';
+
+  @override
+  String get deviceRequestPendingBanner => 'Bekleyen bir cihaz değişikliği talebin var.';
+
+  @override
+  String get deviceRequestViewStatus => 'Durumu gör';
+
+  @override
+  String get refresh => 'Yenile';
+
+  @override
+  String get retry => 'Tekrar dene';
+
+  @override
+  String get deviceRequestsTitle => 'Cihaz talepleri';
+
+  @override
+  String get deviceRequestsPending => 'Bekleyen';
+
+  @override
+  String get deviceRequestsAll => 'Tümü';
+
+  @override
+  String get deviceRequestsEmpty => 'Bekleyen cihaz talebi yok.';
+
+  @override
+  String get deviceRequestsEmptyAll => 'Henüz cihaz talebi yok.';
+
+  @override
+  String get oldDevice => 'Eski cihaz';
+
+  @override
+  String get newDevice => 'Yeni cihaz';
+
+  @override
+  String get noDevice => 'Bağlı cihaz yok';
+
+  @override
+  String get approve => 'Onayla';
+
+  @override
+  String get reject => 'Reddet';
+
+  @override
+  String get approveConfirmTitle => 'Cihaz değişikliği onaylansın mı?';
+
+  @override
+  String approveConfirmBody(String name) {
+    return '$name adlı öğrencinin eski cihazındaki oturumu kapatılacak ve hesabı yeni cihaza bağlanacak.';
+  }
+
+  @override
+  String get rejectConfirmTitle => 'Talep reddedilsin mi?';
+
+  @override
+  String get requestApproved => 'Talep onaylandı';
+
+  @override
+  String get requestRejected => 'Talep reddedildi';
+
+  @override
+  String get statusPending => 'Bekliyor';
+
+  @override
+  String get statusApproved => 'Onaylandı';
+
+  @override
+  String get statusRejected => 'Reddedildi';
+
+  @override
+  String decidedBy(String name, String date) {
+    return '$name · $date';
+  }
+
+  @override
+  String get errorDeviceRequestPending => 'Bu cihaz için gönderdiğin talep onay bekliyor.';
+
+  @override
+  String get errorRequestAlreadyDecided => 'Bu talep zaten karara bağlanmış.';
+
+  @override
+  String get errorNotFound => 'Kayıt bulunamadı.';
+
+  @override
+  String get errorForbidden => 'Bu işlem için yetkin yok.';
 }

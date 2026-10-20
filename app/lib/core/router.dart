@@ -3,18 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/auth/auth_controller.dart';
-import '../features/auth/device_mismatch_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/register_screen.dart';
 import '../features/auth/splash_screen.dart';
 import '../features/auth/user.dart';
+import '../features/device_request/device_request_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/student/student_home_screen.dart';
 import '../features/super_admin/super_admin_home_screen.dart';
+import '../features/teacher/device_requests_screen.dart';
 import '../features/teacher/teacher_home_screen.dart';
 
 /// Oturum açmadan erişilebilen sayfalar.
-const _publicPaths = {'/login', '/register', '/device-mismatch'};
+const _publicPaths = {'/login', '/register', '/device-request'};
 
 /// Rol → erişebileceği yol önekleri.
 const _roleAreas = {
@@ -38,12 +39,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
       GoRoute(
-        path: '/device-mismatch',
-        builder: (_, state) => DeviceMismatchScreen(deviceRequestToken: state.extra as String?),
+        path: '/device-request',
+        builder: (_, state) => DeviceRequestScreen(token: state.extra as String?),
       ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(path: '/student', builder: (_, _) => const StudentHomeScreen()),
-      GoRoute(path: '/teacher', builder: (_, _) => const TeacherHomeScreen()),
+      GoRoute(
+        path: '/teacher',
+        builder: (_, _) => const TeacherHomeScreen(),
+        routes: [GoRoute(path: 'device-requests', builder: (_, _) => const DeviceRequestsScreen())],
+      ),
       GoRoute(path: '/super', builder: (_, _) => const SuperAdminHomeScreen()),
     ],
   );

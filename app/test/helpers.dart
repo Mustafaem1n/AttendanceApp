@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -49,10 +50,14 @@ class FakeAuthRepository extends AuthRepository {
   Future<void> logout(String refreshToken) async => calls.add('logout');
 }
 
-Future<FakeAuthRepository> pumpApp(WidgetTester tester) async {
+Future<FakeAuthRepository> pumpApp(
+  WidgetTester tester, {
+  List<Override> overrides = const [],
+  Map<String, String> secureValues = const {},
+}) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   SharedPreferences.setMockInitialValues({'locale': 'tr'});
-  FlutterSecureStorage.setMockInitialValues({});
+  FlutterSecureStorage.setMockInitialValues(Map.of(secureValues));
   final prefs = await SharedPreferences.getInstance();
   final repo = FakeAuthRepository();
 
@@ -62,6 +67,7 @@ Future<FakeAuthRepository> pumpApp(WidgetTester tester) async {
         sharedPreferencesProvider.overrideWithValue(prefs),
         deviceIdentityProvider.overrideWithValue(testIdentity),
         authRepositoryProvider.overrideWithValue(repo),
+        ...overrides,
       ],
       child: const YoklamaApp(),
     ),

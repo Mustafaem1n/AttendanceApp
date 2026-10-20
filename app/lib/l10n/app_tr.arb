@@ -10,7 +10,6 @@
   "themeDark": "Koyu",
   "languageLabel": "Dil",
   "comingSoon": "Yakında",
-
   "identifierLabel": "E-posta veya öğrenci no",
   "passwordLabel": "Şifre",
   "passwordConfirmLabel": "Şifre (tekrar)",
@@ -25,21 +24,23 @@
   "registerTitle": "Öğrenci Kaydı",
   "registerInfo": "Hesabın, giriş yaptığın ilk cihaza bağlanır. Cihaz değiştirmek için öğretmen onayı gerekir.",
   "haveAccount": "Zaten hesabın var mı?",
-
   "validationRequired": "Bu alan zorunlu",
   "validationEmail": "Geçerli bir e-posta gir",
   "validationStudentNo": "Yalnızca harf ve rakam, 3-32 karakter",
   "validationPasswordLength": "Şifre en az 8 karakter olmalı",
   "validationPasswordMatch": "Şifreler eşleşmiyor",
-
   "deviceMismatchTitle": "Farklı cihaz",
   "deviceMismatchBody": "Hesabın başka bir cihaza bağlı. Bu cihazdan giriş yapabilmek için dersinin öğretmeninden onay istemelisin.",
   "deviceMismatchReinstallHint": "Uygulamayı silip yeniden yüklediysen bu cihaz da yeni cihaz sayılır.",
-  "deviceRequestAction": "Cihaz değişikliği talebi gönder",
   "backToLogin": "Girişe dön",
-
   "homeWelcome": "Merhaba, {name}",
-  "@homeWelcome": {"placeholders": {"name": {"type": "String"}}},
+  "@homeWelcome": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "roleStudent": "Öğrenci",
   "roleTeacher": "Öğretmen",
   "roleSuperAdmin": "Sistem yöneticisi",
@@ -47,7 +48,6 @@
   "logoutAction": "Çıkış yap",
   "logoutConfirmBody": "Çıkış yapsan da hesabın bu cihaza bağlı kalır.",
   "cancel": "Vazgeç",
-
   "errorInvalidCredentials": "E-posta/öğrenci no veya şifre hatalı.",
   "errorDeviceTaken": "Bu cihaz başka bir öğrenci hesabına bağlı. Her cihazda yalnızca bir öğrenci hesabı kullanılabilir.",
   "errorDeviceMismatch": "Hesabın başka bir cihaza bağlı.",
@@ -58,5 +58,70 @@
   "errorSessionExpired": "Oturumun sona erdi, lütfen tekrar giriş yap.",
   "errorValidation": "Girilen bilgileri kontrol et.",
   "errorNetwork": "Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.",
-  "errorUnknown": "Beklenmeyen bir hata oluştu."
+  "errorUnknown": "Beklenmeyen bir hata oluştu.",
+  "deviceRequestMessageLabel": "Öğretmenine kısa bir açıklama yaz",
+  "deviceRequestMessageHint": "Örn. Telefonum bozuldu, yenisini aldım.",
+  "deviceRequestSend": "Talebi gönder",
+  "deviceRequestPendingTitle": "Talebin onay bekliyor",
+  "deviceRequestPendingBody": "Dersinin öğretmeni talebini onayladığında bu cihazdan giriş yapabileceksin. Bu ekran otomatik olarak güncellenir.",
+  "deviceRequestApprovedTitle": "Talebin onaylandı",
+  "deviceRequestApprovedBody": "Artık bu cihazdan giriş yapabilirsin. Eski cihazındaki oturum kapatıldı.",
+  "deviceRequestRejectedTitle": "Talebin reddedildi",
+  "deviceRequestRejectedBody": "Öğretmenin talebini onaylamadı. Açıklamanı güncelleyip yeniden gönderebilirsin.",
+  "deviceRequestSendAgain": "Yeni talep gönder",
+  "deviceRequestEditMessage": "Mesajı düzenle",
+  "deviceRequestYourMessage": "Mesajın",
+  "deviceRequestSentAt": "Gönderildi: {date}",
+  "@deviceRequestSentAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceRequestExpired": "Talep oturumunun süresi doldu. Durumu görmek için tekrar giriş yap.",
+  "deviceRequestPendingBanner": "Bekleyen bir cihaz değişikliği talebin var.",
+  "deviceRequestViewStatus": "Durumu gör",
+  "refresh": "Yenile",
+  "retry": "Tekrar dene",
+  "deviceRequestsTitle": "Cihaz talepleri",
+  "deviceRequestsPending": "Bekleyen",
+  "deviceRequestsAll": "Tümü",
+  "deviceRequestsEmpty": "Bekleyen cihaz talebi yok.",
+  "deviceRequestsEmptyAll": "Henüz cihaz talebi yok.",
+  "oldDevice": "Eski cihaz",
+  "newDevice": "Yeni cihaz",
+  "noDevice": "Bağlı cihaz yok",
+  "approve": "Onayla",
+  "reject": "Reddet",
+  "approveConfirmTitle": "Cihaz değişikliği onaylansın mı?",
+  "approveConfirmBody": "{name} adlı öğrencinin eski cihazındaki oturumu kapatılacak ve hesabı yeni cihaza bağlanacak.",
+  "@approveConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectConfirmTitle": "Talep reddedilsin mi?",
+  "requestApproved": "Talep onaylandı",
+  "requestRejected": "Talep reddedildi",
+  "statusPending": "Bekliyor",
+  "statusApproved": "Onaylandı",
+  "statusRejected": "Reddedildi",
+  "decidedBy": "{name} · {date}",
+  "@decidedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "errorDeviceRequestPending": "Bu cihaz için gönderdiğin talep onay bekliyor.",
+  "errorRequestAlreadyDecided": "Bu talep zaten karara bağlanmış.",
+  "errorNotFound": "Kayıt bulunamadı.",
+  "errorForbidden": "Bu işlem için yetkin yok."
 }

@@ -10,7 +10,10 @@ from app.core.config import get_settings
 from app.core.errors import unauthorized
 
 ALGORITHM = "HS256"
-DEVICE_REQUEST_TOKEN_MINUTES = 15
+# Girişte verilen token yalnızca talep formunu doldurmaya yeter; talep gönderilince
+# öğrencinin "beklemede" durumunu izleyebilmesi için daha uzun ömürlü olanı verilir.
+DEVICE_REQUEST_TOKEN_LIFETIME = timedelta(minutes=15)
+DEVICE_REQUEST_STATUS_LIFETIME = timedelta(days=7)
 
 TokenType = Literal["access", "refresh", "device_request"]
 
@@ -76,11 +79,13 @@ def create_refresh_token(
     )
 
 
-def create_device_request_token(user_id: int, device: dict[str, Any]) -> str:
-    """DEVICE_MISMATCH sonrası yalnızca cihaz değişikliği talebi göndermeye yetkili token."""
+def create_device_request_token(
+    user_id: int, device: dict[str, Any], lifetime: timedelta = DEVICE_REQUEST_TOKEN_LIFETIME
+) -> str:
+    """DEVICE_MISMATCH sonrası yalnızca cihaz değişikliği talebi göndermeye/izlemeye yetkili."""
     token, _, _ = _encode(
         {"sub": str(user_id), "type": "device_request", "device": device},
-        timedelta(minutes=DEVICE_REQUEST_TOKEN_MINUTES),
+        lifetime,
     )
     return token
 
