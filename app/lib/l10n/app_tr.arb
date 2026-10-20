@@ -1,0 +1,13 @@
+{
+  "@@locale": "tr",
+  "appTitle": "Yoklama",
+  "loginTitle": "Giriş Yap",
+  "loginSubtitle": "QR ile hızlı yoklama",
+  "settingsTitle": "Ayarlar",
+  "themeLabel": "Tema",
+  "themeSystem": "Sistem",
+  "themeLight": "Açık",
+  "themeDark": "Koyu",
+  "languageLabel": "Dil",
+  "comingSoon": "Yakında"
+}

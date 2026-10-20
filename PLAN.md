@@ -1,0 +1,666 @@
+# 📋 Yoklama — QR Tabanlı Üniversite Yoklama Uygulaması
+
+> **Durum:** Faz 0 tamamlandı · Sıradaki: Faz 1
+> **Son güncelleme:** 2026-10-20
+> **İşaretleme:** `- [ ]` yapılmadı · `- [x]` tamamlandı · `- [~]` devam ediyor / kısmen
+
+---
+
+## 1. Proje Özeti
+
+Öğretmenlerin (Admin) ders açıp, ders saatinde tek tuşla **10 saniyede bir yenilenen QR kod** ile yoklama aldığı; öğrencilerin (User) uygulama içinden kamerayı açıp QR okutarak derse katıldığı bir mobil + web uygulaması.
+
+**Ana güvenlik fikri:** Bir öğrenci hesabı **yalnızca tek bir cihaza** bağlıdır; bir cihaz da yalnızca tek bir öğrenci hesabına bağlıdır. Cihaz değişikliği yalnızca dersin öğretmeninin onayıyla yapılır. QR'ın 10 saniyede bir değişmesi fotoğrafla paylaşımı engeller.
+
+### Teknoloji kararı
+| Katman | Teknoloji | Neden |
+|---|---|---|
+| Mobil (Android + iOS) | **Flutter 3.x (Dart)** | Tek kod tabanı, native kamera/bildirim/haptik erişimi, akıcı animasyonlar |
+| Admin Web Paneli | **Flutter Web** (aynı proje) | Ekstra kod tabanı yok; rol bazlı, geniş ekran layout'u |
+| Backend | **Python 3.12 + FastAPI** | Async, WebSocket desteği yerleşik, otomatik OpenAPI dokümanı |
+| Veritabanı | **PostgreSQL 16** | İlişkisel veri, unique constraint'lerle cihaz kilidinin DB seviyesinde garantisi |
+| Bildirim | **Firebase Cloud Messaging (FCM)** | Android + iOS push için standart |
+| Dağıtım | **Docker Compose + Caddy (otomatik HTTPS)** | Tek komutla ayağa kalkar |
+
+> ✅ Flutter bu proje için iyi bir seçim: mobil + web paneli tek kodla çıkıyor, `mobile_scanner` ile hızlı QR okuma, `AnimatedSwitcher` ile yumuşak QR geçişi doğal olarak destekleniyor. Vue 3'e geri dönmeye gerek yok.
+
+---
+
+## 2. Kullanıcı Rolleri
+
+| Rol | Açıklama | Cihaz kuralı |
+|---|---|---|
+| **Super Admin** | Sistemi kuran kişi. Öğretmen (Admin) hesaplarını oluşturur, dönemleri yönetir. İlk kurulumda CLI komutu ile oluşturulur. | Serbest |
+| **Admin (Öğretmen)** | Ders/şube açar, yoklama alır, devamsızlıkları görür/düzenler, export alır, cihaz değişikliği taleplerini onaylar. | **Serbest** (birden fazla cihaz + web) |
+| **User (Öğrenci)** | Kayıt olur, derse katılır, yoklamaya katılır, kendi devamsızlığını görür. | **Tek cihaz, kilitli** |
+
+---
+
+## 3. Fonksiyonel Gereksinimler
+
+### 3.1 Kayıt & Giriş
+- **FR-01** Öğrenci kaydı: **Ad, Soyad, Öğrenci No, Öğrenci E-postası, Şifre** (hepsi zorunlu).
+  - Öğrenci No ve E-posta sistemde benzersiz olmalı.
+- **FR-02** Giriş: **E-posta veya Öğrenci No + Şifre** → JWT (access + refresh token).
+- **FR-03** Admin hesapları Super Admin tarafından oluşturulur (öğretmen kendi kendine kayıt olamaz).
+- **FR-04** Şifre en az 8 karakter; Argon2 ile hash'lenir.
+
+### 3.2 Cihaz Kilidi (Kritik)
+- **FR-10** Öğrenci **ilk girişte** cihazına **otomatik bağlanır**.
+- **FR-11** Bağlı cihaz dışında herhangi bir cihazdan giriş → **reddedilir** (`DEVICE_MISMATCH`), "Cihaz değişikliği talebi gönder" ekranı açılır.
+- **FR-12** Bir cihaza bağlı hesap varken o cihazdan **başka bir öğrenci hesabıyla giriş → reddedilir** (`DEVICE_TAKEN`). Çıkış yapmak cihazı serbest bırakmaz.
+- **FR-13** Uygulama silinip yeniden yüklenirse → **yeni cihaz sayılır** → admin onayı gerekir.
+- **FR-14** Cihaz değişikliği talebi: öğrenci **kısa bir açıklama mesajı** yazar; talep **öğrencinin kayıtlı olduğu derslerin öğretmenlerine** gider. Herhangi bir öğretmen onaylayabilir; ilk karar geçerlidir. (Hiç dersi yoksa → Super Admin'e gider.)
+- **FR-15** Onay sonrası: eski cihaz bağlantısı kaldırılır, eski cihazdaki tüm oturumlar **anında geçersiz** olur, yeni cihaz bağlanır, öğrenciye bildirim gider.
+- **FR-16** Admin bir öğrencinin cihaz geçmişini görebilir.
+
+### 3.3 Ders & Şube Yönetimi (Admin)
+- **FR-20** Dönem yönetimi (örn. "2026-2027 Güz"). Aktif dönem tek tanedir; eski dönemler arşivde görüntülenir.
+- **FR-21** **Ders Ekle** formu:
+  - Ders Adı *(zorunlu)*
+  - Ders Kodu *(zorunlu, örn. MAT101)*
+  - Şube *(opsiyonel, örn. 1, 2, 3)*
+  - Derslik *(opsiyonel, örn. B-204)*
+  - Gün + Başlangıç saati + Bitiş saati *(en az 1 adet zorunlu)*
+  - Sağdaki **➕** butonu ile ikinci/üçüncü gün-saat satırı eklenir, **➖** ile silinir
+  - Devamsızlık sınırı % *(varsayılan %30)*
+- **FR-22** Aynı öğretmenin aynı koddaki farklı şubeleri tek ders altında gruplanır:
+  ```
+  MAT101 – Matematik I
+   ├─ Şube 1 → Salı 09:40–12:30
+   ├─ Şube 2 → Çarşamba 13:40–16:30
+   └─ Şube 3 → Pazartesi 09:40–11:30, Perşembe 13:40–15:30
+  ```
+- **FR-23** Saat çakışması kontrolü: aynı öğretmenin aynı gün-saatte iki dersi olamaz (uyarı verir).
+- **FR-24** Ders/şube düzenleme ve silme (yoklama kaydı olan şube silinemez, sadece arşivlenir).
+
+### 3.4 Derse Katılma (Öğrenci)
+- **FR-30** Başlangıçta öğrenci hiçbir ders görmez.
+- **FR-31** **Ders Ekle** → ders kodunu yazar (örn. `MAT101`) → aktif dönemde bu kodla açılmış tüm dersler/şubeler listelenir (Ders adı, öğretmen, şube, gün-saat).
+- **FR-32** İstediği şubeye dokunur → onay → dahil olur. Aynı derste yalnızca **bir şubeye** kayıtlı olabilir.
+- **FR-33** Öğrenci dersten ayrılabilir (sadece o dönem içinde, yoklama kaydı korunur).
+
+### 3.5 Ana Ekran & Ders Programı
+- **FR-40** Admin ana ekranı: haftalık ders programı (ders adı, kodu, şube, gün, saat, derslik) + büyük **"Yoklama Al"** butonu.
+- **FR-41** Öğrenci ana ekranı: kendi ders programı + **"Yoklamaya Katıl"** butonu (sadece kayıtlı olduğu bir şubede açık yoklama varken **aktif**).
+- **FR-42** Görünüm: **Geniş ekran (web/tablet) → haftalık ızgara**, **Telefon → gün gün liste** (sekmeli: Pzt, Sal, …; bugün seçili açılır).
+- **FR-43** Ders detayı (Admin): kayıtlı öğrenci listesi, şube bazında filtre, her öğrencinin devamsızlık sayısı.
+
+### 3.6 Yoklama Alma (Admin)
+- **FR-50** **"Yoklama Al"** butonuna basınca sistem, öğretmenin **şu anki gün/saatine göre** hangi şubenin dersinde olduğunu otomatik bulur.
+  - Eşleşme penceresi: ders başlangıcından **15 dk önce** → ders bitişi.
+  - Eşleşme yoksa veya birden fazlaysa → öğretmene şube seçim listesi gösterilir.
+- **FR-51** Başlatmadan önce **"Yoklama kaç dakika açık kalsın?"** sorulur (hazır seçenekler: 5 / 10 / 15 / 20 dk + özel). Süre bitince **otomatik kapanır**.
+- **FR-52** Öğretmen yoklamayı **istediği an elle kapatabilir**.
+- **FR-53** QR ekranı:
+  - QR kod **10 saniyede bir** yenilenir.
+  - Geçiş **yumuşak** (crossfade + hafif scale animasyonu, ~400 ms).
+  - QR etrafında 10 saniyelik **dairesel geri sayım halkası**.
+  - Canlı sayaç: **"22 / 40 katıldı"** (WebSocket ile anlık).
+  - Kalan süre göstergesi (örn. "07:32 kaldı").
+  - Katılan öğrencilerin canlı listesi (yana kaydırılabilir panel).
+  - **Tam ekran / projeksiyon modu** (web panelinde).
+- **FR-54** Aynı şube için aynı anda yalnızca bir açık yoklama olabilir.
+- **FR-55** Yoklama başladığında şubedeki öğrencilere push bildirimi: **"MAT101 yoklaması başladı"**.
+
+### 3.7 Yoklamaya Katılma (Öğrenci)
+- **FR-60** **"Yoklamaya Katıl"** → uygulama içinden **kamera açılır** (ML Kit tabanlı tarayıcı).
+- **FR-61** QR okununca sunucuya gönderilir; kontroller sırasıyla:
+  1. JWT geçerli mi?
+  2. İstek, hesaba **bağlı cihazdan** mı geliyor?
+  3. QR imzası geçerli mi ve **süresi dolmamış** mı? (mevcut periyot + 2 sn tolerans)
+  4. Yoklama oturumu **açık** mı?
+  5. Öğrenci bu oturumun **şubesine kayıtlı** mı?
+  6. Daha önce bu oturumda katılmış mı? (tekrar → "Zaten katıldınız")
+- **FR-62** Başarılı → **titreşim + başarı sesi + yeşil tik animasyonu**, "MAT101 – Şube 1 yoklamasına katıldınız".
+- **FR-63** Başarısız → **kırmızı animasyon + hata titreşimi + sebep** (örn. "QR kodunun süresi doldu, tekrar okutun", "Bu derse kayıtlı değilsiniz", "Yetkisiz cihaz").
+- **FR-64** **Ana ekran kısayolu:** Uygulama simgesine uzun basınca **"Yoklamaya Katıl"** → direkt kamerayı açar.
+
+### 3.8 Devam Kaydı & Düzenleme
+- **FR-70** Durumlar: **Geldi / Gelmedi**.
+- **FR-71** Yoklama kapandığında QR okutmayan tüm kayıtlı öğrenciler otomatik **Gelmedi** olarak işaretlenir.
+- **FR-72** Öğretmen herhangi bir oturumda bir öğrencinin durumunu **elle değiştirebilir**; her değişiklik **audit log**'a yazılır (kim, ne zaman, eski → yeni).
+
+### 3.9 Devamsızlık Takibi
+- **FR-80** Devamsızlık sınırı ders bazında: `izin verilen devamsızlık = ceil(dönem boyunca planlanan toplam oturum × sınır %)`.
+- **FR-81** Renkli ilerleme barları (öğrenci ve admin ekranlarında):
+  - 🟢 **Yeşil:** sınırın < %50'si
+  - 🟡 **Sarı:** sınırın %50 – %99'u
+  - 🔴 **Kırmızı:** sınıra ulaşıldı / aşıldı
+- **FR-82** Bildirim: **"MAT101 devamsızlık sınırına 1 hakkın kaldı"** ve sınır aşıldığında ayrıca bildirim.
+- **FR-83** Öğrenci kendi derslerinde: toplam oturum, geldiği, gelmediği, kalan hakkı ve oturum bazlı geçmişi görür.
+
+### 3.10 Export
+- **FR-90** Kapsam: **ders bazında (tüm şubeler)** veya **şube bazında**.
+- **FR-91** **Tarih aralığı filtresi** (başlangıç – bitiş).
+- **FR-92** Format: **CSV** ve **XLSX**.
+- **FR-93** Yapı: **matris**
+  ```
+  Öğrenci No;Ad Soyad;Şube;01.10.2026;08.10.2026;15.10.2026;Geldi;Gelmedi;Devamsızlık %
+  2021001;Ali Yılmaz;1;+;+;-;2;1;33
+  ```
+  (`+` = Geldi, `-` = Gelmedi; XLSX'te hücreler yeşil/kırmızı renklendirilir)
+- **FR-94** CSV: **UTF-8 BOM + `;` ayraç** (Excel'de Türkçe karakter sorunsuz).
+- **FR-95** Mobilde: dosya paylaşım menüsü açılır. Web'de: doğrudan indirme.
+
+### 3.11 Bildirimler
+| Olay | Alıcı | Metin (TR) |
+|---|---|---|
+| Yoklama başladı | Şubedeki öğrenciler | "MAT101 yoklaması başladı" |
+| Devamsızlık sınırına 1 kaldı | Öğrenci | "MAT101 devamsızlık sınırına 1 hakkın kaldı" |
+| Devamsızlık sınırı aşıldı | Öğrenci | "MAT101 devamsızlık sınırını aştın" |
+| Cihaz değişikliği talebi geldi | Dersin öğretmen(ler)i | "Ali Yılmaz cihaz değişikliği talep etti" |
+| Cihaz değişikliği onaylandı/reddedildi | Öğrenci (yeni cihaz) | "Cihaz değişikliği talebin onaylandı" |
+
+### 3.12 Genel
+- **FR-100** Dil: **Türkçe + İngilizce** (cihaz diline göre otomatik, ayarlardan değiştirilebilir).
+- **FR-101** **Dark mode** (sistem / açık / koyu).
+- **FR-102** Saat dilimi: `Europe/Istanbul` (sunucu UTC saklar, istemci yerelde gösterir).
+
+---
+
+## 4. Fonksiyonel Olmayan Gereksinimler
+
+| ID | Gereksinim |
+|---|---|
+| NFR-01 | QR okutma → sunucu cevabı **< 500 ms** (p95) |
+| NFR-02 | QR tarayıcı açılış süresi **< 1 sn** |
+| NFR-03 | Tek ders oturumunda **300 öğrencinin** eşzamanlı okutmasını kaldırmalı |
+| NFR-04 | Tüm trafik **HTTPS/WSS** |
+| NFR-05 | Şifreler Argon2id; JWT access 15 dk, refresh 30 gün |
+| NFR-06 | Giriş ve QR endpoint'lerinde rate limit (brute-force koruması) |
+| NFR-07 | KVKK: öğrenci verileri yalnızca dersin öğretmeni tarafından görülebilir |
+| NFR-08 | Backend test kapsamı kritik modüllerde (auth, device, attendance) **≥ %80** |
+| NFR-09 | Android 8+ / iOS 14+ desteği |
+
+---
+
+## 5. Sistem Mimarisi
+
+```
+┌────────────────────────────┐        ┌────────────────────────────┐
+│  Flutter Mobil (iOS/Android)│        │  Flutter Web (Admin Paneli)│
+│  • Öğrenci arayüzü          │        │  • Haftalık ızgara         │
+│  • Öğretmen arayüzü         │        │  • Projeksiyon QR modu     │
+│  • mobile_scanner (ML Kit)  │        │  • Export / raporlar       │
+└──────────────┬─────────────┘        └──────────────┬─────────────┘
+               │  HTTPS (REST/JSON)  +  WSS (canlı sayaç)           │
+               └───────────────────────┬───────────────────────────┘
+                                       ▼
+                         ┌───────────────────────────┐
+                         │   Caddy (reverse proxy,    │
+                         │   otomatik TLS sertifikası)│
+                         └─────────────┬─────────────┘
+                                       ▼
+          ┌────────────────────────────────────────────────────┐
+          │                 FastAPI (Python 3.12)               │
+          │  ┌──────────┐ ┌──────────┐ ┌───────────┐ ┌────────┐ │
+          │  │ auth     │ │ devices  │ │ courses   │ │ export │ │
+          │  ├──────────┤ ├──────────┤ ├───────────┤ ├────────┤ │
+          │  │attendance│ │ ws (live)│ │ notify    │ │ admin  │ │
+          │  └──────────┘ └──────────┘ └───────────┘ └────────┘ │
+          │  Arka plan görevi: süresi dolan oturumları kapatma  │
+          └───────┬───────────────────────────────┬────────────┘
+                  ▼                               ▼
+        ┌──────────────────┐            ┌──────────────────────┐
+        │  PostgreSQL 16   │            │ Firebase Cloud       │
+        │                  │            │ Messaging (push)     │
+        └──────────────────┘            └──────────────────────┘
+```
+
+### 5.1 QR Token Mekanizması (TOTP benzeri)
+
+Amaç: QR her 10 sn değişsin, ağ gecikmesi geçişi bozmasın, fotoğrafla paylaşım işe yaramasın.
+
+1. Öğretmen yoklamayı başlatır → sunucu oturum için rastgele **`session_secret`** (32 byte) üretir ve **yalnızca öğretmen istemcisine** döner.
+2. Öğretmen cihazı QR içeriğini **yerelde** hesaplar (ağa bağımlı olmadan, tam zamanında, yumuşak geçiş):
+   ```
+   period  = floor(unix_time / 10)
+   sig     = HMAC_SHA256(session_secret, f"{session_id}:{period}")[:16]
+   QR      = "YKL1|{session_id}|{period}|{base64url(sig)}"
+   ```
+3. Öğrenci QR'ı okuyunca payload sunucuya gider; sunucu aynı HMAC'i hesaplar ve şunu kabul eder:
+   - `period == current_period`, **veya**
+   - `period == current_period - 1` **ve** yeni periyodun ilk 2 saniyesi içindeyiz (geçiş toleransı).
+4. Saat sapmasına karşı: oturum başlarken sunucu, öğretmen cihazına `server_time` gönderir; istemci `offset = server_time - local_time` uygular.
+
+### 5.2 Cihaz Kilidi Mekanizması
+
+```
+Uygulama ilk kurulumda:
+  install_id  = UUIDv4 (rastgele)   → güvenli depolamada saklanır (kurulum başına benzersiz)
+  hardware_id = ANDROID_ID (Android) / identifierForVendor (iOS)  → ikincil parmak izi
+  (iOS'ta Keychain uninstall sonrası kalabildiği için ilk açılışta "first_run" bayrağı
+   kontrol edilip eski Keychain kayıtları silinir → silinip yüklenen uygulama = yeni cihaz)
+```
+
+**Giriş akışı (öğrenci):**
+```
+POST /auth/login {identifier, password, install_id, hardware_id, platform, model}
+ │
+ ├─ Şifre yanlış ─────────────────────────────► 401 INVALID_CREDENTIALS
+ │
+ ├─ Hesabın aktif cihazı YOK (ilk giriş)
+ │    ├─ install_id veya hardware_id başka hesabın aktif cihazında ─► 403 DEVICE_TAKEN
+ │    └─ Değilse → cihazı bağla ───────────────► 200 tokens
+ │
+ ├─ Hesabın aktif cihazı == install_id ─────────► 200 tokens
+ │
+ └─ Hesabın aktif cihazı != install_id ─────────► 403 DEVICE_MISMATCH
+                                                   + kısa ömürlü "device_request_token"
+                                                   (sadece talep göndermeye yetkili)
+```
+
+**Her korumalı istekte:** JWT içinde `device_id` + `token_version` bulunur; `X-Install-Id` header'ı ile birlikte kontrol edilir. Cihaz değişikliği onaylanınca kullanıcının `token_version` değeri artırılır → eski cihazdaki tüm token'lar anında geçersiz.
+
+**Veritabanı garantisi:** `devices` tablosunda `UNIQUE(user_id) WHERE is_active` ve `UNIQUE(install_id) WHERE is_active` partial index'leri → yarış durumunda bile iki aktif bağlantı oluşamaz.
+
+### 5.3 Yoklama Oturumu Yaşam Döngüsü
+```
+[Yoklama Al] → otomatik şube tespiti → süre seçimi → OPEN
+      │                                              │
+      │   WS: her katılımda {present, total, öğrenci} │
+      ▼                                              ▼
+ Öğretmen "Bitir"  ── veya ──  ends_at geçti (arka plan görevi, 15 sn'de bir)
+      │
+      ▼
+   CLOSED → katılmayanlar "Gelmedi" yazılır → devamsızlık eşik kontrolü → bildirimler
+```
+
+---
+
+## 6. Veritabanı Şeması
+
+```sql
+users            (id, role[super_admin|admin|student], first_name, last_name,
+                  student_no UNIQUE NULL, email UNIQUE, password_hash,
+                  locale, token_version INT, created_at, is_active)
+
+devices          (id, user_id FK, install_id, hardware_id, platform, model,
+                  fcm_token, is_active BOOL, bound_at, revoked_at)
+                  -- partial UNIQUE (user_id) WHERE is_active
+                  -- partial UNIQUE (install_id) WHERE is_active
+
+device_change_requests
+                 (id, user_id FK, new_install_id, new_hardware_id, new_platform,
+                  new_model, new_fcm_token, message TEXT(<=300),
+                  status[pending|approved|rejected], decided_by FK users NULL,
+                  decided_at, created_at)
+
+terms            (id, name, start_date, end_date, is_active)
+
+courses          (id, term_id FK, teacher_id FK, code, name,
+                  absence_limit_pct DEFAULT 30, created_at)
+                  -- UNIQUE (term_id, teacher_id, code)
+
+sections         (id, course_id FK, name NULL, classroom NULL, is_archived)
+                  -- name NULL = şubesiz ders
+
+schedule_slots   (id, section_id FK, weekday 0-6, start_time, end_time)
+
+enrollments      (id, student_id FK, section_id FK, course_id FK, enrolled_at, left_at NULL)
+                  -- partial UNIQUE (student_id, course_id) WHERE left_at IS NULL
+
+attendance_sessions
+                 (id, section_id FK, slot_id FK NULL, started_by FK,
+                  session_secret BYTEA, started_at, ends_at, closed_at NULL,
+                  status[open|closed])
+                  -- partial UNIQUE (section_id) WHERE status='open'
+
+attendance_records
+                 (id, session_id FK, student_id FK, status[present|absent],
+                  source[qr|manual|auto], scanned_at NULL, device_id FK NULL)
+                  -- UNIQUE (session_id, student_id)
+
+attendance_audit (id, record_id FK, changed_by FK, old_status, new_status, changed_at)
+
+scan_attempts    (id, session_id, student_id, device_id, result_code, created_at)
+                  -- şüpheli deneme analizi için
+
+notifications_log(id, user_id, type, payload JSONB, sent_at)
+```
+
+---
+
+## 7. API Tasarımı (REST, `/api/v1`)
+
+### Auth
+| Metot | Yol | Açıklama |
+|---|---|---|
+| POST | `/auth/register` | Öğrenci kaydı |
+| POST | `/auth/login` | Giriş (+ cihaz kontrolü) |
+| POST | `/auth/refresh` | Token yenileme |
+| POST | `/auth/logout` | Çıkış (cihaz bağlantısı **korunur**) |
+| GET | `/auth/me` | Profil |
+
+### Cihaz
+| Metot | Yol | Açıklama |
+|---|---|---|
+| POST | `/devices/change-requests` | Talep oluştur (`device_request_token` ile) |
+| GET | `/devices/change-requests/mine` | Öğrencinin talep durumu |
+| GET | `/admin/device-requests?status=pending` | Öğretmene gelen talepler |
+| POST | `/admin/device-requests/{id}/approve` | Onayla |
+| POST | `/admin/device-requests/{id}/reject` | Reddet |
+| GET | `/admin/students/{id}/devices` | Cihaz geçmişi |
+| PUT | `/devices/fcm-token` | Push token güncelle |
+
+### Dönem / Ders / Şube (Admin)
+| Metot | Yol | Açıklama |
+|---|---|---|
+| GET/POST | `/admin/terms` | Dönem listele/oluştur (super admin) |
+| GET/POST | `/admin/courses` | Ders listele / oluştur (şube + slotlarla birlikte) |
+| GET/PUT/DELETE | `/admin/courses/{id}` | Detay / güncelle / sil |
+| POST | `/admin/courses/{id}/sections` | Şube ekle |
+| PUT/DELETE | `/admin/sections/{id}` | Şube güncelle / arşivle |
+| GET | `/admin/sections/{id}/students` | Kayıtlı öğrenciler + devamsızlık özeti |
+| GET | `/admin/schedule` | Öğretmenin haftalık programı |
+| POST | `/super/teachers` | Öğretmen hesabı oluştur |
+
+### Öğrenci
+| Metot | Yol | Açıklama |
+|---|---|---|
+| GET | `/courses/search?code=MAT101` | Aktif dönemde koda göre ders/şube arama |
+| POST | `/enrollments` | `{section_id}` ile derse katıl |
+| DELETE | `/enrollments/{id}` | Dersten ayrıl |
+| GET | `/me/schedule` | Haftalık programım |
+| GET | `/me/attendance` | Tüm derslerimde devam özeti (bar verileri) |
+| GET | `/me/attendance/{course_id}` | Ders bazlı oturum geçmişi |
+| GET | `/me/active-session` | Şu an açık yoklama var mı? (buton aktifliği) |
+
+### Yoklama
+| Metot | Yol | Açıklama |
+|---|---|---|
+| GET | `/admin/sessions/suggest` | Şu anki saate göre şube önerisi |
+| POST | `/admin/sessions` | `{section_id, duration_min}` → `session_secret`, `server_time` |
+| POST | `/admin/sessions/{id}/close` | Elle kapat |
+| GET | `/admin/sessions/{id}` | Oturum detay + katılımcılar |
+| GET | `/admin/sections/{id}/sessions` | Şubenin geçmiş oturumları |
+| PATCH | `/admin/records/{id}` | Durumu elle değiştir (audit'li) |
+| POST | `/attendance/scan` | `{qr_payload}` → öğrenci katılımı |
+| WS | `/ws/sessions/{id}` | Canlı sayaç + katılımcı akışı (öğretmen) |
+
+### Export
+| Metot | Yol | Açıklama |
+|---|---|---|
+| GET | `/admin/export?course_id=&section_id=&from=&to=&format=csv\|xlsx` | Matris export |
+
+### Hata Kodları (istemcide TR/EN çevrilir)
+`INVALID_CREDENTIALS`, `DEVICE_MISMATCH`, `DEVICE_TAKEN`, `DEVICE_REQUEST_PENDING`, `QR_EXPIRED`, `QR_INVALID`, `SESSION_CLOSED`, `NOT_ENROLLED`, `ALREADY_MARKED`, `SESSION_ALREADY_OPEN`, `SCHEDULE_CONFLICT`, `RATE_LIMITED`
+
+---
+
+## 8. Ekranlar
+
+### 8.1 Ortak
+- Splash → Giriş → (Öğrenci) Kayıt Ol
+- **Cihaz Uyuşmazlığı** ekranı → "Cihaz değişikliği talebi gönder" (mesaj kutusu) → "Talebin beklemede" durumu
+- Ayarlar: Dil (TR/EN), Tema (Sistem/Açık/Koyu), Profil, Çıkış
+
+### 8.2 Öğrenci (mobil)
+| Ekran | İçerik |
+|---|---|
+| **Ana Sayfa** | Bugünün dersleri, gün sekmeli program, büyük "Yoklamaya Katıl" butonu (açık yoklama yoksa gri + "Şu an açık yoklama yok") |
+| **QR Tarayıcı** | Tam ekran kamera, ortada tarama çerçevesi, flaş butonu; sonuç overlay'i (yeşil ✓ / kırmızı ✕ + sebep) |
+| **Derslerim** | Her ders için kart: ad, kod, şube, renkli devamsızlık barı, "X/Y hak kaldı" |
+| **Ders Detayı** | Oturum oturum geçmiş (tarih, Geldi/Gelmedi), istatistik |
+| **Ders Ekle** | Kod arama kutusu → sonuç listesi (öğretmen, şube, gün-saat) → "Katıl" |
+
+### 8.3 Öğretmen (mobil + web)
+| Ekran | İçerik |
+|---|---|
+| **Ana Sayfa / Program** | Haftalık program (web: ızgara, mobil: gün listesi), büyük "Yoklama Al" butonu, bekleyen cihaz talepleri rozeti |
+| **Yoklama Başlat** | Otomatik tespit edilen ders kartı ("MAT101 – Şube 1, Salı 09:40–12:30") → [Değiştir] → süre seçimi → [Başlat] |
+| **QR Ekranı** | Büyük QR, geri sayım halkası, "22/40", kalan süre, canlı liste, [Bitir], (web) [Tam Ekran] |
+| **Derslerim** | Ders kartları → şubeler |
+| **Ders Ekle/Düzenle** | Form: Ad*, Kod*, Şube, Derslik, sınır %; gün/saat satırları + ➕ / ➖ |
+| **Şube Detayı** | Öğrenci listesi + devamsızlık barları, oturum geçmişi |
+| **Oturum Detayı** | Öğrenci bazlı Geldi/Gelmedi, dokunarak değiştirme |
+| **Export** | Ders/şube seçimi, tarih aralığı, CSV/XLSX |
+| **Cihaz Talepleri** | Öğrenci, mesajı, eski cihaz ↔ yeni cihaz modeli, tarih, [Onayla]/[Reddet] |
+| **(Super Admin) Öğretmenler & Dönemler** | Öğretmen hesabı oluştur, dönem yönet |
+
+---
+
+## 9. Kullanılacak Kütüphaneler
+
+### 9.1 Flutter (`app/`)
+| Amaç | Paket |
+|---|---|
+| State management | `flutter_riverpod` |
+| Routing (rol bazlı guard) | `go_router` |
+| HTTP | `dio` (+ interceptor: token yenileme, `X-Install-Id`) |
+| WebSocket | `web_socket_channel` |
+| Model/serileştirme | `freezed`, `json_serializable` |
+| Güvenli depolama | `flutter_secure_storage` |
+| Basit ayarlar | `shared_preferences` |
+| Cihaz bilgisi | `device_info_plus`, `android_id` |
+| UUID | `uuid` |
+| QR üretme | `qr_flutter` |
+| QR okuma (ML Kit / Apple Vision) | `mobile_scanner` |
+| Kamera izni | `permission_handler` |
+| Push bildirim | `firebase_core`, `firebase_messaging`, `flutter_local_notifications` |
+| Ana ekran kısayolu | `quick_actions` |
+| Haptik | `HapticFeedback` (SDK) + `vibration` |
+| Ses | `audioplayers` |
+| Animasyon | `lottie` (başarı/hata animasyonları) |
+| Grafik | `fl_chart` |
+| Çoklu dil | `flutter_localizations`, `intl` (ARB dosyaları) |
+| Tarih/saat seçici | SDK `showTimePicker` |
+| Dosya paylaşma / kaydetme | `share_plus`, `path_provider` |
+| Test | `flutter_test`, `mocktail`, `integration_test` |
+
+**UI:** Material 3, özel renk paleti (marka rengi: koyu mavi/indigo), `ColorScheme.fromSeed` ile açık/koyu tema, `Inter` fontu (`google_fonts`).
+
+### 9.2 Python (`backend/`)
+| Amaç | Paket |
+|---|---|
+| Web framework | `fastapi`, `uvicorn[standard]` |
+| ORM | `sqlalchemy[asyncio]` 2.x, `asyncpg` |
+| Migration | `alembic` |
+| Validasyon / ayarlar | `pydantic` v2, `pydantic-settings` |
+| JWT | `pyjwt` |
+| Şifre hash | `argon2-cffi` (`pwdlib`) |
+| E-posta doğrulama | `email-validator` |
+| Rate limit | `slowapi` |
+| XLSX | `openpyxl` |
+| Push | `firebase-admin` |
+| Arka plan görevi | `apscheduler` |
+| Test | `pytest`, `pytest-asyncio`, `httpx`, `testcontainers[postgres]` |
+| Kod kalitesi | `ruff`, `mypy` |
+| Paket yönetimi | `uv` |
+
+### 9.3 Altyapı
+- Docker + Docker Compose (`api`, `db`, `caddy`)
+- Caddy (otomatik Let's Encrypt HTTPS; Flutter Web build'ini de statik olarak sunar)
+- GitHub Actions (lint + test + build)
+
+---
+
+## 10. Klasör Yapısı
+
+```
+yoklama/
+├── PLAN.md
+├── README.md
+├── docker-compose.yml
+├── Caddyfile
+├── .env.example
+├── backend/
+│   ├── pyproject.toml
+│   ├── alembic/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── core/          # config, security (jwt, hash), deps, errors
+│   │   ├── db/            # session, base
+│   │   ├── models/        # SQLAlchemy modelleri
+│   │   ├── schemas/       # Pydantic şemaları
+│   │   ├── api/v1/        # auth, devices, courses, enrollments,
+│   │   │                  # sessions, attendance, export, admin, ws
+│   │   ├── services/      # iş mantığı (device_lock, qr_token,
+│   │   │                  # schedule_match, attendance, export, notify)
+│   │   ├── tasks/         # oturum otomatik kapatma
+│   │   └── cli.py         # create-superadmin, seed-demo
+│   └── tests/
+└── app/                   # Flutter (mobil + web)
+    ├── pubspec.yaml
+    ├── l10n.yaml
+    ├── lib/
+    │   ├── main.dart
+    │   ├── core/          # api client, theme, router, storage, device_identity
+    │   ├── l10n/          # app_tr.arb, app_en.arb
+    │   ├── shared/        # widget'lar (AttendanceBar, ScheduleGrid, DayList…)
+    │   └── features/
+    │       ├── auth/
+    │       ├── device_request/
+    │       ├── student/   # home, scanner, my_courses, add_course, course_detail
+    │       ├── teacher/   # home, start_session, qr_screen, courses, course_form,
+    │       │              # section_detail, session_detail, export, device_requests
+    │       ├── super_admin/
+    │       └── settings/
+    ├── assets/            # lottie, sesler, ikonlar
+    └── test/
+```
+
+---
+
+## 11. Yol Haritası & Görev Listesi
+
+### Faz 0 — Kurulum
+- [x] Monorepo klasör yapısı, `.gitignore`, `README.md`
+- [x] `git init` + ilk commit
+- [x] Backend: `uv` projesi, FastAPI iskeleti, `/health` endpoint'i
+- [x] `docker-compose.yml` (PostgreSQL + api), `.env.example`
+- [x] Alembic kurulumu
+- [x] Flutter projesi (`android`, `ios`, `web` platformları)
+- [x] Flutter: Riverpod, go_router, dio, tema (açık/koyu), l10n (TR/EN) iskeleti
+- [x] Ruff + mypy + flutter analyze ayarları
+
+### Faz 1 — Kimlik Doğrulama & Cihaz Kilidi
+- [ ] Model + migration: `users`, `devices`, `device_change_requests`
+- [ ] Şifre hash + JWT (access/refresh, `token_version`, `device_id` claim'leri)
+- [ ] `POST /auth/register` (öğrenci; benzersizlik kontrolleri)
+- [ ] `POST /auth/login` (cihaz bağlama mantığı: ilk giriş / eşleşme / `DEVICE_MISMATCH` / `DEVICE_TAKEN`)
+- [ ] `refresh`, `logout`, `me`
+- [ ] Cihaz doğrulama dependency'si (her korumalı istekte `X-Install-Id` kontrolü)
+- [ ] CLI: `create-superadmin`
+- [ ] `POST /super/teachers`
+- [ ] Testler: tüm cihaz senaryoları (ilk giriş, aynı cihaz, farklı cihaz, cihaz başkasına ait, yarış durumu)
+- [ ] Flutter: `DeviceIdentity` servisi (install_id üretimi, first-run Keychain temizliği, hardware_id)
+- [ ] Flutter: Giriş + Kayıt ekranları, form validasyonları
+- [ ] Flutter: Token saklama, dio interceptor (otomatik refresh, 401/403 yönlendirme)
+- [ ] Flutter: Rol bazlı yönlendirme (öğrenci / öğretmen / super admin)
+
+### Faz 2 — Cihaz Değişikliği Talebi
+- [ ] `device_request_token` (kısa ömürlü, yalnızca talep oluşturma yetkisi)
+- [ ] `POST /devices/change-requests` (mesaj ≤ 300 karakter, bekleyen talep varsa güncelle)
+- [ ] Talebin hedef öğretmenlerini belirleme (kayıtlı derslerin öğretmenleri / super admin)
+- [ ] `approve` → eski cihazı pasifle, `token_version++`, yeni cihazı bağla (tek transaction)
+- [ ] `reject`
+- [ ] Testler: onay sonrası eski token'ın reddedilmesi, çift onay yarışı
+- [ ] Flutter: "Cihaz Uyuşmazlığı" ekranı + mesaj formu + "beklemede" durumu (periyodik kontrol)
+- [ ] Flutter (öğretmen): Cihaz Talepleri listesi + onay/ret + eski/yeni cihaz karşılaştırması
+
+### Faz 3 — Dönem, Ders, Şube, Program
+- [ ] Model + migration: `terms`, `courses`, `sections`, `schedule_slots`, `enrollments`
+- [ ] Dönem CRUD (super admin), aktif dönem
+- [ ] Ders oluşturma (şube + çoklu slot tek istekte), aynı kod → aynı ders altında gruplama
+- [ ] Saat çakışması kontrolü
+- [ ] Ders/şube güncelleme, silme/arşivleme
+- [ ] `GET /admin/schedule`
+- [ ] Öğrenci: `GET /courses/search?code=`, `POST /enrollments`, `DELETE /enrollments/{id}`, `GET /me/schedule`
+- [ ] Testler
+- [ ] Flutter: **Ders Ekle formu** (Ad*, Kod*, Şube, Derslik, sınır %, ➕/➖ gün-saat satırları)
+- [ ] Flutter: Öğretmen "Derslerim" + şube detayı (öğrenci listesi)
+- [ ] Flutter: `ScheduleGrid` (geniş ekran haftalık ızgara) + `DayList` (telefon gün sekmeleri)
+- [ ] Flutter: Öğrenci "Ders Ekle" (kod arama → şube seç → katıl)
+- [ ] Flutter: Öğrenci ana sayfa programı
+
+### Faz 4 — Yoklama Çekirdeği (QR)
+- [ ] Model + migration: `attendance_sessions`, `attendance_records`, `attendance_audit`, `scan_attempts`
+- [ ] `services/qr_token.py`: HMAC üretim/doğrulama, 10 sn periyot, 2 sn tolerans
+- [ ] `services/schedule_match.py`: şu anki zamana göre şube tespiti (15 dk önce → bitiş)
+- [ ] `GET /admin/sessions/suggest`, `POST /admin/sessions` (süre, `session_secret`, `server_time`)
+- [ ] `POST /admin/sessions/{id}/close` + kapanışta "Gelmedi" doldurma
+- [ ] Arka plan görevi: süresi dolan oturumları otomatik kapatma
+- [ ] `POST /attendance/scan` (6 adımlı kontrol zinciri, idempotent)
+- [ ] `WS /ws/sessions/{id}` canlı sayaç/katılımcı yayını
+- [ ] `GET /me/active-session`
+- [ ] Rate limit (scan + login)
+- [ ] Testler: süresi geçmiş QR, tolerans sınırı, kayıtsız öğrenci, tekrar okutma, kapalı oturum, yanlış cihaz
+- [ ] Flutter (öğretmen): "Yoklama Al" → otomatik ders kartı → süre seçimi
+- [ ] Flutter (öğretmen): **QR ekranı** — yerel TOTP üretimi, `AnimatedSwitcher` yumuşak geçiş, geri sayım halkası, "22/40", kalan süre, canlı liste, [Bitir]
+- [ ] Flutter (web): Projeksiyon / tam ekran modu
+- [ ] Flutter (öğrenci): "Yoklamaya Katıl" aktif/pasif durumu
+- [ ] Flutter (öğrenci): `mobile_scanner` tarayıcı ekranı, kamera izni akışı
+- [ ] Flutter (öğrenci): Başarı/hata overlay'i (Lottie + haptik + ses + sebep metni)
+- [ ] Saat senkronizasyonu (`server_time` offset)
+
+### Faz 5 — Devam Takibi & Düzenleme
+- [ ] Devamsızlık hesaplama servisi (planlanan oturum sayısı × sınır %)
+- [ ] `GET /me/attendance`, `GET /me/attendance/{course_id}`
+- [ ] `GET /admin/sections/{id}/students` (devamsızlık özetli), oturum listesi/detayı
+- [ ] `PATCH /admin/records/{id}` + audit log
+- [ ] Testler
+- [ ] Flutter: `AttendanceBar` (yeşil / sarı / kırmızı)
+- [ ] Flutter (öğrenci): Derslerim kartları + ders detay geçmişi
+- [ ] Flutter (öğretmen): Oturum detayında dokunarak Geldi ↔ Gelmedi değiştirme
+- [ ] Flutter: Basit istatistik grafiği (`fl_chart`, oturum bazlı katılım oranı)
+
+### Faz 6 — Export
+- [ ] `services/export.py`: matris oluşturma (ders veya şube, tarih aralığı)
+- [ ] CSV (UTF-8 BOM, `;` ayraç)
+- [ ] XLSX (`openpyxl`, başlık stili, yeşil/kırmızı hücreler, sütun genişlikleri, dondurulmuş başlık)
+- [ ] Testler (Türkçe karakter, boş aralık, şubesiz ders)
+- [ ] Flutter: Export ekranı (ders/şube, tarih aralığı, format) — mobilde paylaş, web'de indir
+
+### Faz 7 — Bildirimler & Mobil Detaylar
+- [ ] Firebase projesi, Android `google-services.json`, iOS `GoogleService-Info.plist` + APNs anahtarı
+- [ ] Backend: `services/notify.py` (`firebase-admin`), FCM token kaydı
+- [ ] Tetikleyiciler: yoklama başladı, 1 hak kaldı, sınır aşıldı, cihaz talebi geldi, talep onaylandı/reddedildi
+- [ ] Flutter: FCM kurulumu, izin isteme, ön plan bildirimleri (`flutter_local_notifications`), bildirime dokununca ilgili ekrana yönlendirme
+- [ ] Flutter: `quick_actions` → "Yoklamaya Katıl" kısayolu → direkt tarayıcı
+- [ ] Tüm metinlerin TR/EN çevirisinin tamamlanması
+- [ ] Dark mode son kontroller (QR ekranında QR her zaman beyaz zemin üzerinde siyah)
+
+### Faz 8 — Kalite, Dağıtım
+- [ ] Backend uçtan uca test: kayıt → derse katıl → yoklama → okut → kapat → export
+- [ ] Flutter widget testleri (form, bar, QR ekranı)
+- [ ] Yük testi: 300 eşzamanlı okutma (`locust`)
+- [ ] Güvenlik kontrolü: yetki sınırları (öğretmen başka öğretmenin dersini göremez), rate limit, input validasyonu
+- [ ] `Caddyfile` + production `docker-compose` + Flutter Web build'inin sunulması
+- [ ] CLI: `seed-demo` (demo öğretmen, ders, öğrenciler)
+- [ ] GitHub Actions CI
+- [ ] Android release build (imzalama) + iOS build (Xcode, signing)
+- [ ] README: kurulum, çalıştırma, dağıtım talimatları
+
+---
+
+## 12. Riskler & Notlar
+
+| Risk | Etki | Önlem |
+|---|---|---|
+| Öğrenci telefonunu sınıftaki arkadaşına verip okutturması | Orta | Cihaz kilidi tek hesap/tek cihaz sağlar; telefonun fiziksel olarak verilmesi engellenemez (ileride biyometrik onay eklenebilir) |
+| Sınıftaki öğrencinin QR'ı canlı görüntülü aramayla dışarıya yayınlaması | Düşük-Orta | 10 sn rotasyon zorlaştırır; ileride Bluetooth yakınlık kontrolü eklenebilir |
+| Cihaz/sunucu saat farkı | Orta | `server_time` offset + 2 sn tolerans |
+| Root'lu cihazda `install_id` taklidi | Düşük | `hardware_id` ikincil kontrol; ileride Play Integrity / App Attest |
+| iOS Keychain'in uninstall sonrası kalması | Düşük | First-run bayrağı ile temizlik |
+| iOS push için Apple Developer hesabı gerekliliği | Orta | Dağıtım öncesi hesap açılmalı |
+| Kalabalık derste aynı anda okutma yükü | Orta | Async FastAPI, indeksler, idempotent upsert, yük testi |
+
+## 13. Varsayımlar (değiştirmek istersen söyle)
+1. Öğretmen hesaplarını **Super Admin** oluşturur; Super Admin ilk kurulumda CLI ile yaratılır.
+2. Giriş: **e-posta veya öğrenci no + şifre**, JWT.
+3. Öğrenci e-postası için doğrulama maili v1'de yok; istenirse üniversite domain kısıtı (örn. `@ogr.universite.edu.tr`) eklenebilir.
+4. Şifre sıfırlama v1'de **öğretmen/super admin üzerinden** (e-posta altyapısı sonraki sürüm).
+5. Bir öğrenci bir derste yalnızca **bir şubeye** kayıtlı olabilir.
+6. Öğrencinin derse katılması öğretmen onayı gerektirmez.
+
+## 14. Sonraki Sürüm Fikirleri (v2)
+- [ ] Bluetooth (BLE) yakınlık doğrulaması
+- [ ] Face ID / parmak izi ile katılım onayı
+- [ ] Play Integrity / App Attest
+- [ ] Sahte konum / VPN / root tespiti
+- [ ] E-posta doğrulama + şifre sıfırlama maili
+- [ ] Mazeret (rapor) yükleme ve "İzinli" durumu
+- [ ] Öğretmen istatistik paneli (en çok devamsızlık yapanlar, trendler)
+- [ ] Öğrenci CSV toplu içe aktarma

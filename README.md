@@ -1,0 +1,67 @@
+# Yoklama
+
+QR tabanlı üniversite yoklama uygulaması. Öğretmen 10 saniyede bir yenilenen QR ile yoklama alır, öğrenci tek cihaza kilitli hesabıyla QR okutarak katılır. Ayrıntılı gereksinimler ve yol haritası: [PLAN.md](PLAN.md).
+
+| Klasör | İçerik |
+|---|---|
+| [`backend/`](backend) | Python 3.12 · FastAPI · SQLAlchemy (async) · Alembic · PostgreSQL 16 |
+| [`app/`](app) | Flutter (Android, iOS, Web admin paneli) · Riverpod · go_router · dio |
+
+## Gereksinimler
+
+- [uv](https://docs.astral.sh/uv/) (Python 3.12'yi kendisi kurar)
+- Flutter 3.41+
+- Docker + Docker Compose (veritabanı için)
+
+## Hızlı başlangıç
+
+```bash
+cp .env.example .env
+
+# Veritabanı + API (Docker)
+docker compose up -d --build
+curl http://localhost:8000/api/v1/health
+
+# veya API'yi yerelde çalıştır (yalnızca db Docker'da)
+docker compose up -d db
+cd backend
+uv sync
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload
+```
+
+API dokümanı: http://localhost:8000/docs
+
+### Flutter
+
+```bash
+cd app
+flutter pub get
+flutter run                                   # bağlı cihaz / emülatör
+flutter run -d chrome --web-port 8080         # admin web paneli
+flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000/api/v1   # gerçek cihazdan yerel API
+```
+
+## Kod kalitesi
+
+```bash
+# backend
+cd backend
+uv run ruff check . && uv run ruff format --check .
+uv run mypy app tests
+uv run pytest
+
+# app
+cd app
+flutter analyze
+dart format --set-exit-if-changed lib test
+flutter test
+```
+
+## Migration
+
+```bash
+cd backend
+uv run alembic revision --autogenerate -m "açıklama"
+uv run alembic upgrade head
+```

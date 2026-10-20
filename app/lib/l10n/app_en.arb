@@ -1,0 +1,13 @@
+{
+  "@@locale": "en",
+  "appTitle": "Yoklama",
+  "loginTitle": "Sign In",
+  "loginSubtitle": "Fast attendance with QR",
+  "settingsTitle": "Settings",
+  "themeLabel": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageLabel": "Language",
+  "comingSoon": "Coming soon"
+}

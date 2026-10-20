@@ -1,0 +1,28 @@
+# Ortam
+.env
+.env.*
+!.env.example
+
+# İşletim sistemi / editör
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Python (backend)
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Flutter (app) — app/.gitignore ayrıca platform dosyalarını kapsar
+app/build/
+app/.dart_tool/
+
+# Firebase gizli dosyaları
+google-services.json
+GoogleService-Info.plist

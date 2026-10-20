@@ -1,0 +1,25 @@
+from functools import lru_cache
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    app_name: str = "Yoklama API"
+    environment: str = "development"
+    api_v1_prefix: str = "/api/v1"
+
+    database_url: str = "postgresql+asyncpg://yoklama:yoklama@localhost:5432/yoklama"
+
+    jwt_secret: str = Field(default="change-me", min_length=8)
+    access_token_minutes: int = 15
+    refresh_token_days: int = 30
+
+    cors_origins: list[str] = ["http://localhost:8080"]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
