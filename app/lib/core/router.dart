@@ -1,16 +1,69 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/auth/auth_controller.dart';
+import '../features/auth/device_mismatch_screen.dart';
 import '../features/auth/login_screen.dart';
+import '../features/auth/register_screen.dart';
+import '../features/auth/splash_screen.dart';
+import '../features/auth/user.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/student/student_home_screen.dart';
+import '../features/super_admin/super_admin_home_screen.dart';
+import '../features/teacher/teacher_home_screen.dart';
 
-/// Faz 1'de oturum durumuna göre rol bazlı `redirect` eklenecek.
+/// Oturum açmadan erişilebilen sayfalar.
+const _publicPaths = {'/login', '/register', '/device-mismatch'};
+
+/// Rol → erişebileceği yol önekleri.
+const _roleAreas = {
+  UserRole.student: ['/student'],
+  UserRole.admin: ['/teacher'],
+  UserRole.superAdmin: ['/super', '/teacher'],
+};
+
 final routerProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
-    initialLocation: '/login',
+  // Oturum durumu değişince yönlendirmeyi yeniden değerlendir.
+  final refresh = ValueNotifier(0);
+  ref.listen(authControllerProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
+  final router = GoRouter(
+    initialLocation: '/splash',
+    refreshListenable: refresh,
+    redirect: (context, state) => authRedirect(ref.read(authControllerProvider), state.uri.path),
     routes: [
-      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
-      GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+      GoRoute(
+        path: '/device-mismatch',
+        builder: (_, state) => DeviceMismatchScreen(deviceRequestToken: state.extra as String?),
+      ),
+      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/student', builder: (_, _) => const StudentHomeScreen()),
+      GoRoute(path: '/teacher', builder: (_, _) => const TeacherHomeScreen()),
+      GoRoute(path: '/super', builder: (_, _) => const SuperAdminHomeScreen()),
     ],
   );
+  ref.onDispose(router.dispose);
+  return router;
 });
+
+/// Rol bazlı yönlendirme kuralları (test edilebilir olsun diye ayrı).
+@visibleForTesting
+String? authRedirect(AsyncValue<AppUser?> auth, String path) {
+  if (auth.isLoading && !auth.hasValue) return path == '/splash' ? null : '/splash';
+
+  final user = auth.value;
+  if (user == null) {
+    if (_publicPaths.contains(path) || path == '/settings') return null;
+    return '/login';
+  }
+
+  if (path == '/splash' || _publicPaths.contains(path)) return user.role.homePath;
+  if (path == '/settings') return null;
+  final allowed = _roleAreas[user.role]!.any((prefix) => path.startsWith(prefix));
+  return allowed ? null : user.role.homePath;
+}

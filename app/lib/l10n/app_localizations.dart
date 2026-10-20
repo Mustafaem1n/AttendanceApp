@@ -152,6 +152,264 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yakında'**
   String get comingSoon;
+
+  /// No description provided for @identifierLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta veya öğrenci no'**
+  String get identifierLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre'**
+  String get passwordLabel;
+
+  /// No description provided for @passwordConfirmLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre (tekrar)'**
+  String get passwordConfirmLabel;
+
+  /// No description provided for @firstNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad'**
+  String get firstNameLabel;
+
+  /// No description provided for @lastNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Soyad'**
+  String get lastNameLabel;
+
+  /// No description provided for @studentNoLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenci no'**
+  String get studentNoLabel;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenci e-postası'**
+  String get emailLabel;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreyi göster'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreyi gizle'**
+  String get hidePassword;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın yok mu?'**
+  String get noAccount;
+
+  /// No description provided for @registerAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt ol'**
+  String get registerAction;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenci Kaydı'**
+  String get registerTitle;
+
+  /// No description provided for @registerInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın, giriş yaptığın ilk cihaza bağlanır. Cihaz değiştirmek için öğretmen onayı gerekir.'**
+  String get registerInfo;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zaten hesabın var mı?'**
+  String get haveAccount;
+
+  /// No description provided for @validationRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu alan zorunlu'**
+  String get validationRequired;
+
+  /// No description provided for @validationEmail.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçerli bir e-posta gir'**
+  String get validationEmail;
+
+  /// No description provided for @validationStudentNo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca harf ve rakam, 3-32 karakter'**
+  String get validationStudentNo;
+
+  /// No description provided for @validationPasswordLength.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifre en az 8 karakter olmalı'**
+  String get validationPasswordLength;
+
+  /// No description provided for @validationPasswordMatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreler eşleşmiyor'**
+  String get validationPasswordMatch;
+
+  /// No description provided for @deviceMismatchTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farklı cihaz'**
+  String get deviceMismatchTitle;
+
+  /// No description provided for @deviceMismatchBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın başka bir cihaza bağlı. Bu cihazdan giriş yapabilmek için dersinin öğretmeninden onay istemelisin.'**
+  String get deviceMismatchBody;
+
+  /// No description provided for @deviceMismatchReinstallHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamayı silip yeniden yüklediysen bu cihaz da yeni cihaz sayılır.'**
+  String get deviceMismatchReinstallHint;
+
+  /// No description provided for @deviceRequestAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz değişikliği talebi gönder'**
+  String get deviceRequestAction;
+
+  /// No description provided for @backToLogin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Girişe dön'**
+  String get backToLogin;
+
+  /// No description provided for @homeWelcome.
+  ///
+  /// In tr, this message translates to:
+  /// **'Merhaba, {name}'**
+  String homeWelcome(String name);
+
+  /// No description provided for @roleStudent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenci'**
+  String get roleStudent;
+
+  /// No description provided for @roleTeacher.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğretmen'**
+  String get roleTeacher;
+
+  /// No description provided for @roleSuperAdmin.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem yöneticisi'**
+  String get roleSuperAdmin;
+
+  /// No description provided for @profileLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil'**
+  String get profileLabel;
+
+  /// No description provided for @logoutAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yap'**
+  String get logoutAction;
+
+  /// No description provided for @logoutConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkış yapsan da hesabın bu cihaza bağlı kalır.'**
+  String get logoutConfirmBody;
+
+  /// No description provided for @cancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get cancel;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta/öğrenci no veya şifre hatalı.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorDeviceTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihaz başka bir öğrenci hesabına bağlı. Her cihazda yalnızca bir öğrenci hesabı kullanılabilir.'**
+  String get errorDeviceTaken;
+
+  /// No description provided for @errorDeviceMismatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın başka bir cihaza bağlı.'**
+  String get errorDeviceMismatch;
+
+  /// No description provided for @errorEmailTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu e-posta ile kayıtlı bir hesap var.'**
+  String get errorEmailTaken;
+
+  /// No description provided for @errorStudentNoTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu öğrenci numarası ile kayıtlı bir hesap var.'**
+  String get errorStudentNoTaken;
+
+  /// No description provided for @errorPlatformNotAllowed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenciler yalnızca mobil uygulamadan giriş yapabilir.'**
+  String get errorPlatformNotAllowed;
+
+  /// No description provided for @errorAccountDisabled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın devre dışı bırakılmış.'**
+  String get errorAccountDisabled;
+
+  /// No description provided for @errorSessionExpired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturumun sona erdi, lütfen tekrar giriş yap.'**
+  String get errorSessionExpired;
+
+  /// No description provided for @errorValidation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Girilen bilgileri kontrol et.'**
+  String get errorValidation;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beklenmeyen bir hata oluştu.'**
+  String get errorUnknown;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

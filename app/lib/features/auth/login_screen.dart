@@ -1,10 +1,56 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api_error.dart';
+import '../../core/error_messages.dart';
+import '../../core/validators.dart';
 import '../../l10n/app_localizations.dart';
+import '../../shared/error_banner.dart';
+import '../../shared/password_field.dart';
+import 'auth_controller.dart';
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
+
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _identifier = TextEditingController();
+  final _password = TextEditingController();
+  bool _loading = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _identifier.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_loading || !_formKey.currentState!.validate()) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await ref.read(authControllerProvider.notifier).login(_identifier.text, _password.text);
+      // Yönlendirmeyi router yapar.
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.code == 'DEVICE_MISMATCH') {
+        context.go('/device-mismatch', extra: e.details['device_request_token']);
+        return;
+      }
+      setState(() => _error = AppLocalizations.of(context).apiError(e));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,18 +66,81 @@ class LoginScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.qr_code_2_rounded, size: 96, color: theme.colorScheme.primary),
-            const SizedBox(height: 16),
-            Text(l10n.appTitle, style: theme.textTheme.headlineMedium),
-            const SizedBox(height: 8),
-            Text(l10n.loginSubtitle, style: theme.textTheme.bodyLarge),
-            const SizedBox(height: 32),
-            FilledButton(onPressed: null, child: Text('${l10n.loginTitle} · ${l10n.comingSoon}')),
-          ],
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: AutofillGroup(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Icon(Icons.qr_code_2_rounded, size: 88, color: theme.colorScheme.primary),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.appTitle,
+                        style: theme.textTheme.headlineMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      Text(
+                        l10n.loginSubtitle,
+                        style: theme.textTheme.bodyLarge,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 32),
+                      if (_error != null) ...[ErrorBanner(_error!), const SizedBox(height: 16)],
+                      TextFormField(
+                        controller: _identifier,
+                        decoration: InputDecoration(
+                          labelText: l10n.identifierLabel,
+                          prefixIcon: const Icon(Icons.person_outline),
+                        ),
+                        autofillHints: const [AutofillHints.username, AutofillHints.email],
+                        keyboardType: TextInputType.emailAddress,
+                        autocorrect: false,
+                        textInputAction: TextInputAction.next,
+                        validator: Validators.required(l10n),
+                      ),
+                      const SizedBox(height: 16),
+                      PasswordField(
+                        controller: _password,
+                        label: l10n.passwordLabel,
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _submit(),
+                        validator: Validators.required(l10n),
+                      ),
+                      const SizedBox(height: 24),
+                      FilledButton(
+                        onPressed: _loading ? null : _submit,
+                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                        child: _loading
+                            ? const SizedBox.square(
+                                dimension: 22,
+                                child: CircularProgressIndicator(strokeWidth: 2.5),
+                              )
+                            : Text(l10n.loginTitle),
+                      ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(l10n.noAccount),
+                          TextButton(
+                            onPressed: _loading ? null : () => context.push('/register'),
+                            child: Text(l10n.registerAction),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -1,7 +1,10 @@
 from functools import lru_cache
+from typing import Self
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_DEV_JWT_SECRET = "dev-only-insecure-jwt-secret-change-me"  # noqa: S105
 
 
 class Settings(BaseSettings):
@@ -13,11 +16,17 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+asyncpg://yoklama:yoklama@localhost:5432/yoklama"
 
-    jwt_secret: str = Field(default="change-me", min_length=8)
+    jwt_secret: str = Field(default=_DEV_JWT_SECRET, min_length=32)
     access_token_minutes: int = 15
     refresh_token_days: int = 30
 
     cors_origins: list[str] = ["http://localhost:8080"]
+
+    @model_validator(mode="after")
+    def _require_real_secret_in_production(self) -> Self:
+        if self.environment == "production" and self.jwt_secret == _DEV_JWT_SECRET:
+            raise ValueError("Üretimde JWT_SECRET ayarlanmalı")
+        return self
 
 
 @lru_cache

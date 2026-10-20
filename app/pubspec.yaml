@@ -43,6 +43,9 @@ dependencies:
   google_fonts: ^8.2.1
   flutter_localizations:
     sdk: flutter
+  uuid: ^4.6.0
+  device_info_plus: ^13.3.0
+  android_id: ^0.5.2+1
 
 dev_dependencies:
   flutter_test:

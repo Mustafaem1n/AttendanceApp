@@ -1,6 +1,6 @@
 # 📋 Yoklama — QR Tabanlı Üniversite Yoklama Uygulaması
 
-> **Durum:** Faz 0 tamamlandı · Sıradaki: Faz 1
+> **Durum:** Faz 0–1 tamamlandı · Sıradaki: Faz 2
 > **Son güncelleme:** 2026-10-20
 > **İşaretleme:** `- [ ]` yapılmadı · `- [x]` tamamlandı · `- [~]` devam ediyor / kısmen
 
@@ -318,6 +318,13 @@ scan_attempts    (id, session_id, student_id, device_id, result_code, created_at
                   -- şüpheli deneme analizi için
 
 notifications_log(id, user_id, type, payload JSONB, sent_at)
+
+refresh_tokens   (jti UUID PK, user_id FK, device_id FK NULL, expires_at, revoked_at,
+                  created_at)
+                  -- refresh rotasyonu + tek oturumdan çıkış; kullanılmış token tekrar
+                  -- gelirse token_version artırılır (tüm oturumlar düşer)
+
+device_change_requests ek: partial UNIQUE (user_id) WHERE status='pending'
 ```
 
 ---
@@ -385,7 +392,7 @@ notifications_log(id, user_id, type, payload JSONB, sent_at)
 | GET | `/admin/export?course_id=&section_id=&from=&to=&format=csv\|xlsx` | Matris export |
 
 ### Hata Kodları (istemcide TR/EN çevrilir)
-`INVALID_CREDENTIALS`, `DEVICE_MISMATCH`, `DEVICE_TAKEN`, `DEVICE_REQUEST_PENDING`, `QR_EXPIRED`, `QR_INVALID`, `SESSION_CLOSED`, `NOT_ENROLLED`, `ALREADY_MARKED`, `SESSION_ALREADY_OPEN`, `SCHEDULE_CONFLICT`, `RATE_LIMITED`
+`VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `TOKEN_EXPIRED`, `TOKEN_INVALID`, `TOKEN_REVOKED`, `EMAIL_TAKEN`, `STUDENT_NO_TAKEN`, `ACCOUNT_DISABLED`, `PLATFORM_NOT_ALLOWED`, `INVALID_CREDENTIALS`, `DEVICE_MISMATCH`, `DEVICE_TAKEN`, `DEVICE_REQUEST_PENDING`, `QR_EXPIRED`, `QR_INVALID`, `SESSION_CLOSED`, `NOT_ENROLLED`, `ALREADY_MARKED`, `SESSION_ALREADY_OPEN`, `SCHEDULE_CONFLICT`, `RATE_LIMITED`
 
 ---
 
@@ -536,19 +543,21 @@ yoklama/
 - [x] Ruff + mypy + flutter analyze ayarları
 
 ### Faz 1 — Kimlik Doğrulama & Cihaz Kilidi
-- [ ] Model + migration: `users`, `devices`, `device_change_requests`
-- [ ] Şifre hash + JWT (access/refresh, `token_version`, `device_id` claim'leri)
-- [ ] `POST /auth/register` (öğrenci; benzersizlik kontrolleri)
-- [ ] `POST /auth/login` (cihaz bağlama mantığı: ilk giriş / eşleşme / `DEVICE_MISMATCH` / `DEVICE_TAKEN`)
-- [ ] `refresh`, `logout`, `me`
-- [ ] Cihaz doğrulama dependency'si (her korumalı istekte `X-Install-Id` kontrolü)
-- [ ] CLI: `create-superadmin`
-- [ ] `POST /super/teachers`
-- [ ] Testler: tüm cihaz senaryoları (ilk giriş, aynı cihaz, farklı cihaz, cihaz başkasına ait, yarış durumu)
-- [ ] Flutter: `DeviceIdentity` servisi (install_id üretimi, first-run Keychain temizliği, hardware_id)
-- [ ] Flutter: Giriş + Kayıt ekranları, form validasyonları
-- [ ] Flutter: Token saklama, dio interceptor (otomatik refresh, 401/403 yönlendirme)
-- [ ] Flutter: Rol bazlı yönlendirme (öğrenci / öğretmen / super admin)
+- [x] Model + migration: `users`, `devices`, `device_change_requests`
+- [x] Şifre hash + JWT (access/refresh, `token_version`, `device_id` claim'leri)
+- [x] `POST /auth/register` (öğrenci; benzersizlik kontrolleri)
+- [x] `POST /auth/login` (cihaz bağlama mantığı: ilk giriş / eşleşme / `DEVICE_MISMATCH` / `DEVICE_TAKEN`)
+- [x] `refresh`, `logout`, `me`
+- [x] Cihaz doğrulama dependency'si (her korumalı istekte `X-Install-Id` kontrolü)
+- [x] CLI: `create-superadmin`
+- [x] `POST /super/teachers`
+- [x] Testler: tüm cihaz senaryoları (ilk giriş, aynı cihaz, farklı cihaz, cihaz başkasına ait, yarış durumu)
+- [x] Flutter: `DeviceIdentity` servisi (install_id üretimi, first-run Keychain temizliği, hardware_id)
+- [x] Flutter: Giriş + Kayıt ekranları, form validasyonları
+- [x] Flutter: Token saklama, dio interceptor (otomatik refresh, 401/403 yönlendirme)
+- [x] Flutter: Rol bazlı yönlendirme (öğrenci / öğretmen / super admin)
+
+> **Faz 1 notları:** Cihaz kilidi yalnızca öğrencilere uygulanır; öğretmenlerin `devices` kaydı yoktur (FCM token'ları için Faz 7'de ayrı çözüm gerekir). Öğrenciler `platform=web` ile giriş yapamaz (`PLATFORM_NOT_ALLOWED`). Hata gövdesi: `{"error": {"code", "message", "details"}}`; `DEVICE_MISMATCH` yanıtında `details.device_request_token` (15 dk) döner.
 
 ### Faz 2 — Cihaz Değişikliği Talebi
 - [ ] `device_request_token` (kısa ömürlü, yalnızca talep oluşturma yetkisi)

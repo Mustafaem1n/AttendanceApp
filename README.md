@@ -49,7 +49,8 @@ flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000/api/v1   # gerç
 cd backend
 uv run ruff check . && uv run ruff format --check .
 uv run mypy app tests
-uv run pytest
+uv run pytest          # PATH'te PostgreSQL varsa geçici küme açar; yoksa TEST_DATABASE_URL verin
+uv run pytest --cov    # kapsam raporu
 
 # app
 cd app
@@ -57,6 +58,15 @@ flutter analyze
 dart format --set-exit-if-changed lib test
 flutter test
 ```
+
+## İlk kurulum
+
+```bash
+cd backend
+uv run python -m app.cli create-superadmin --email admin@uni.edu.tr --first-name Ad --last-name Soyad
+```
+
+Super admin, `POST /api/v1/super/teachers` ile öğretmen hesaplarını oluşturur. Öğrenciler uygulamadan kayıt olur.
 
 ## Migration
 
