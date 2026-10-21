@@ -302,4 +302,281 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorForbidden => 'Bu işlem için yetkin yok.';
+
+  @override
+  String get termNone => 'Aktif dönem yok';
+
+  @override
+  String get termNoneHint =>
+      'Ders açılabilmesi için sistem yöneticisinin bir dönemi aktif yapması gerekiyor.';
+
+  @override
+  String get takeAttendance => 'Yoklama Al';
+
+  @override
+  String get joinAttendance => 'Yoklamaya Katıl';
+
+  @override
+  String get noOpenSession => 'Şu an açık yoklama yok';
+
+  @override
+  String get myCourses => 'Derslerim';
+
+  @override
+  String get addCourse => 'Ders Ekle';
+
+  @override
+  String get newCourse => 'Yeni ders';
+
+  @override
+  String get editCourse => 'Dersi düzenle';
+
+  @override
+  String get addSection => 'Şube ekle';
+
+  @override
+  String get editSection => 'Şubeyi düzenle';
+
+  @override
+  String get courseNameLabel => 'Ders adı';
+
+  @override
+  String get courseCodeLabel => 'Ders kodu';
+
+  @override
+  String get courseCodeHint => 'Örn. MAT101';
+
+  @override
+  String get sectionLabel => 'Şube';
+
+  @override
+  String get sectionHint => 'Örn. 1 — şubesizse boş bırak';
+
+  @override
+  String get classroomLabel => 'Derslik';
+
+  @override
+  String get classroomHint => 'Örn. B-204';
+
+  @override
+  String absenceLimitLabel(String pct) {
+    return 'Devamsızlık sınırı: %$pct';
+  }
+
+  @override
+  String get slotsLabel => 'Gün ve saatler';
+
+  @override
+  String get addSlot => 'Gün/saat ekle';
+
+  @override
+  String get removeSlot => 'Bu satırı kaldır';
+
+  @override
+  String get dayLabel => 'Gün';
+
+  @override
+  String get startLabel => 'Başlangıç';
+
+  @override
+  String get endLabel => 'Bitiş';
+
+  @override
+  String get save => 'Kaydet';
+
+  @override
+  String get delete => 'Sil';
+
+  @override
+  String get edit => 'Düzenle';
+
+  @override
+  String get validationCourseCode => 'Harf, rakam veya tire; 2-16 karakter';
+
+  @override
+  String get validationTimeOrder => 'Bitiş saati başlangıçtan sonra olmalı';
+
+  @override
+  String get conflictTitle => 'Bu saatlerde başka dersin var:';
+
+  @override
+  String get conflictSelf => 'Formdaki saatler birbiriyle çakışıyor';
+
+  @override
+  String get noSection => 'Şubesiz';
+
+  @override
+  String sectionName(String name) {
+    return 'Şube $name';
+  }
+
+  @override
+  String studentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count öğrenci',
+      zero: 'Öğrenci yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noCoursesTeacher => 'Henüz dersin yok. İlk dersini ekleyerek başla.';
+
+  @override
+  String get noCoursesStudent =>
+      'Henüz hiçbir derse kayıtlı değilsin. Ders kodunu aratarak katılabilirsin.';
+
+  @override
+  String get scheduleEmptyDay => 'Bu gün dersin yok';
+
+  @override
+  String get deleteCourse => 'Dersi sil';
+
+  @override
+  String get deleteSection => 'Şubeyi sil';
+
+  @override
+  String deleteCourseConfirm(String code) {
+    return '$code dersi ve tüm şubeleri silinsin mi? Öğrencisi olmuş şubeler silinmez, arşivlenir.';
+  }
+
+  @override
+  String get deleteSectionConfirm =>
+      'Bu şube silinsin mi? Öğrencisi olduysa silinmez, arşivlenir ve öğrenciler dersten çıkarılır.';
+
+  @override
+  String get resultDeleted => 'Silindi';
+
+  @override
+  String get resultArchived => 'Geçmiş kaydı olduğu için arşivlendi';
+
+  @override
+  String get students => 'Öğrenciler';
+
+  @override
+  String get noStudents => 'Bu şubede henüz öğrenci yok.';
+
+  @override
+  String get searchCourseHint => 'Ders kodu (örn. MAT101)';
+
+  @override
+  String get searchNoResults => 'Bu kodla açılmış ders bulunamadı.';
+
+  @override
+  String get searchMinChars => 'Aramak için ders kodunun en az 2 karakterini yaz.';
+
+  @override
+  String get join => 'Katıl';
+
+  @override
+  String get joined => 'Kayıtlısın';
+
+  @override
+  String joinConfirm(String course) {
+    return '$course dersine katılmak istiyor musun?';
+  }
+
+  @override
+  String get joinedSnack => 'Derse katıldın';
+
+  @override
+  String get leaveCourse => 'Dersten ayrıl';
+
+  @override
+  String leaveConfirm(String code) {
+    return '$code dersinden ayrılmak istiyor musun? Yoklama geçmişin korunur.';
+  }
+
+  @override
+  String get leftSnack => 'Dersten ayrıldın';
+
+  @override
+  String get otherSectionEnrolled =>
+      'Bu derste başka bir şubeye kayıtlısın. Şube değiştirmek için önce Derslerim\'den ayrıl.';
+
+  @override
+  String absenceLimitShort(String pct) {
+    return 'Sınır %$pct';
+  }
+
+  @override
+  String get saved => 'Kaydedildi';
+
+  @override
+  String get termsTitle => 'Dönemler';
+
+  @override
+  String get teachersTitle => 'Öğretmenler';
+
+  @override
+  String get newTerm => 'Yeni dönem';
+
+  @override
+  String get editTerm => 'Dönemi düzenle';
+
+  @override
+  String get termNameLabel => 'Dönem adı';
+
+  @override
+  String get termNameHint => 'Örn. 2026-2027 Güz';
+
+  @override
+  String get startDateLabel => 'Başlangıç tarihi';
+
+  @override
+  String get endDateLabel => 'Bitiş tarihi';
+
+  @override
+  String get makeActive => 'Aktif dönem yap';
+
+  @override
+  String get activeBadge => 'Aktif';
+
+  @override
+  String get noTerms => 'Henüz dönem yok. Ders açılabilmesi için bir dönem oluşturup aktif yap.';
+
+  @override
+  String get newTeacher => 'Yeni öğretmen';
+
+  @override
+  String get noTeachers => 'Henüz öğretmen hesabı yok.';
+
+  @override
+  String get teacherCreated => 'Öğretmen hesabı oluşturuldu';
+
+  @override
+  String get teacherEmailLabel => 'E-posta';
+
+  @override
+  String get initialPasswordLabel => 'Geçici şifre';
+
+  @override
+  String get validationDateOrder => 'Bitiş tarihi başlangıçtan sonra olmalı';
+
+  @override
+  String get errorNoActiveTerm =>
+      'Aktif dönem yok. Sistem yöneticisinin bir dönemi aktif yapması gerekiyor.';
+
+  @override
+  String get errorScheduleConflict => 'Bu saatlerde başka bir dersin var.';
+
+  @override
+  String get errorSectionNameTaken => 'Bu derste aynı adlı bir şube zaten var.';
+
+  @override
+  String get errorCourseCodeTaken => 'Bu kodla bir dersin zaten var.';
+
+  @override
+  String get errorAlreadyEnrolled => 'Bu derste zaten bir şubeye kayıtlısın.';
+
+  @override
+  String get errorTermClosed => 'Geçmiş dönemin derslerinde değişiklik yapılamaz.';
+
+  @override
+  String get errorTermNameTaken => 'Bu adla bir dönem zaten var.';
+
+  @override
+  String get errorSectionArchived => 'Arşivlenmiş şube düzenlenemez.';
 }

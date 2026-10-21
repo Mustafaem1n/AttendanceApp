@@ -31,14 +31,16 @@ void main() {
     repo.loginResult = testUser(UserRole.student);
     await _fillLogin(tester);
     expect(find.text('Merhaba, Ayşe'), findsOneWidget);
-    expect(find.text('Öğrenci'), findsOneWidget);
+    expect(find.text('Öğrenci · 2026-2027 Güz'), findsOneWidget);
+    expect(find.text('Yoklamaya Katıl'), findsOneWidget);
   });
 
   testWidgets('Öğretmen girişi öğretmen ana sayfasına yönlendirir', (tester) async {
     final repo = await pumpApp(tester);
     repo.loginResult = testUser(UserRole.admin);
     await _fillLogin(tester);
-    expect(find.text('Öğretmen'), findsOneWidget);
+    expect(find.text('Öğretmen · 2026-2027 Güz'), findsOneWidget);
+    expect(find.text('Yoklama Al'), findsOneWidget);
   });
 
   testWidgets('DEVICE_TAKEN hatası mesaj olarak gösterilir', (tester) async {

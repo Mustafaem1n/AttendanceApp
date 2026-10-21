@@ -123,5 +123,138 @@
   "errorDeviceRequestPending": "The request you sent from this device is pending approval.",
   "errorRequestAlreadyDecided": "This request has already been decided.",
   "errorNotFound": "Record not found.",
-  "errorForbidden": "You are not allowed to do this."
+  "errorForbidden": "You are not allowed to do this.",
+  "termNone": "No active term",
+  "termNoneHint": "The system administrator needs to activate a term before courses can be created.",
+  "takeAttendance": "Take Attendance",
+  "joinAttendance": "Join Attendance",
+  "noOpenSession": "No open attendance right now",
+  "myCourses": "My courses",
+  "addCourse": "Add Course",
+  "newCourse": "New course",
+  "editCourse": "Edit course",
+  "addSection": "Add section",
+  "editSection": "Edit section",
+  "courseNameLabel": "Course name",
+  "courseCodeLabel": "Course code",
+  "courseCodeHint": "e.g. MAT101",
+  "sectionLabel": "Section",
+  "sectionHint": "e.g. 1 — leave empty if none",
+  "classroomLabel": "Classroom",
+  "classroomHint": "e.g. B-204",
+  "absenceLimitLabel": "Absence limit: {pct}%",
+  "@absenceLimitLabel": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "slotsLabel": "Days and times",
+  "addSlot": "Add day/time",
+  "removeSlot": "Remove this row",
+  "dayLabel": "Day",
+  "startLabel": "Start",
+  "endLabel": "End",
+  "save": "Save",
+  "delete": "Delete",
+  "edit": "Edit",
+  "validationCourseCode": "Letters, digits or hyphen; 2-16 characters",
+  "validationTimeOrder": "End time must be after start time",
+  "conflictTitle": "You have another course at these times:",
+  "conflictSelf": "The times in the form overlap each other",
+  "noSection": "No section",
+  "sectionName": "Section {name}",
+  "@sectionName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "studentCount": "{count, plural, =0{No students} =1{1 student} other{{count} students}}",
+  "@studentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noCoursesTeacher": "You have no courses yet. Start by adding your first course.",
+  "noCoursesStudent": "You are not enrolled in any course yet. Search by course code to join.",
+  "scheduleEmptyDay": "No classes on this day",
+  "deleteCourse": "Delete course",
+  "deleteSection": "Delete section",
+  "deleteCourseConfirm": "Delete {code} and all its sections? Sections that had students are archived instead of deleted.",
+  "@deleteCourseConfirm": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteSectionConfirm": "Delete this section? If it had students it is archived instead and students are removed from the course.",
+  "resultDeleted": "Deleted",
+  "resultArchived": "Archived because it has history",
+  "students": "Students",
+  "noStudents": "No students in this section yet.",
+  "searchCourseHint": "Course code (e.g. MAT101)",
+  "searchNoResults": "No course found with this code.",
+  "searchMinChars": "Type at least 2 characters of the course code to search.",
+  "join": "Join",
+  "joined": "Enrolled",
+  "joinConfirm": "Do you want to join {course}?",
+  "@joinConfirm": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "joinedSnack": "You joined the course",
+  "leaveCourse": "Leave course",
+  "leaveConfirm": "Do you want to leave {code}? Your attendance history is kept.",
+  "@leaveConfirm": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "leftSnack": "You left the course",
+  "otherSectionEnrolled": "You are enrolled in another section of this course. To switch, leave it first from My courses.",
+  "absenceLimitShort": "Limit {pct}%",
+  "@absenceLimitShort": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "saved": "Saved",
+  "termsTitle": "Terms",
+  "teachersTitle": "Teachers",
+  "newTerm": "New term",
+  "editTerm": "Edit term",
+  "termNameLabel": "Term name",
+  "termNameHint": "e.g. 2026-2027 Fall",
+  "startDateLabel": "Start date",
+  "endDateLabel": "End date",
+  "makeActive": "Make active term",
+  "activeBadge": "Active",
+  "noTerms": "No terms yet. Create a term and make it active so courses can be opened.",
+  "newTeacher": "New teacher",
+  "noTeachers": "No teacher accounts yet.",
+  "teacherCreated": "Teacher account created",
+  "teacherEmailLabel": "Email",
+  "initialPasswordLabel": "Temporary password",
+  "validationDateOrder": "End date must be after start date",
+  "errorNoActiveTerm": "No active term. The system administrator needs to activate a term.",
+  "errorScheduleConflict": "You have another course at these times.",
+  "errorSectionNameTaken": "A section with this name already exists in this course.",
+  "errorCourseCodeTaken": "You already have a course with this code.",
+  "errorAlreadyEnrolled": "You are already enrolled in a section of this course.",
+  "errorTermClosed": "Courses of a past term cannot be changed.",
+  "errorTermNameTaken": "A term with this name already exists.",
+  "errorSectionArchived": "An archived section cannot be edited."
 }

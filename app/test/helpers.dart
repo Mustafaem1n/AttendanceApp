@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,11 @@ import 'package:yoklama/core/device_identity.dart';
 import 'package:yoklama/core/storage.dart';
 import 'package:yoklama/features/auth/auth_repository.dart';
 import 'package:yoklama/features/auth/user.dart';
+import 'package:yoklama/features/courses/terms_repository.dart';
+import 'package:yoklama/features/student/student_repository.dart';
+import 'package:yoklama/features/teacher/courses_repository.dart';
+
+import 'fakes.dart';
 
 const testIdentity = DeviceIdentity(
   installId: 'install-test-0001',
@@ -54,6 +60,9 @@ Future<FakeAuthRepository> pumpApp(
   WidgetTester tester, {
   List<Override> overrides = const [],
   Map<String, String> secureValues = const {},
+  FakeTermsRepository? terms,
+  FakeCoursesRepository? courses,
+  FakeStudentRepository? student,
 }) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   SharedPreferences.setMockInitialValues({'locale': 'tr'});
@@ -67,6 +76,12 @@ Future<FakeAuthRepository> pumpApp(
         sharedPreferencesProvider.overrideWithValue(prefs),
         deviceIdentityProvider.overrideWithValue(testIdentity),
         authRepositoryProvider.overrideWithValue(repo),
+        // Testler ağa çıkmaz: verilmeyen depolar için varsayılan sahteleri kullan.
+        termsRepositoryProvider.overrideWithValue(
+          terms ?? FakeTermsRepository(activeTerm: testTerm),
+        ),
+        coursesRepositoryProvider.overrideWithValue(courses ?? FakeCoursesRepository()),
+        studentRepositoryProvider.overrideWithValue(student ?? FakeStudentRepository()),
         ...overrides,
       ],
       child: const YoklamaApp(),
@@ -74,4 +89,19 @@ Future<FakeAuthRepository> pumpApp(
   );
   await tester.pumpAndSettle();
   return repo;
+}
+
+/// Telefon (360x800 dp) veya geniş ekran boyutu.
+void setScreenSize(WidgetTester tester, {double width = 360, double height = 800}) {
+  tester.view.devicePixelRatio = 3;
+  tester.view.physicalSize = Size(width * 3, height * 3);
+  addTearDown(tester.view.reset);
+}
+
+Future<void> loginAs(WidgetTester tester, FakeAuthRepository auth, UserRole role) async {
+  auth.loginResult = testUser(role);
+  await tester.enterText(find.byType(TextFormField).at(0), 'ayse@uni.edu.tr');
+  await tester.enterText(find.byType(TextFormField).at(1), 'sifre1234');
+  await tester.tap(find.widgetWithText(FilledButton, 'Giriş Yap'));
+  await tester.pumpAndSettle();
 }

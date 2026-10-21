@@ -38,6 +38,12 @@ void main() {
     expect(authRedirect(as(UserRole.superAdmin), '/teacher/device-requests'), isNull);
     expect(authRedirect(as(UserRole.admin), '/teacher/device-requests'), isNull);
     expect(authRedirect(as(UserRole.student), '/teacher/device-requests'), '/student');
+    expect(authRedirect(as(UserRole.student), '/student/add-course'), isNull);
+    expect(authRedirect(as(UserRole.student), '/teacher/courses/1'), '/student');
+    expect(authRedirect(as(UserRole.admin), '/teacher/courses/1/sections/2/edit'), isNull);
+    expect(authRedirect(as(UserRole.admin), '/super/terms'), '/teacher');
+    expect(authRedirect(as(UserRole.superAdmin), '/super/terms'), isNull);
+    expect(authRedirect(as(UserRole.superAdmin), '/teacher/courses/new'), isNull);
     expect(authRedirect(as(UserRole.student), '/settings'), isNull);
   });
 }

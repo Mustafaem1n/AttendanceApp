@@ -23,7 +23,7 @@ from alembic import command
 from app.core.config import get_settings
 from app.db.session import get_db
 from app.main import app
-from app.models import UserRole
+from app.models import Base, UserRole
 from app.services.users import create_user
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -82,10 +82,7 @@ async def sessionmaker(engine: AsyncEngine) -> AsyncIterator[async_sessionmaker[
     yield async_sessionmaker(engine, expire_on_commit=False)
     async with engine.begin() as conn:
         await conn.execute(
-            text(
-                "TRUNCATE users, devices, device_change_requests, refresh_tokens "
-                "RESTART IDENTITY CASCADE"
-            )
+            text(f"TRUNCATE {', '.join(Base.metadata.tables)} RESTART IDENTITY CASCADE")
         )
 
 
@@ -123,3 +120,46 @@ def make_user(sessionmaker: async_sessionmaker[Any]) -> MakeUser:
             return await create_user(db, role=role, **data)
 
     return _make
+
+
+Headers = dict[str, str]
+LoginAs = Callable[[Any], Coroutine[Any, Any, Headers]]
+
+
+@pytest.fixture
+def login_as(client: AsyncClient) -> LoginAs:
+    """Kullanıcı adına giriş yapıp korumalı istekler için header döner."""
+
+    async def _login(user: Any) -> Headers:
+        install_id = f"install-user-{user.id:04d}"
+        platform = "android" if user.role is UserRole.STUDENT else "web"
+        r = await client.post(
+            "/auth/login",
+            json={
+                "identifier": user.email,
+                "password": PASSWORD,
+                "install_id": install_id,
+                "platform": platform,
+            },
+        )
+        assert r.status_code == 200, r.text
+        return {"Authorization": f"Bearer {r.json()['access_token']}", "X-Install-Id": install_id}
+
+    return _login
+
+
+@pytest.fixture
+async def active_term(client: AsyncClient, make_user: MakeUser, login_as: LoginAs) -> Any:
+    sa = await make_user(UserRole.SUPER_ADMIN)
+    r = await client.post(
+        "/admin/terms",
+        json={
+            "name": "2026-2027 Güz",
+            "start_date": "2026-09-21",
+            "end_date": "2027-01-15",
+            "is_active": True,
+        },
+        headers=await login_as(sa),
+    )
+    assert r.status_code == 201, r.text
+    return r.json()

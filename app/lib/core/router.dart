@@ -9,9 +9,17 @@ import '../features/auth/splash_screen.dart';
 import '../features/auth/user.dart';
 import '../features/device_request/device_request_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/student/add_course_screen.dart';
+import '../features/student/my_courses_screen.dart';
 import '../features/student/student_home_screen.dart';
 import '../features/super_admin/super_admin_home_screen.dart';
+import '../features/super_admin/teachers_screen.dart';
+import '../features/super_admin/terms_screen.dart';
+import '../features/teacher/course_detail_screen.dart';
+import '../features/teacher/course_form_screen.dart';
+import '../features/teacher/courses_screen.dart';
 import '../features/teacher/device_requests_screen.dart';
+import '../features/teacher/section_students_screen.dart';
 import '../features/teacher/teacher_home_screen.dart';
 
 /// Oturum açmadan erişilebilen sayfalar.
@@ -23,6 +31,8 @@ const _roleAreas = {
   UserRole.admin: ['/teacher'],
   UserRole.superAdmin: ['/super', '/teacher'],
 };
+
+int _id(GoRouterState state, String name) => int.parse(state.pathParameters[name]!);
 
 final routerProvider = Provider<GoRouter>((ref) {
   // Oturum durumu değişince yönlendirmeyi yeniden değerlendir.
@@ -43,13 +53,60 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => DeviceRequestScreen(token: state.extra as String?),
       ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
-      GoRoute(path: '/student', builder: (_, _) => const StudentHomeScreen()),
+      GoRoute(
+        path: '/student',
+        builder: (_, _) => const StudentHomeScreen(),
+        routes: [
+          GoRoute(path: 'courses', builder: (_, _) => const MyCoursesScreen()),
+          GoRoute(path: 'add-course', builder: (_, _) => const AddCourseScreen()),
+        ],
+      ),
       GoRoute(
         path: '/teacher',
         builder: (_, _) => const TeacherHomeScreen(),
-        routes: [GoRoute(path: 'device-requests', builder: (_, _) => const DeviceRequestsScreen())],
+        routes: [
+          GoRoute(path: 'device-requests', builder: (_, _) => const DeviceRequestsScreen()),
+          GoRoute(
+            path: 'courses',
+            builder: (_, _) => const CoursesScreen(),
+            routes: [
+              GoRoute(path: 'new', builder: (_, _) => const CourseFormScreen()),
+              GoRoute(
+                path: ':courseId',
+                builder: (_, state) => CourseDetailScreen(courseId: _id(state, 'courseId')),
+                routes: [
+                  GoRoute(
+                    path: 'sections/new',
+                    builder: (_, state) => CourseFormScreen(courseId: _id(state, 'courseId')),
+                  ),
+                  GoRoute(
+                    path: 'sections/:sectionId',
+                    builder: (_, state) => SectionStudentsScreen(
+                      courseId: _id(state, 'courseId'),
+                      sectionId: _id(state, 'sectionId'),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'sections/:sectionId/edit',
+                    builder: (_, state) => CourseFormScreen(
+                      courseId: _id(state, 'courseId'),
+                      sectionId: _id(state, 'sectionId'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
-      GoRoute(path: '/super', builder: (_, _) => const SuperAdminHomeScreen()),
+      GoRoute(
+        path: '/super',
+        builder: (_, _) => const SuperAdminHomeScreen(),
+        routes: [
+          GoRoute(path: 'terms', builder: (_, _) => const TermsScreen()),
+          GoRoute(path: 'teachers', builder: (_, _) => const TeachersScreen()),
+        ],
+      ),
     ],
   );
   ref.onDispose(router.dispose);

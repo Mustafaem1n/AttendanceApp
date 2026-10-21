@@ -303,4 +303,282 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorForbidden => 'You are not allowed to do this.';
+
+  @override
+  String get termNone => 'No active term';
+
+  @override
+  String get termNoneHint =>
+      'The system administrator needs to activate a term before courses can be created.';
+
+  @override
+  String get takeAttendance => 'Take Attendance';
+
+  @override
+  String get joinAttendance => 'Join Attendance';
+
+  @override
+  String get noOpenSession => 'No open attendance right now';
+
+  @override
+  String get myCourses => 'My courses';
+
+  @override
+  String get addCourse => 'Add Course';
+
+  @override
+  String get newCourse => 'New course';
+
+  @override
+  String get editCourse => 'Edit course';
+
+  @override
+  String get addSection => 'Add section';
+
+  @override
+  String get editSection => 'Edit section';
+
+  @override
+  String get courseNameLabel => 'Course name';
+
+  @override
+  String get courseCodeLabel => 'Course code';
+
+  @override
+  String get courseCodeHint => 'e.g. MAT101';
+
+  @override
+  String get sectionLabel => 'Section';
+
+  @override
+  String get sectionHint => 'e.g. 1 — leave empty if none';
+
+  @override
+  String get classroomLabel => 'Classroom';
+
+  @override
+  String get classroomHint => 'e.g. B-204';
+
+  @override
+  String absenceLimitLabel(String pct) {
+    return 'Absence limit: $pct%';
+  }
+
+  @override
+  String get slotsLabel => 'Days and times';
+
+  @override
+  String get addSlot => 'Add day/time';
+
+  @override
+  String get removeSlot => 'Remove this row';
+
+  @override
+  String get dayLabel => 'Day';
+
+  @override
+  String get startLabel => 'Start';
+
+  @override
+  String get endLabel => 'End';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get validationCourseCode => 'Letters, digits or hyphen; 2-16 characters';
+
+  @override
+  String get validationTimeOrder => 'End time must be after start time';
+
+  @override
+  String get conflictTitle => 'You have another course at these times:';
+
+  @override
+  String get conflictSelf => 'The times in the form overlap each other';
+
+  @override
+  String get noSection => 'No section';
+
+  @override
+  String sectionName(String name) {
+    return 'Section $name';
+  }
+
+  @override
+  String studentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count students',
+      one: '1 student',
+      zero: 'No students',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noCoursesTeacher => 'You have no courses yet. Start by adding your first course.';
+
+  @override
+  String get noCoursesStudent =>
+      'You are not enrolled in any course yet. Search by course code to join.';
+
+  @override
+  String get scheduleEmptyDay => 'No classes on this day';
+
+  @override
+  String get deleteCourse => 'Delete course';
+
+  @override
+  String get deleteSection => 'Delete section';
+
+  @override
+  String deleteCourseConfirm(String code) {
+    return 'Delete $code and all its sections? Sections that had students are archived instead of deleted.';
+  }
+
+  @override
+  String get deleteSectionConfirm =>
+      'Delete this section? If it had students it is archived instead and students are removed from the course.';
+
+  @override
+  String get resultDeleted => 'Deleted';
+
+  @override
+  String get resultArchived => 'Archived because it has history';
+
+  @override
+  String get students => 'Students';
+
+  @override
+  String get noStudents => 'No students in this section yet.';
+
+  @override
+  String get searchCourseHint => 'Course code (e.g. MAT101)';
+
+  @override
+  String get searchNoResults => 'No course found with this code.';
+
+  @override
+  String get searchMinChars => 'Type at least 2 characters of the course code to search.';
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String get joined => 'Enrolled';
+
+  @override
+  String joinConfirm(String course) {
+    return 'Do you want to join $course?';
+  }
+
+  @override
+  String get joinedSnack => 'You joined the course';
+
+  @override
+  String get leaveCourse => 'Leave course';
+
+  @override
+  String leaveConfirm(String code) {
+    return 'Do you want to leave $code? Your attendance history is kept.';
+  }
+
+  @override
+  String get leftSnack => 'You left the course';
+
+  @override
+  String get otherSectionEnrolled =>
+      'You are enrolled in another section of this course. To switch, leave it first from My courses.';
+
+  @override
+  String absenceLimitShort(String pct) {
+    return 'Limit $pct%';
+  }
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get termsTitle => 'Terms';
+
+  @override
+  String get teachersTitle => 'Teachers';
+
+  @override
+  String get newTerm => 'New term';
+
+  @override
+  String get editTerm => 'Edit term';
+
+  @override
+  String get termNameLabel => 'Term name';
+
+  @override
+  String get termNameHint => 'e.g. 2026-2027 Fall';
+
+  @override
+  String get startDateLabel => 'Start date';
+
+  @override
+  String get endDateLabel => 'End date';
+
+  @override
+  String get makeActive => 'Make active term';
+
+  @override
+  String get activeBadge => 'Active';
+
+  @override
+  String get noTerms => 'No terms yet. Create a term and make it active so courses can be opened.';
+
+  @override
+  String get newTeacher => 'New teacher';
+
+  @override
+  String get noTeachers => 'No teacher accounts yet.';
+
+  @override
+  String get teacherCreated => 'Teacher account created';
+
+  @override
+  String get teacherEmailLabel => 'Email';
+
+  @override
+  String get initialPasswordLabel => 'Temporary password';
+
+  @override
+  String get validationDateOrder => 'End date must be after start date';
+
+  @override
+  String get errorNoActiveTerm =>
+      'No active term. The system administrator needs to activate a term.';
+
+  @override
+  String get errorScheduleConflict => 'You have another course at these times.';
+
+  @override
+  String get errorSectionNameTaken => 'A section with this name already exists in this course.';
+
+  @override
+  String get errorCourseCodeTaken => 'You already have a course with this code.';
+
+  @override
+  String get errorAlreadyEnrolled => 'You are already enrolled in a section of this course.';
+
+  @override
+  String get errorTermClosed => 'Courses of a past term cannot be changed.';
+
+  @override
+  String get errorTermNameTaken => 'A term with this name already exists.';
+
+  @override
+  String get errorSectionArchived => 'An archived section cannot be edited.';
 }

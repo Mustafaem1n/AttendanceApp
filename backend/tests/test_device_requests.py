@@ -5,7 +5,7 @@ from typing import Any
 from httpx import AsyncClient
 
 from app.models import UserRole
-from tests.conftest import PASSWORD, MakeUser
+from tests.conftest import PASSWORD, LoginAs, MakeUser
 
 OLD = {
     "install_id": "install-old-0001",
@@ -338,3 +338,43 @@ async def test_permissions(client: AsyncClient, make_user: MakeUser) -> None:
     assert r.status_code == 404
     r = await client.get(f"/admin/students/{s.student.id}/devices", headers=t)
     assert r.status_code == 404
+
+
+async def test_course_teacher_sees_and_decides_request(
+    client: AsyncClient, make_user: MakeUser, login_as: LoginAs, active_term: Any
+) -> None:
+    """FR-14: talep, öğrencinin kayıtlı olduğu derslerin öğretmenlerine gider."""
+    s = await Scenario(client).setup(make_user)
+    student_headers = bearer(s.old_tokens["access_token"], OLD["install_id"])
+    course_teacher = await login_as(await make_user(UserRole.ADMIN))
+    other_teacher = await login_as(await make_user(UserRole.ADMIN))
+
+    course = (
+        await client.post(
+            "/admin/courses",
+            json={
+                "code": "MAT101",
+                "name": "Matematik",
+                "section": {"slots": [{"weekday": 0, "start_time": "09:00", "end_time": "10:00"}]},
+            },
+            headers=course_teacher,
+        )
+    ).json()
+    r = await client.post(
+        "/enrollments", json={"section_id": course["sections"][0]["id"]}, headers=student_headers
+    )
+    assert r.status_code == 201
+    await s.send()
+
+    [item] = (await client.get("/admin/device-requests", headers=course_teacher)).json()
+    assert item["student"]["id"] == s.student.id
+    assert (await client.get("/admin/device-requests", headers=other_teacher)).json() == []
+    r = await client.post(f"/admin/device-requests/{item['id']}/approve", headers=other_teacher)
+    assert r.status_code == 404
+
+    r = await client.post(f"/admin/device-requests/{item['id']}/approve", headers=course_teacher)
+    assert r.status_code == 204
+    history = (
+        await client.get(f"/admin/students/{s.student.id}/devices", headers=course_teacher)
+    ).json()
+    assert len(history) == 2

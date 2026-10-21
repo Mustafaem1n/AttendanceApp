@@ -1,6 +1,6 @@
 # 📋 Yoklama — QR Tabanlı Üniversite Yoklama Uygulaması
 
-> **Durum:** Faz 0–2 tamamlandı · Sıradaki: Faz 3
+> **Durum:** Faz 0–3 tamamlandı · Sıradaki: Faz 4
 > **Son güncelleme:** 2026-10-20
 > **İşaretleme:** `- [ ]` yapılmadı · `- [x]` tamamlandı · `- [~]` devam ediyor / kısmen
 
@@ -392,7 +392,7 @@ device_change_requests ek: partial UNIQUE (user_id) WHERE status='pending'
 | GET | `/admin/export?course_id=&section_id=&from=&to=&format=csv\|xlsx` | Matris export |
 
 ### Hata Kodları (istemcide TR/EN çevrilir)
-`VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `TOKEN_EXPIRED`, `TOKEN_INVALID`, `TOKEN_REVOKED`, `EMAIL_TAKEN`, `STUDENT_NO_TAKEN`, `ACCOUNT_DISABLED`, `PLATFORM_NOT_ALLOWED`, `INVALID_CREDENTIALS`, `DEVICE_MISMATCH`, `DEVICE_TAKEN`, `DEVICE_REQUEST_PENDING`, `REQUEST_ALREADY_DECIDED`, `NOT_FOUND`, `QR_EXPIRED`, `QR_INVALID`, `SESSION_CLOSED`, `NOT_ENROLLED`, `ALREADY_MARKED`, `SESSION_ALREADY_OPEN`, `SCHEDULE_CONFLICT`, `RATE_LIMITED`
+`VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `TOKEN_EXPIRED`, `TOKEN_INVALID`, `TOKEN_REVOKED`, `EMAIL_TAKEN`, `STUDENT_NO_TAKEN`, `ACCOUNT_DISABLED`, `PLATFORM_NOT_ALLOWED`, `INVALID_CREDENTIALS`, `DEVICE_MISMATCH`, `DEVICE_TAKEN`, `DEVICE_REQUEST_PENDING`, `REQUEST_ALREADY_DECIDED`, `NOT_FOUND`, `QR_EXPIRED`, `QR_INVALID`, `SESSION_CLOSED`, `NOT_ENROLLED`, `ALREADY_MARKED`, `SESSION_ALREADY_OPEN`, `SCHEDULE_CONFLICT`, `NO_ACTIVE_TERM`, `SECTION_NAME_TAKEN`, `COURSE_CODE_TAKEN`, `ALREADY_ENROLLED`, `TERM_CLOSED`, `TERM_NAME_TAKEN`, `SECTION_ARCHIVED`, `RATE_LIMITED`
 
 ---
 
@@ -562,7 +562,7 @@ yoklama/
 ### Faz 2 — Cihaz Değişikliği Talebi
 - [x] `device_request_token` (kısa ömürlü, yalnızca talep oluşturma yetkisi)
 - [x] `POST /devices/change-requests` (mesaj ≤ 300 karakter, bekleyen talep varsa güncelle)
-- [~] Talebin hedef öğretmenlerini belirleme (kayıtlı derslerin öğretmenleri / super admin) — şimdilik yalnızca super admin; öğretmen koşulu Faz 3'te `visible_students()` içine eklenecek
+- [x] Talebin hedef öğretmenlerini belirleme (kayıtlı derslerin öğretmenleri / super admin) — öğretmen koşulu Faz 3'te eklendi
 - [x] `approve` → eski cihazı pasifle, `token_version++`, yeni cihazı bağla (tek transaction)
 - [x] `reject`
 - [x] Testler: onay sonrası eski token'ın reddedilmesi, çift onay yarışı
@@ -572,20 +572,29 @@ yoklama/
 > **Faz 2 notları:** Girişte verilen `device_request_token` 15 dk geçerlidir; talep gönderilince 7 gün geçerli yeni bir token döner (öğrenci "beklemede" durumunu izleyebilsin, uygulama yeniden açılınca dönebilsin). Token yalnızca verildiği cihazdan (`X-Install-Id`) kullanılabilir. Bekleyen talebi olan cihazdan giriş `DEVICE_REQUEST_PENDING` döner. Onay, yeni cihaz bu arada başka öğrenciye bağlandıysa `DEVICE_TAKEN` (409) ile reddedilir ve talep beklemede kalır. Çift karar `REQUEST_ALREADY_DECIDED` (409). Ek uç: `GET /admin/students/{id}/devices` (FR-16).
 
 ### Faz 3 — Dönem, Ders, Şube, Program
-- [ ] Model + migration: `terms`, `courses`, `sections`, `schedule_slots`, `enrollments`
-- [ ] Dönem CRUD (super admin), aktif dönem
-- [ ] Ders oluşturma (şube + çoklu slot tek istekte), aynı kod → aynı ders altında gruplama
-- [ ] Saat çakışması kontrolü
-- [ ] Ders/şube güncelleme, silme/arşivleme
-- [ ] `GET /admin/schedule`
-- [ ] Öğrenci: `GET /courses/search?code=`, `POST /enrollments`, `DELETE /enrollments/{id}`, `GET /me/schedule`
-- [ ] Cihaz talebi yetkisi: `services/device_requests.visible_students()` → öğrencinin aktif kaydı olan derslerin öğretmenleri (FR-14); dersi olmayan öğrenci → super admin
-- [ ] Testler
-- [ ] Flutter: **Ders Ekle formu** (Ad*, Kod*, Şube, Derslik, sınır %, ➕/➖ gün-saat satırları)
-- [ ] Flutter: Öğretmen "Derslerim" + şube detayı (öğrenci listesi)
-- [ ] Flutter: `ScheduleGrid` (geniş ekran haftalık ızgara) + `DayList` (telefon gün sekmeleri)
-- [ ] Flutter: Öğrenci "Ders Ekle" (kod arama → şube seç → katıl)
-- [ ] Flutter: Öğrenci ana sayfa programı
+- [x] Model + migration: `terms`, `courses`, `sections`, `schedule_slots`, `enrollments`
+- [x] Dönem CRUD (super admin), aktif dönem
+- [x] Ders oluşturma (şube + çoklu slot tek istekte), aynı kod → aynı ders altında gruplama
+- [x] Saat çakışması kontrolü
+- [x] Ders/şube güncelleme, silme/arşivleme
+- [x] `GET /admin/schedule`
+- [x] Öğrenci: `GET /courses/search?code=`, `POST /enrollments`, `DELETE /enrollments/{id}`, `GET /me/schedule`
+- [x] Cihaz talebi yetkisi: `services/device_requests.visible_students()` → öğrencinin aktif kaydı olan derslerin öğretmenleri (FR-14); dersi olmayan öğrenci → super admin
+- [x] Testler
+- [x] Flutter: **Ders Ekle formu** (Ad*, Kod*, Şube, Derslik, sınır %, ➕/➖ gün-saat satırları)
+- [x] Flutter: Öğretmen "Derslerim" + şube detayı (öğrenci listesi)
+- [x] Flutter: `ScheduleGrid` (geniş ekran haftalık ızgara) + `DayList` (telefon gün sekmeleri)
+- [x] Flutter: Öğrenci "Ders Ekle" (kod arama → şube seç → katıl)
+- [x] Flutter: Öğrenci ana sayfa programı
+
+> **Faz 3 notları:**
+> - Ek uçlar: `GET /terms/active`, `PUT /admin/terms/{id}` (aktif yapma dahil), `GET /me/enrollments`, `GET /admin/courses?term_id=&include_archived=`. Dönem silme yok (derslere bağlı).
+> - `courses.is_archived` eklendi. `DELETE` şube/ders: kayıt geçmişi yoksa siler, varsa arşivler (`{"result": "deleted"|"archived"}`); arşivlenen şubedeki aktif kayıtlar kapanır (`left_at`). Faz 4'te yoklama oturumu kontrolü de eklenecek (`courses._has_history`).
+> - Ders kodu normalleştirilir (`mat 101` → `MAT101`); öğrenci araması kod önekiyle çalışır (en az 2 karakter).
+> - Aynı kodla ders açılırsa yeni şube mevcut derse eklenir; şube adı ders içinde benzersizdir (`SECTION_NAME_TAKEN`).
+> - Çakışma kontrolü yalnızca öğretmen için (FR-23); öğrencinin farklı derslerinin çakışması engellenmez, programda yan yana gösterilir.
+> - Yeni hata kodları: `NO_ACTIVE_TERM`, `SCHEDULE_CONFLICT`, `SECTION_NAME_TAKEN`, `COURSE_CODE_TAKEN`, `ALREADY_ENROLLED`, `TERM_CLOSED`, `TERM_NAME_TAKEN`, `SECTION_ARCHIVED`.
+> - Flutter: super admin için Dönemler ve Öğretmenler ekranları da eklendi.
 
 ### Faz 4 — Yoklama Çekirdeği (QR)
 - [ ] Model + migration: `attendance_sessions`, `attendance_records`, `attendance_audit`, `scan_attempts`

@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-from sqlalchemy import ColumnElement, false, select, text, true
+from sqlalchemy import ColumnElement, SQLColumnExpression, select, text, true
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,7 +14,16 @@ from app.core.security import (
     create_device_request_token,
     decode_token,
 )
-from app.models import Device, DeviceChangeRequest, DeviceRequestStatus, User, UserRole
+from app.models import (
+    Course,
+    Device,
+    DeviceChangeRequest,
+    DeviceRequestStatus,
+    Enrollment,
+    Term,
+    User,
+    UserRole,
+)
 from app.schemas.auth import DeviceInfo
 from app.schemas.devices import (
     AdminDeviceRequest,
@@ -123,16 +132,21 @@ async def get_mine(db: AsyncSession, token: str, install_id: str | None) -> MyDe
 # --- Öğretmen tarafı ------------------------------------------------------------------
 
 
-def visible_students(actor: User) -> ColumnElement[bool]:
-    """`actor`'ün taleplerini görüp karar verebileceği öğrenciler (FR-14).
+def visible_students(actor: User, student_id: SQLColumnExpression[int]) -> ColumnElement[bool]:
+    """`actor`'ün cihaz taleplerini görüp karar verebileceği öğrenciler (FR-14).
 
-    Super admin tümünü görür (dersi olmayan öğrencilerin talepleri ona düşer).
-    Öğretmen: öğrencinin kayıtlı olduğu derslerin öğretmeni.
-    TODO(Faz 3): enrollments tablosu gelince öğretmen koşulunu ekle.
+    Öğretmen: öğrencinin aktif dönemde kayıtlı olduğu derslerin öğretmeni.
+    Super admin: tümü (hiç dersi olmayan öğrencilerin talepleri ona düşer).
     """
     if actor.role is UserRole.SUPER_ADMIN:
         return true()
-    return false()
+    taught_students = (
+        select(Enrollment.student_id)
+        .join(Course, Course.id == Enrollment.course_id)
+        .join(Term, Term.id == Course.term_id)
+        .where(Course.teacher_id == actor.id, Enrollment.left_at.is_(None), Term.is_active)
+    )
+    return student_id.in_(taught_students)
 
 
 async def list_for_admin(
@@ -146,7 +160,7 @@ async def list_for_admin(
         .join(student, student.id == DeviceChangeRequest.user_id)
         .outerjoin(old, (old.user_id == student.id) & old.is_active)
         .outerjoin(decider, decider.id == DeviceChangeRequest.decided_by)
-        .where(visible_students(actor))
+        .where(visible_students(actor, student.id))
         .order_by(DeviceChangeRequest.created_at.desc())
         .limit(200)
     )
@@ -176,7 +190,10 @@ async def list_for_admin(
 async def _lock_pending(db: AsyncSession, actor: User, request_id: int) -> DeviceChangeRequest:
     req = await db.scalar(
         select(DeviceChangeRequest)
-        .where(DeviceChangeRequest.id == request_id, visible_students(actor))
+        .where(
+            DeviceChangeRequest.id == request_id,
+            visible_students(actor, DeviceChangeRequest.user_id),
+        )
         .with_for_update()
     )
     if req is None:
@@ -246,7 +263,7 @@ async def reject(db: AsyncSession, actor: User, request_id: int) -> None:
 async def device_history(db: AsyncSession, actor: User, student_id: int) -> list[Device]:
     student = await db.scalar(
         select(User).where(
-            User.id == student_id, User.role == UserRole.STUDENT, visible_students(actor)
+            User.id == student_id, User.role == UserRole.STUDENT, visible_students(actor, User.id)
         )
     )
     if student is None:

@@ -650,6 +650,510 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu işlem için yetkin yok.'**
   String get errorForbidden;
+
+  /// No description provided for @termNone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif dönem yok'**
+  String get termNone;
+
+  /// No description provided for @termNoneHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ders açılabilmesi için sistem yöneticisinin bir dönemi aktif yapması gerekiyor.'**
+  String get termNoneHint;
+
+  /// No description provided for @takeAttendance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yoklama Al'**
+  String get takeAttendance;
+
+  /// No description provided for @joinAttendance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yoklamaya Katıl'**
+  String get joinAttendance;
+
+  /// No description provided for @noOpenSession.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an açık yoklama yok'**
+  String get noOpenSession;
+
+  /// No description provided for @myCourses.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derslerim'**
+  String get myCourses;
+
+  /// No description provided for @addCourse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ders Ekle'**
+  String get addCourse;
+
+  /// No description provided for @newCourse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni ders'**
+  String get newCourse;
+
+  /// No description provided for @editCourse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dersi düzenle'**
+  String get editCourse;
+
+  /// No description provided for @addSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şube ekle'**
+  String get addSection;
+
+  /// No description provided for @editSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şubeyi düzenle'**
+  String get editSection;
+
+  /// No description provided for @courseNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ders adı'**
+  String get courseNameLabel;
+
+  /// No description provided for @courseCodeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ders kodu'**
+  String get courseCodeLabel;
+
+  /// No description provided for @courseCodeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn. MAT101'**
+  String get courseCodeHint;
+
+  /// No description provided for @sectionLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şube'**
+  String get sectionLabel;
+
+  /// No description provided for @sectionHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn. 1 — şubesizse boş bırak'**
+  String get sectionHint;
+
+  /// No description provided for @classroomLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derslik'**
+  String get classroomLabel;
+
+  /// No description provided for @classroomHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn. B-204'**
+  String get classroomHint;
+
+  /// No description provided for @absenceLimitLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devamsızlık sınırı: %{pct}'**
+  String absenceLimitLabel(String pct);
+
+  /// No description provided for @slotsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gün ve saatler'**
+  String get slotsLabel;
+
+  /// No description provided for @addSlot.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gün/saat ekle'**
+  String get addSlot;
+
+  /// No description provided for @removeSlot.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu satırı kaldır'**
+  String get removeSlot;
+
+  /// No description provided for @dayLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gün'**
+  String get dayLabel;
+
+  /// No description provided for @startLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç'**
+  String get startLabel;
+
+  /// No description provided for @endLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş'**
+  String get endLabel;
+
+  /// No description provided for @save.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sil'**
+  String get delete;
+
+  /// No description provided for @edit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenle'**
+  String get edit;
+
+  /// No description provided for @validationCourseCode.
+  ///
+  /// In tr, this message translates to:
+  /// **'Harf, rakam veya tire; 2-16 karakter'**
+  String get validationCourseCode;
+
+  /// No description provided for @validationTimeOrder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş saati başlangıçtan sonra olmalı'**
+  String get validationTimeOrder;
+
+  /// No description provided for @conflictTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu saatlerde başka dersin var:'**
+  String get conflictTitle;
+
+  /// No description provided for @conflictSelf.
+  ///
+  /// In tr, this message translates to:
+  /// **'Formdaki saatler birbiriyle çakışıyor'**
+  String get conflictSelf;
+
+  /// No description provided for @noSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şubesiz'**
+  String get noSection;
+
+  /// No description provided for @sectionName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şube {name}'**
+  String sectionName(String name);
+
+  /// No description provided for @studentCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count, plural, =0{Öğrenci yok} other{{count} öğrenci}}'**
+  String studentCount(int count);
+
+  /// No description provided for @noCoursesTeacher.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz dersin yok. İlk dersini ekleyerek başla.'**
+  String get noCoursesTeacher;
+
+  /// No description provided for @noCoursesStudent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz hiçbir derse kayıtlı değilsin. Ders kodunu aratarak katılabilirsin.'**
+  String get noCoursesStudent;
+
+  /// No description provided for @scheduleEmptyDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu gün dersin yok'**
+  String get scheduleEmptyDay;
+
+  /// No description provided for @deleteCourse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dersi sil'**
+  String get deleteCourse;
+
+  /// No description provided for @deleteSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şubeyi sil'**
+  String get deleteSection;
+
+  /// No description provided for @deleteCourseConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'{code} dersi ve tüm şubeleri silinsin mi? Öğrencisi olmuş şubeler silinmez, arşivlenir.'**
+  String deleteCourseConfirm(String code);
+
+  /// No description provided for @deleteSectionConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu şube silinsin mi? Öğrencisi olduysa silinmez, arşivlenir ve öğrenciler dersten çıkarılır.'**
+  String get deleteSectionConfirm;
+
+  /// No description provided for @resultDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Silindi'**
+  String get resultDeleted;
+
+  /// No description provided for @resultArchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş kaydı olduğu için arşivlendi'**
+  String get resultArchived;
+
+  /// No description provided for @students.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenciler'**
+  String get students;
+
+  /// No description provided for @noStudents.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu şubede henüz öğrenci yok.'**
+  String get noStudents;
+
+  /// No description provided for @searchCourseHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ders kodu (örn. MAT101)'**
+  String get searchCourseHint;
+
+  /// No description provided for @searchNoResults.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kodla açılmış ders bulunamadı.'**
+  String get searchNoResults;
+
+  /// No description provided for @searchMinChars.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramak için ders kodunun en az 2 karakterini yaz.'**
+  String get searchMinChars;
+
+  /// No description provided for @join.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katıl'**
+  String get join;
+
+  /// No description provided for @joined.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlısın'**
+  String get joined;
+
+  /// No description provided for @joinConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'{course} dersine katılmak istiyor musun?'**
+  String joinConfirm(String course);
+
+  /// No description provided for @joinedSnack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derse katıldın'**
+  String get joinedSnack;
+
+  /// No description provided for @leaveCourse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dersten ayrıl'**
+  String get leaveCourse;
+
+  /// No description provided for @leaveConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'{code} dersinden ayrılmak istiyor musun? Yoklama geçmişin korunur.'**
+  String leaveConfirm(String code);
+
+  /// No description provided for @leftSnack.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dersten ayrıldın'**
+  String get leftSnack;
+
+  /// No description provided for @otherSectionEnrolled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu derste başka bir şubeye kayıtlısın. Şube değiştirmek için önce Derslerim\'den ayrıl.'**
+  String get otherSectionEnrolled;
+
+  /// No description provided for @absenceLimitShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınır %{pct}'**
+  String absenceLimitShort(String pct);
+
+  /// No description provided for @saved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedildi'**
+  String get saved;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönemler'**
+  String get termsTitle;
+
+  /// No description provided for @teachersTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğretmenler'**
+  String get teachersTitle;
+
+  /// No description provided for @newTerm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni dönem'**
+  String get newTerm;
+
+  /// No description provided for @editTerm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönemi düzenle'**
+  String get editTerm;
+
+  /// No description provided for @termNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönem adı'**
+  String get termNameLabel;
+
+  /// No description provided for @termNameHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn. 2026-2027 Güz'**
+  String get termNameHint;
+
+  /// No description provided for @startDateLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç tarihi'**
+  String get startDateLabel;
+
+  /// No description provided for @endDateLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş tarihi'**
+  String get endDateLabel;
+
+  /// No description provided for @makeActive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif dönem yap'**
+  String get makeActive;
+
+  /// No description provided for @activeBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif'**
+  String get activeBadge;
+
+  /// No description provided for @noTerms.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz dönem yok. Ders açılabilmesi için bir dönem oluşturup aktif yap.'**
+  String get noTerms;
+
+  /// No description provided for @newTeacher.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni öğretmen'**
+  String get newTeacher;
+
+  /// No description provided for @noTeachers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz öğretmen hesabı yok.'**
+  String get noTeachers;
+
+  /// No description provided for @teacherCreated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğretmen hesabı oluşturuldu'**
+  String get teacherCreated;
+
+  /// No description provided for @teacherEmailLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta'**
+  String get teacherEmailLabel;
+
+  /// No description provided for @initialPasswordLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçici şifre'**
+  String get initialPasswordLabel;
+
+  /// No description provided for @validationDateOrder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş tarihi başlangıçtan sonra olmalı'**
+  String get validationDateOrder;
+
+  /// No description provided for @errorNoActiveTerm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif dönem yok. Sistem yöneticisinin bir dönemi aktif yapması gerekiyor.'**
+  String get errorNoActiveTerm;
+
+  /// No description provided for @errorScheduleConflict.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu saatlerde başka bir dersin var.'**
+  String get errorScheduleConflict;
+
+  /// No description provided for @errorSectionNameTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu derste aynı adlı bir şube zaten var.'**
+  String get errorSectionNameTaken;
+
+  /// No description provided for @errorCourseCodeTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kodla bir dersin zaten var.'**
+  String get errorCourseCodeTaken;
+
+  /// No description provided for @errorAlreadyEnrolled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu derste zaten bir şubeye kayıtlısın.'**
+  String get errorAlreadyEnrolled;
+
+  /// No description provided for @errorTermClosed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş dönemin derslerinde değişiklik yapılamaz.'**
+  String get errorTermClosed;
+
+  /// No description provided for @errorTermNameTaken.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu adla bir dönem zaten var.'**
+  String get errorTermNameTaken;
+
+  /// No description provided for @errorSectionArchived.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivlenmiş şube düzenlenemez.'**
+  String get errorSectionArchived;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

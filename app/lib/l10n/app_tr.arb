@@ -123,5 +123,138 @@
   "errorDeviceRequestPending": "Bu cihaz için gönderdiğin talep onay bekliyor.",
   "errorRequestAlreadyDecided": "Bu talep zaten karara bağlanmış.",
   "errorNotFound": "Kayıt bulunamadı.",
-  "errorForbidden": "Bu işlem için yetkin yok."
+  "errorForbidden": "Bu işlem için yetkin yok.",
+  "termNone": "Aktif dönem yok",
+  "termNoneHint": "Ders açılabilmesi için sistem yöneticisinin bir dönemi aktif yapması gerekiyor.",
+  "takeAttendance": "Yoklama Al",
+  "joinAttendance": "Yoklamaya Katıl",
+  "noOpenSession": "Şu an açık yoklama yok",
+  "myCourses": "Derslerim",
+  "addCourse": "Ders Ekle",
+  "newCourse": "Yeni ders",
+  "editCourse": "Dersi düzenle",
+  "addSection": "Şube ekle",
+  "editSection": "Şubeyi düzenle",
+  "courseNameLabel": "Ders adı",
+  "courseCodeLabel": "Ders kodu",
+  "courseCodeHint": "Örn. MAT101",
+  "sectionLabel": "Şube",
+  "sectionHint": "Örn. 1 — şubesizse boş bırak",
+  "classroomLabel": "Derslik",
+  "classroomHint": "Örn. B-204",
+  "absenceLimitLabel": "Devamsızlık sınırı: %{pct}",
+  "@absenceLimitLabel": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "slotsLabel": "Gün ve saatler",
+  "addSlot": "Gün/saat ekle",
+  "removeSlot": "Bu satırı kaldır",
+  "dayLabel": "Gün",
+  "startLabel": "Başlangıç",
+  "endLabel": "Bitiş",
+  "save": "Kaydet",
+  "delete": "Sil",
+  "edit": "Düzenle",
+  "validationCourseCode": "Harf, rakam veya tire; 2-16 karakter",
+  "validationTimeOrder": "Bitiş saati başlangıçtan sonra olmalı",
+  "conflictTitle": "Bu saatlerde başka dersin var:",
+  "conflictSelf": "Formdaki saatler birbiriyle çakışıyor",
+  "noSection": "Şubesiz",
+  "sectionName": "Şube {name}",
+  "@sectionName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "studentCount": "{count, plural, =0{Öğrenci yok} other{{count} öğrenci}}",
+  "@studentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noCoursesTeacher": "Henüz dersin yok. İlk dersini ekleyerek başla.",
+  "noCoursesStudent": "Henüz hiçbir derse kayıtlı değilsin. Ders kodunu aratarak katılabilirsin.",
+  "scheduleEmptyDay": "Bu gün dersin yok",
+  "deleteCourse": "Dersi sil",
+  "deleteSection": "Şubeyi sil",
+  "deleteCourseConfirm": "{code} dersi ve tüm şubeleri silinsin mi? Öğrencisi olmuş şubeler silinmez, arşivlenir.",
+  "@deleteCourseConfirm": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteSectionConfirm": "Bu şube silinsin mi? Öğrencisi olduysa silinmez, arşivlenir ve öğrenciler dersten çıkarılır.",
+  "resultDeleted": "Silindi",
+  "resultArchived": "Geçmiş kaydı olduğu için arşivlendi",
+  "students": "Öğrenciler",
+  "noStudents": "Bu şubede henüz öğrenci yok.",
+  "searchCourseHint": "Ders kodu (örn. MAT101)",
+  "searchNoResults": "Bu kodla açılmış ders bulunamadı.",
+  "searchMinChars": "Aramak için ders kodunun en az 2 karakterini yaz.",
+  "join": "Katıl",
+  "joined": "Kayıtlısın",
+  "joinConfirm": "{course} dersine katılmak istiyor musun?",
+  "@joinConfirm": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "joinedSnack": "Derse katıldın",
+  "leaveCourse": "Dersten ayrıl",
+  "leaveConfirm": "{code} dersinden ayrılmak istiyor musun? Yoklama geçmişin korunur.",
+  "@leaveConfirm": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "leftSnack": "Dersten ayrıldın",
+  "otherSectionEnrolled": "Bu derste başka bir şubeye kayıtlısın. Şube değiştirmek için önce Derslerim'den ayrıl.",
+  "absenceLimitShort": "Sınır %{pct}",
+  "@absenceLimitShort": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "saved": "Kaydedildi",
+  "termsTitle": "Dönemler",
+  "teachersTitle": "Öğretmenler",
+  "newTerm": "Yeni dönem",
+  "editTerm": "Dönemi düzenle",
+  "termNameLabel": "Dönem adı",
+  "termNameHint": "Örn. 2026-2027 Güz",
+  "startDateLabel": "Başlangıç tarihi",
+  "endDateLabel": "Bitiş tarihi",
+  "makeActive": "Aktif dönem yap",
+  "activeBadge": "Aktif",
+  "noTerms": "Henüz dönem yok. Ders açılabilmesi için bir dönem oluşturup aktif yap.",
+  "newTeacher": "Yeni öğretmen",
+  "noTeachers": "Henüz öğretmen hesabı yok.",
+  "teacherCreated": "Öğretmen hesabı oluşturuldu",
+  "teacherEmailLabel": "E-posta",
+  "initialPasswordLabel": "Geçici şifre",
+  "validationDateOrder": "Bitiş tarihi başlangıçtan sonra olmalı",
+  "errorNoActiveTerm": "Aktif dönem yok. Sistem yöneticisinin bir dönemi aktif yapması gerekiyor.",
+  "errorScheduleConflict": "Bu saatlerde başka bir dersin var.",
+  "errorSectionNameTaken": "Bu derste aynı adlı bir şube zaten var.",
+  "errorCourseCodeTaken": "Bu kodla bir dersin zaten var.",
+  "errorAlreadyEnrolled": "Bu derste zaten bir şubeye kayıtlısın.",
+  "errorTermClosed": "Geçmiş dönemin derslerinde değişiklik yapılamaz.",
+  "errorTermNameTaken": "Bu adla bir dönem zaten var.",
+  "errorSectionArchived": "Arşivlenmiş şube düzenlenemez."
 }
