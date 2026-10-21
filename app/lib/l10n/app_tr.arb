@@ -1,6 +1,6 @@
 {
   "@@locale": "tr",
-  "appTitle": "Yoklama",
+  "appTitle": "Attendance Control",
   "loginTitle": "Giriş Yap",
   "loginSubtitle": "QR ile hızlı yoklama",
   "settingsTitle": "Ayarlar",
@@ -430,5 +430,59 @@
       }
     }
   },
-  "studentNoLimitInfo": "Bu derste devamsızlık sınırı yok; katılmadığın yoklamalar yine kaydedilir."
+  "studentNoLimitInfo": "Bu derste devamsızlık sınırı yok; katılmadığın yoklamalar yine kaydedilir.",
+  "navHome": "Ana sayfa",
+  "navSchedule": "Ders programım",
+  "navProfile": "Profil",
+  "today": "Bugün",
+  "accountSection": "Hesap",
+  "appearanceSection": "Görünüm",
+  "changeEmail": "E-postayı değiştir",
+  "changePassword": "Şifreyi değiştir",
+  "currentPasswordLabel": "Mevcut şifre",
+  "newPasswordLabel": "Yeni şifre",
+  "newEmailLabel": "Yeni e-posta",
+  "emailChanged": "E-posta adresin güncellendi",
+  "passwordChanged": "Şifren güncellendi. Diğer cihazlardaki oturumlar kapatıldı.",
+  "deviceTransferTitle": "Cihaz değişikliği talebi",
+  "deviceTransferInfo": "Yeni bir telefona geçeceksen sebebini yaz. Sistem yöneticisi onaylarsa önce bu cihazdan çıkış yapar, sonra yeni cihazında bir kez giriş yapabilirsin. Hesabın aynı anda yalnızca tek cihazda açık olabilir.",
+  "deviceTransferReasonLabel": "Sebep",
+  "deviceTransferReasonHint": "Örn. Yeni telefon aldım, eskisini kullanmayacağım.",
+  "deviceTransferSend": "Talebi gönder",
+  "deviceTransferUpdate": "Sebebi güncelle",
+  "deviceTransferSent": "Talebin sistem yöneticisine iletildi",
+  "transferPending": "Talebin onay bekliyor",
+  "transferPendingBody": "Sistem yöneticisi onaylayınca burada göreceksin. İstersen sebebini güncelleyebilirsin.",
+  "transferApproved": "Talebin onaylandı",
+  "transferApprovedBody": "Önce bu cihazdan çıkış yap, sonra yeni cihazında giriş yap. İzin yalnızca bir kez kullanılabilir.",
+  "logoutNow": "Bu cihazdan çıkış yap",
+  "transferUsed": "Cihaz değişikliği tamamlandı",
+  "transferUsedBody": "Hesabın {device} cihazına geçirildi.",
+  "@transferUsedBody": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "transferRejected": "Talebin reddedildi",
+  "transferRejectedBody": "Yeni bir sebep yazarak tekrar talep gönderebilirsin.",
+  "requestsTitle": "Talepler",
+  "kindTransfer": "Cihaz değiştirme izni",
+  "kindNewDevice": "Yeni cihazdan giriş",
+  "newDeviceNotYet": "Öğrenci izni kullanınca belli olacak",
+  "approveTransferBody": "{name} adlı öğrenciye tek seferlik başka cihazdan giriş izni verilecek. Öğrenci mevcut cihazından çıkış yapınca yeni cihazında giriş yapabilir.",
+  "@approveTransferBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferUsedAt": "İzin kullanıldı",
+  "errorLogoutRequired": "Yeni cihazdan girebilmek için önce eski cihazından çıkış yapmalısın.",
+  "errorWrongPassword": "Mevcut şifre hatalı.",
+  "errorTransferAlreadyApproved": "Onaylanmış ve henüz kullanmadığın bir iznin var.",
+  "superAdminDecides": "Bu talebi sistem yöneticisi onaylar; sen yalnızca görüntüleyebilirsin.",
+  "errorSuperAdminOnly": "Bu talebi yalnızca sistem yöneticisi onaylayabilir."
 }

@@ -10,7 +10,13 @@ from app.models.attendance import (
     SessionStatus,
 )
 from app.models.course import Course, Enrollment, ScheduleSlot, Section, Term
-from app.models.device import Device, DeviceChangeRequest, DeviceRequestStatus, Platform
+from app.models.device import (
+    Device,
+    DeviceChangeRequest,
+    DeviceRequestKind,
+    DeviceRequestStatus,
+    Platform,
+)
 from app.models.refresh_token import RefreshToken
 from app.models.user import User, UserRole
 
@@ -23,6 +29,7 @@ __all__ = [
     "Course",
     "Device",
     "DeviceChangeRequest",
+    "DeviceRequestKind",
     "DeviceRequestStatus",
     "Enrollment",
     "Platform",

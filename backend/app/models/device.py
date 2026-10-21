@@ -63,6 +63,15 @@ class DeviceRequestStatus(enum.StrEnum):
     REJECTED = "rejected"
 
 
+class DeviceRequestKind(enum.StrEnum):
+    # Öğrenci yeni cihazdan giriş yapamayınca (DEVICE_MISMATCH) gönderir; onayda cihaz değişir.
+    NEW_DEVICE = "new_device"
+    # Öğrenci mevcut cihazından önceden ister; onayda tek seferlik "başka cihazdan giriş"
+    # izni doğar. İzin, eski cihazdan çıkış yapıldıktan sonra yeni cihazdaki ilk girişte
+    # kullanılır (aynı anda tek cihaz kuralı korunur).
+    TRANSFER = "transfer"
+
+
 class DeviceChangeRequest(Base):
     __tablename__ = "device_change_requests"
     __table_args__ = (
@@ -77,9 +86,19 @@ class DeviceChangeRequest(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
-    new_install_id: Mapped[str] = mapped_column(String(64))
+    kind: Mapped[DeviceRequestKind] = mapped_column(
+        Enum(
+            DeviceRequestKind,
+            name="device_request_kind",
+            values_callable=lambda e: [m.value for m in e],
+        ),
+        default=DeviceRequestKind.NEW_DEVICE,
+        server_default=DeviceRequestKind.NEW_DEVICE.value,
+    )
+    # TRANSFER talebinde yeni cihaz izin kullanılınca doldurulur.
+    new_install_id: Mapped[str | None] = mapped_column(String(64))
     new_hardware_id: Mapped[str | None] = mapped_column(String(128))
-    new_platform: Mapped[Platform] = mapped_column(
+    new_platform: Mapped[Platform | None] = mapped_column(
         Enum(
             Platform,
             name="platform",
@@ -101,4 +120,6 @@ class DeviceChangeRequest(Base):
     )
     decided_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # TRANSFER izninin kullanıldığı an (tek seferlik).
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

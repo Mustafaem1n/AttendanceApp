@@ -44,6 +44,12 @@ async def login(db: AsyncSession, body: LoginRequest) -> tuple[User, TokenPair]:
             raise forbidden("PLATFORM_NOT_ALLOWED", "Öğrenciler yalnızca mobil uygulamayı kullanır")
         device = await bind_or_verify_device(db, user, body)
         device_id = device.id
+        # Cihaz başına tek oturum: aynı cihazdaki önceki (çıkış yapılmamış) oturumlar kapanır.
+        await db.execute(
+            update(RefreshToken)
+            .where(RefreshToken.device_id == device_id, RefreshToken.revoked_at.is_(None))
+            .values(revoked_at=datetime.now(UTC))
+        )
 
     return user, await issue_tokens(db, user, device_id)
 

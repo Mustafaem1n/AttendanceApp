@@ -89,8 +89,7 @@ void main() {
       final auth = await pumpApp(tester, student: student);
       await loginAs(tester, auth, UserRole.student);
 
-      await tester.tap(find.widgetWithText(ActionChip, 'Derslerim'));
-      await tester.pumpAndSettle();
+      // Derslerim ana sayfada
       expect(find.text('3 / 4 devamsızlık'), findsOneWidget);
       expect(find.text('1 hak kaldı'), findsOneWidget);
 
@@ -148,9 +147,7 @@ void main() {
         ..roster = [entry(1, 'Ali', true), entry(2, 'Can', false), entry(3, 'Ece', false)];
       final auth = await pumpApp(tester, courses: courses, attendance: attendance);
       await loginAs(tester, auth, UserRole.admin);
-      await tester.tap(find.widgetWithText(ActionChip, 'Derslerim'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Matematik I'));
+      await tester.tap(find.text('Matematik I')); // ana sayfadaki ders kartı
       await tester.pumpAndSettle();
       await tester.tap(find.text('3 öğrenci'));
       await tester.pumpAndSettle();

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Yoklama",
+  "appTitle": "Attendance Control",
   "loginTitle": "Sign In",
   "loginSubtitle": "Fast attendance with QR",
   "settingsTitle": "Settings",
@@ -430,5 +430,59 @@
       }
     }
   },
-  "studentNoLimitInfo": "This course has no absence limit; missed attendances are still recorded."
+  "studentNoLimitInfo": "This course has no absence limit; missed attendances are still recorded.",
+  "navHome": "Home",
+  "navSchedule": "My schedule",
+  "navProfile": "Profile",
+  "today": "Today",
+  "accountSection": "Account",
+  "appearanceSection": "Appearance",
+  "changeEmail": "Change email",
+  "changePassword": "Change password",
+  "currentPasswordLabel": "Current password",
+  "newPasswordLabel": "New password",
+  "newEmailLabel": "New email",
+  "emailChanged": "Your email was updated",
+  "passwordChanged": "Your password was updated. Sessions on other devices were closed.",
+  "deviceTransferTitle": "Device change request",
+  "deviceTransferInfo": "If you are switching to a new phone, write the reason. If the system administrator approves, sign out on this device first, then sign in once on your new device. Your account can only be open on one device at a time.",
+  "deviceTransferReasonLabel": "Reason",
+  "deviceTransferReasonHint": "e.g. I got a new phone and won't use the old one.",
+  "deviceTransferSend": "Send request",
+  "deviceTransferUpdate": "Update reason",
+  "deviceTransferSent": "Your request was sent to the system administrator",
+  "transferPending": "Your request is pending",
+  "transferPendingBody": "You will see it here once the system administrator approves. You can update the reason if you like.",
+  "transferApproved": "Your request was approved",
+  "transferApprovedBody": "Sign out on this device first, then sign in on your new device. The permission can only be used once.",
+  "logoutNow": "Sign out on this device",
+  "transferUsed": "Device change completed",
+  "transferUsedBody": "Your account was moved to {device}.",
+  "@transferUsedBody": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "transferRejected": "Your request was rejected",
+  "transferRejectedBody": "You can send a new request with a new reason.",
+  "requestsTitle": "Requests",
+  "kindTransfer": "Device change permission",
+  "kindNewDevice": "Sign-in from new device",
+  "newDeviceNotYet": "Known once the student uses the permission",
+  "approveTransferBody": "{name} will get a one-time permission to sign in from another device. They can sign in on the new device after signing out on the current one.",
+  "@approveTransferBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "transferUsedAt": "Permission used",
+  "errorLogoutRequired": "To sign in on a new device, sign out on your old device first.",
+  "errorWrongPassword": "Current password is incorrect.",
+  "errorTransferAlreadyApproved": "You already have an approved permission you haven't used yet.",
+  "superAdminDecides": "The system administrator decides on this request; you can only view it.",
+  "errorSuperAdminOnly": "Only the system administrator can decide on this request."
 }

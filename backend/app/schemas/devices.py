@@ -3,7 +3,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, StringConstraints
 
-from app.models import DeviceRequestStatus, Platform
+from app.models import DeviceRequestKind, DeviceRequestStatus, Platform
 
 Message = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
 
@@ -27,11 +27,19 @@ class DeviceHistoryItem(DeviceSummary):
 
 class MyDeviceRequest(BaseModel):
     id: int
+    kind: DeviceRequestKind
     status: DeviceRequestStatus
     message: str
-    new_device: DeviceSummary
+    new_device: DeviceSummary | None  # izin talebinde yeni cihaz kullanılana kadar yok
     created_at: datetime
     decided_at: datetime | None
+    used_at: datetime | None  # izin kullanıldı mı (tek seferlik)
+
+
+class TransferRequestCreate(BaseModel):
+    """Mevcut cihazdan "başka cihaza geçmek istiyorum" talebi; sebep zorunlu."""
+
+    message: Message
 
 
 class MyDeviceRequestResponse(BaseModel):
@@ -50,11 +58,15 @@ class StudentSummary(BaseModel):
 
 class AdminDeviceRequest(BaseModel):
     id: int
+    kind: DeviceRequestKind
     status: DeviceRequestStatus
     message: str
     student: StudentSummary
     old_device: DeviceSummary | None
-    new_device: DeviceSummary
+    new_device: DeviceSummary | None
+    used_at: datetime | None
     created_at: datetime
     decided_at: datetime | None
     decided_by_name: str | None
+    # İzin talebine yalnızca super admin karar verir; öğretmen görür ama karar veremez.
+    can_decide: bool

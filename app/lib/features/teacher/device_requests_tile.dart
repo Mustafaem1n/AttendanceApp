@@ -17,7 +17,7 @@ class DeviceRequestsTile extends ConsumerWidget {
       label: AppLocalizations.of(context).deviceRequestsTitle,
       badge: ref.watch(pendingDeviceRequestCountProvider).value ?? 0,
       onTap: () async {
-        await context.push('/teacher/device-requests');
+        await context.push('/super/device-requests');
         ref.invalidate(pendingDeviceRequestCountProvider);
       },
     );

@@ -79,3 +79,13 @@ class CreateTeacherRequest(BaseModel):
     last_name: Name
     email: LowerEmail
     password: Password
+
+
+class PasswordChange(BaseModel):
+    current_password: Annotated[str, Field(min_length=1, max_length=128)]
+    new_password: Password
+
+
+class EmailChange(BaseModel):
+    current_password: Annotated[str, Field(min_length=1, max_length=128)]
+    email: LowerEmail

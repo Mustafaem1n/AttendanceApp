@@ -1,3 +1,14 @@
+/// Yeni cihazdan giriş (DEVICE_MISMATCH sonrası) veya mevcut cihazdan önceden izin.
+enum DeviceRequestKind {
+  newDevice('new_device'),
+  transfer('transfer');
+
+  const DeviceRequestKind(this.value);
+  final String value;
+
+  static DeviceRequestKind parse(String v) => values.firstWhere((k) => k.value == v);
+}
+
 enum DeviceRequestStatus {
   pending,
   approved,
@@ -35,25 +46,37 @@ class MyDeviceRequest {
     required this.id,
     required this.status,
     required this.message,
-    required this.newDevice,
     required this.createdAt,
+    this.kind = DeviceRequestKind.newDevice,
+    this.newDevice,
     this.decidedAt,
+    this.usedAt,
   });
 
   final int id;
+  final DeviceRequestKind kind;
   final DeviceRequestStatus status;
   final String message;
-  final DeviceSummary newDevice;
+
+  /// İzin talebinde, izin kullanılana kadar yok.
+  final DeviceSummary? newDevice;
   final DateTime createdAt;
   final DateTime? decidedAt;
+
+  /// İzin (tek seferlik) kullanıldı mı.
+  final DateTime? usedAt;
 
   factory MyDeviceRequest.fromJson(Map<String, dynamic> json) => MyDeviceRequest(
     id: json['id'] as int,
     status: DeviceRequestStatus.parse(json['status'] as String),
     message: json['message'] as String,
-    newDevice: DeviceSummary.fromJson(json['new_device'] as Map<String, dynamic>),
+    kind: DeviceRequestKind.parse(json['kind'] as String? ?? 'new_device'),
+    newDevice: json['new_device'] == null
+        ? null
+        : DeviceSummary.fromJson(json['new_device'] as Map<String, dynamic>),
     createdAt: _date(json['created_at']),
     decidedAt: _dateOrNull(json['decided_at']),
+    usedAt: _dateOrNull(json['used_at']),
   );
 }
 
@@ -90,8 +113,11 @@ class AdminDeviceRequest {
     required this.status,
     required this.message,
     required this.student,
-    required this.newDevice,
     required this.createdAt,
+    this.kind = DeviceRequestKind.newDevice,
+    this.newDevice,
+    this.usedAt,
+    this.canDecide = true,
     this.oldDevice,
     this.decidedAt,
     this.decidedByName,
@@ -101,8 +127,15 @@ class AdminDeviceRequest {
   final DeviceRequestStatus status;
   final String message;
   final RequestStudent student;
+  final DeviceRequestKind kind;
   final DeviceSummary? oldDevice;
-  final DeviceSummary newDevice;
+
+  /// İzin talebinde, öğrenci izni kullanana kadar yok.
+  final DeviceSummary? newDevice;
+  final DateTime? usedAt;
+
+  /// İzin talebine yalnızca super admin karar verir; öğretmen yalnızca görür.
+  final bool canDecide;
   final DateTime createdAt;
   final DateTime? decidedAt;
   final String? decidedByName;
@@ -115,7 +148,12 @@ class AdminDeviceRequest {
     oldDevice: json['old_device'] == null
         ? null
         : DeviceSummary.fromJson(json['old_device'] as Map<String, dynamic>),
-    newDevice: DeviceSummary.fromJson(json['new_device'] as Map<String, dynamic>),
+    kind: DeviceRequestKind.parse(json['kind'] as String? ?? 'new_device'),
+    newDevice: json['new_device'] == null
+        ? null
+        : DeviceSummary.fromJson(json['new_device'] as Map<String, dynamic>),
+    usedAt: _dateOrNull(json['used_at']),
+    canDecide: json['can_decide'] as bool? ?? true,
     createdAt: _date(json['created_at']),
     decidedAt: _dateOrNull(json['decided_at']),
     decidedByName: json['decided_by_name'] as String?,

@@ -87,8 +87,13 @@ void main() {
     repo.loginResult = testUser(UserRole.student);
     await _fillLogin(tester);
 
-    await tester.tap(find.byTooltip('Ayarlar'));
+    await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.widgetWithText(OutlinedButton, 'Çıkış yap'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.widgetWithText(OutlinedButton, 'Çıkış yap'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Çıkış yap'));

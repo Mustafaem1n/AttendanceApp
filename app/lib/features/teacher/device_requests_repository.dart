@@ -40,5 +40,6 @@ final adminDeviceRequestsProvider = FutureProvider.autoDispose
 /// Ana sayfadaki rozet için.
 final pendingDeviceRequestCountProvider = FutureProvider.autoDispose<int>((ref) async {
   final pending = await ref.watch(adminDeviceRequestsProvider(DeviceRequestStatus.pending).future);
-  return pending.length;
+  // Rozet yalnızca karar verilebilecek talepleri sayar (izin talebi → super admin)
+  return pending.where((r) => r.canDecide).length;
 });

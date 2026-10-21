@@ -81,11 +81,19 @@ class DayList extends StatelessWidget {
 }
 
 class _DayEntries extends StatelessWidget {
-  const _DayEntries({required this.entries, required this.onTap, required this.showTeacher});
+  const _DayEntries({
+    required this.entries,
+    required this.onTap,
+    required this.showTeacher,
+    this.embedded = false,
+  });
 
   final List<ScheduleEntry> entries;
   final ValueChanged<ScheduleEntry>? onTap;
   final bool showTeacher;
+
+  /// Haftalık listenin içinde: kendi kaydırması ve kenar boşluğu olmaz.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +112,9 @@ class _DayEntries extends StatelessWidget {
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.all(16),
+      padding: embedded ? EdgeInsets.zero : const EdgeInsets.all(16),
+      shrinkWrap: embedded,
+      physics: embedded ? const NeverScrollableScrollPhysics() : null,
       itemCount: entries.length,
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, i) {
@@ -354,6 +364,94 @@ class _GridBlock extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Haftanın tamamı tek seferde: geniş ekranda ızgara, telefonda gün başlıklı tek liste.
+class WeekScheduleView extends StatelessWidget {
+  const WeekScheduleView({
+    super.key,
+    required this.entries,
+    this.onTap,
+    this.showTeacher = false,
+    this.today,
+  });
+
+  final List<ScheduleEntry> entries;
+  final ValueChanged<ScheduleEntry>? onTap;
+  final bool showTeacher;
+
+  /// Testler için; varsayılan bugündür.
+  final int? today;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) => constraints.maxWidth >= ScheduleView.wideBreakpoint
+          ? ScheduleGrid(entries: entries, onTap: onTap)
+          : WeekList(entries: entries, onTap: onTap, showTeacher: showTeacher, today: today),
+    );
+  }
+}
+
+class WeekList extends StatelessWidget {
+  const WeekList({
+    super.key,
+    required this.entries,
+    this.onTap,
+    this.showTeacher = false,
+    this.today,
+  });
+
+  final List<ScheduleEntry> entries;
+  final ValueChanged<ScheduleEntry>? onTap;
+  final bool showTeacher;
+  final int? today;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final todayIndex = today ?? todayWeekday();
+    final days = [
+      for (final d in visibleWeekdays(entries))
+        if (entries.any((e) => e.slot.weekday == d)) d,
+    ];
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      children: [
+        for (final d in days) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+            child: Row(
+              children: [
+                Text(
+                  weekdayName(l10n, d),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: d == todayIndex ? theme.colorScheme.primary : null,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (d == todayIndex) ...[
+                  const SizedBox(width: 8),
+                  Chip(
+                    label: Text(l10n.today),
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          _DayEntries(
+            entries: entries.where((e) => e.slot.weekday == d).toList(),
+            onTap: onTap,
+            showTeacher: showTeacher,
+            embedded: true,
+          ),
+        ],
+      ],
     );
   }
 }

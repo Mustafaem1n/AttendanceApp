@@ -6,6 +6,11 @@ import 'package:yoklama/core/api_error.dart';
 import 'package:yoklama/core/feedback.dart';
 import 'package:yoklama/features/absence/models.dart';
 import 'package:yoklama/features/attendance/attendance_repository.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:yoklama/core/token_store.dart';
+import 'package:yoklama/features/auth/user.dart';
+import 'package:yoklama/features/device_request/models.dart';
+import 'package:yoklama/features/profile/profile_repository.dart';
 import 'package:yoklama/features/attendance/models.dart';
 import 'package:yoklama/features/courses/models.dart';
 import 'package:yoklama/features/courses/terms_repository.dart';
@@ -341,4 +346,49 @@ class SilentFeedback extends ScanFeedback {
 
   @override
   Future<void> dispose() async {}
+}
+
+// --- Profil -------------------------------------------------------------------------
+
+class FakeProfileRepository extends ProfileRepository {
+  FakeProfileRepository() : super(Dio(), TokenStore(const FlutterSecureStorage()));
+
+  MyDeviceRequest? transfer;
+  final calls = <String>[];
+  ApiException? failWith;
+
+  @override
+  Future<void> changePassword(String current, String next) async {
+    if (failWith != null) throw failWith!;
+    calls.add('password:$current>$next');
+  }
+
+  @override
+  Future<AppUser> changeEmail(String current, String email) async {
+    if (failWith != null) throw failWith!;
+    calls.add('email:$email');
+    return AppUser(
+      id: 1,
+      role: UserRole.student,
+      firstName: 'Ayşe',
+      lastName: 'Yılmaz',
+      email: email,
+      studentNo: '20261234',
+    );
+  }
+
+  @override
+  Future<MyDeviceRequest> requestTransfer(String message) async {
+    calls.add('transfer:$message');
+    return transfer = MyDeviceRequest(
+      id: 1,
+      kind: DeviceRequestKind.transfer,
+      status: DeviceRequestStatus.pending,
+      message: message,
+      createdAt: DateTime(2026, 10, 21),
+    );
+  }
+
+  @override
+  Future<MyDeviceRequest?> myTransfer() async => transfer;
 }

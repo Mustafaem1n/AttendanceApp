@@ -7,11 +7,13 @@ import 'package:go_router/go_router.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/async_view.dart';
 import '../../shared/home_scaffold.dart';
-import '../../shared/schedule/schedule_view.dart';
+import '../../shared/section_header.dart';
 import '../attendance/attendance_repository.dart';
+import 'my_course_card.dart';
 import 'student_repository.dart';
 
-/// Öğrenci ana ekranı: kendi programı + "Yoklamaya Katıl" (FR-41).
+/// Öğrenci ana sayfası: "Yoklamaya Katıl" + Derslerim (devamsızlık barlarıyla).
+/// Haftalık program "Ders programım" sekmesindedir.
 class StudentHomeScreen extends ConsumerStatefulWidget {
   const StudentHomeScreen({super.key});
 
@@ -43,11 +45,17 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final schedule = ref.watch(myScheduleProvider);
+    final courses = ref.watch(myAttendanceProvider);
     final active = ref.watch(activeSessionProvider).value;
     final canJoin = active != null && !active.alreadyMarked;
+    final addCourse = TextButton.icon(
+      onPressed: () => context.push('/student/add-course'),
+      icon: const Icon(Icons.add),
+      label: Text(l10n.addCourse),
+    );
 
     return HomeScaffold(
+      showSettings: false,
       primary: PrimaryHomeButton(
         icon: Icons.qr_code_scanner_rounded,
         label: l10n.joinAttendance,
@@ -58,32 +66,25 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
           _ => l10n.activeSessionCaption(active.courseCode),
         },
       ),
-      actions: [
-        QuickAction(
-          icon: Icons.menu_book_outlined,
-          label: l10n.myCourses,
-          onTap: () => context.push('/student/courses'),
+      body: RefreshIndicator(
+        onRefresh: () {
+          ref.invalidate(activeSessionProvider);
+          return ref.refresh(myAttendanceProvider.future);
+        },
+        child: AsyncView(
+          value: courses,
+          onRetry: () => ref.invalidate(myAttendanceProvider),
+          data: (list) => ListView(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            children: [
+              SectionHeader(title: l10n.myCourses, action: addCourse),
+              if (list.isEmpty)
+                EmptyState(icon: Icons.menu_book_outlined, message: l10n.noCoursesStudent),
+              for (final c in list)
+                Padding(padding: const EdgeInsets.only(bottom: 12), child: MyCourseCard(c)),
+            ],
+          ),
         ),
-        QuickAction(
-          icon: Icons.add,
-          label: l10n.addCourse,
-          onTap: () => context.push('/student/add-course'),
-        ),
-      ],
-      body: AsyncView(
-        value: schedule,
-        onRetry: () => ref.invalidate(myScheduleProvider),
-        data: (entries) => entries.isEmpty
-            ? EmptyState(
-                icon: Icons.calendar_month_outlined,
-                message: l10n.noCoursesStudent,
-                action: FilledButton.icon(
-                  onPressed: () => context.push('/student/add-course'),
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.addCourse),
-                ),
-              )
-            : ScheduleView(entries: entries, showTeacher: true),
       ),
     );
   }

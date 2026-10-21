@@ -11,7 +11,14 @@ import 'async_view.dart';
 /// Rol ana sayfalarının ortak iskeleti: selamlama + aktif dönem, ana buton,
 /// kısayollar ve program alanı.
 class HomeScaffold extends ConsumerWidget {
-  const HomeScaffold({super.key, required this.actions, this.primary, this.body, this.onRefresh});
+  const HomeScaffold({
+    super.key,
+    this.actions = const [],
+    this.primary,
+    this.body,
+    this.onRefresh,
+    this.showSettings = true,
+  });
 
   final Widget? primary;
   final List<Widget> actions;
@@ -19,6 +26,9 @@ class HomeScaffold extends ConsumerWidget {
   /// Aktif dönem varsa gösterilir (ör. haftalık program).
   final Widget? body;
   final Future<void> Function()? onRefresh;
+
+  /// Alt barlı rollerde ayarlar Profil sekmesindedir.
+  final bool showSettings;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,11 +53,12 @@ class HomeScaffold extends ConsumerWidget {
           ],
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            tooltip: l10n.settingsTitle,
-            onPressed: () => context.push('/settings'),
-          ),
+          if (showSettings)
+            IconButton(
+              icon: const Icon(Icons.settings_outlined),
+              tooltip: l10n.settingsTitle,
+              onPressed: () => context.push('/settings'),
+            ),
         ],
       ),
       body: SafeArea(
@@ -60,8 +71,8 @@ class HomeScaffold extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ?primary,
-                  if (primary != null) const SizedBox(height: 12),
-                  Wrap(spacing: 8, runSpacing: 8, children: actions),
+                  if (primary != null && actions.isNotEmpty) const SizedBox(height: 12),
+                  if (actions.isNotEmpty) Wrap(spacing: 8, runSpacing: 8, children: actions),
                 ],
               ),
             ),

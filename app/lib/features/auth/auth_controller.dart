@@ -74,6 +74,12 @@ class AuthController extends AsyncNotifier<AppUser?> {
     state = const AsyncData(null);
   }
 
+  /// Profil değişikliği (ör. e-posta) sonrası güncel kullanıcı.
+  Future<void> updateUser(AppUser user) async {
+    await _cacheUser(user);
+    state = AsyncData(user);
+  }
+
   /// Interceptor token yenileyemediğinde çağırır.
   Future<void> sessionExpired() async {
     await _clear();

@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Yoklama';
+  String get appTitle => 'Attendance Control';
 
   @override
   String get loginTitle => 'Sign In';
@@ -832,4 +832,134 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get studentNoLimitInfo =>
       'This course has no absence limit; missed attendances are still recorded.';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navSchedule => 'My schedule';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get accountSection => 'Account';
+
+  @override
+  String get appearanceSection => 'Appearance';
+
+  @override
+  String get changeEmail => 'Change email';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get newEmailLabel => 'New email';
+
+  @override
+  String get emailChanged => 'Your email was updated';
+
+  @override
+  String get passwordChanged => 'Your password was updated. Sessions on other devices were closed.';
+
+  @override
+  String get deviceTransferTitle => 'Device change request';
+
+  @override
+  String get deviceTransferInfo =>
+      'If you are switching to a new phone, write the reason. If the system administrator approves, sign out on this device first, then sign in once on your new device. Your account can only be open on one device at a time.';
+
+  @override
+  String get deviceTransferReasonLabel => 'Reason';
+
+  @override
+  String get deviceTransferReasonHint => 'e.g. I got a new phone and won\'t use the old one.';
+
+  @override
+  String get deviceTransferSend => 'Send request';
+
+  @override
+  String get deviceTransferUpdate => 'Update reason';
+
+  @override
+  String get deviceTransferSent => 'Your request was sent to the system administrator';
+
+  @override
+  String get transferPending => 'Your request is pending';
+
+  @override
+  String get transferPendingBody =>
+      'You will see it here once the system administrator approves. You can update the reason if you like.';
+
+  @override
+  String get transferApproved => 'Your request was approved';
+
+  @override
+  String get transferApprovedBody =>
+      'Sign out on this device first, then sign in on your new device. The permission can only be used once.';
+
+  @override
+  String get logoutNow => 'Sign out on this device';
+
+  @override
+  String get transferUsed => 'Device change completed';
+
+  @override
+  String transferUsedBody(String device) {
+    return 'Your account was moved to $device.';
+  }
+
+  @override
+  String get transferRejected => 'Your request was rejected';
+
+  @override
+  String get transferRejectedBody => 'You can send a new request with a new reason.';
+
+  @override
+  String get requestsTitle => 'Requests';
+
+  @override
+  String get kindTransfer => 'Device change permission';
+
+  @override
+  String get kindNewDevice => 'Sign-in from new device';
+
+  @override
+  String get newDeviceNotYet => 'Known once the student uses the permission';
+
+  @override
+  String approveTransferBody(String name) {
+    return '$name will get a one-time permission to sign in from another device. They can sign in on the new device after signing out on the current one.';
+  }
+
+  @override
+  String get transferUsedAt => 'Permission used';
+
+  @override
+  String get errorLogoutRequired =>
+      'To sign in on a new device, sign out on your old device first.';
+
+  @override
+  String get errorWrongPassword => 'Current password is incorrect.';
+
+  @override
+  String get errorTransferAlreadyApproved =>
+      'You already have an approved permission you haven\'t used yet.';
+
+  @override
+  String get superAdminDecides =>
+      'The system administrator decides on this request; you can only view it.';
+
+  @override
+  String get errorSuperAdminOnly => 'Only the system administrator can decide on this request.';
 }

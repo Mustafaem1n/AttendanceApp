@@ -51,7 +51,7 @@ class FakeAdminRepository extends AdminDeviceRequestsRepository {
 }
 
 Future<FakeAdminRepository> _openAsTeacher(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(960, 2400); // 320x800 dp, dar telefon
+  tester.view.physicalSize = const Size(960, 3600); // 320 dp genişlik (dar telefon), uzun ekran
   addTearDown(tester.view.reset);
   final repo = FakeAdminRepository();
   final auth = await pumpApp(
@@ -66,14 +66,22 @@ Future<FakeAdminRepository> _openAsTeacher(WidgetTester tester) async {
   return repo;
 }
 
-void main() {
-  testWidgets('Ana sayfada bekleyen talep rozeti; liste eski/yeni cihazı gösterir', (tester) async {
-    await _openAsTeacher(tester);
-    expect(find.text('Cihaz talepleri'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget); // rozet
+/// Profil → Talepler
+Future<void> _openRequests(WidgetTester tester) async {
+  await tester.tap(find.text('Profil'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Talepler'));
+  await tester.pumpAndSettle();
+}
 
-    await tester.tap(find.text('Cihaz talepleri'));
-    await tester.pumpAndSettle();
+void main() {
+  testWidgets('Profil sekmesinde bekleyen talep rozeti; liste eski/yeni cihazı gösterir', (
+    tester,
+  ) async {
+    await _openAsTeacher(tester);
+    expect(find.text('2'), findsOneWidget); // alt bardaki Profil rozeti
+
+    await _openRequests(tester);
 
     expect(find.text('Ali Veli1'), findsOneWidget);
     expect(find.text('"Telefonum çalındı"'), findsNWidgets(2));
@@ -83,8 +91,7 @@ void main() {
 
   testWidgets('Onay: diyalog → onay → liste güncellenir', (tester) async {
     final repo = await _openAsTeacher(tester);
-    await tester.tap(find.text('Cihaz talepleri'));
-    await tester.pumpAndSettle();
+    await _openRequests(tester);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Onayla').first);
     await tester.pumpAndSettle();
@@ -105,8 +112,7 @@ void main() {
 
   testWidgets('Vazgeçilirse karar verilmez; ret de çalışır', (tester) async {
     final repo = await _openAsTeacher(tester);
-    await tester.tap(find.text('Cihaz talepleri'));
-    await tester.pumpAndSettle();
+    await _openRequests(tester);
 
     await tester.tap(find.widgetWithText(OutlinedButton, 'Reddet').first);
     await tester.pumpAndSettle();
@@ -124,8 +130,7 @@ void main() {
 
   testWidgets('Başka öğretmen önce karar verdiyse mesaj gösterilir', (tester) async {
     final repo = await _openAsTeacher(tester);
-    await tester.tap(find.text('Cihaz talepleri'));
-    await tester.pumpAndSettle();
+    await _openRequests(tester);
 
     repo.failWith = const ApiException('REQUEST_ALREADY_DECIDED', statusCode: 409);
     await tester.tap(find.widgetWithText(FilledButton, 'Onayla').first);

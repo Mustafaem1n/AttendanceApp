@@ -18,6 +18,7 @@ from app.models import (
     Course,
     Device,
     DeviceChangeRequest,
+    DeviceRequestKind,
     DeviceRequestStatus,
     Enrollment,
     Term,
@@ -63,14 +64,22 @@ async def _ensure_device_free(db: AsyncSession, user_id: int, device: DeviceInfo
         raise AppError(409, "DEVICE_TAKEN", "Bu cihaz başka bir öğrenci hesabına bağlı")
 
 
+def _new_device(req: DeviceChangeRequest) -> DeviceSummary | None:
+    if req.new_platform is None:
+        return None
+    return DeviceSummary(platform=req.new_platform, model=req.new_model)
+
+
 def _my_request(req: DeviceChangeRequest) -> MyDeviceRequest:
     return MyDeviceRequest(
         id=req.id,
+        kind=req.kind,
         status=req.status,
         message=req.message,
-        new_device=DeviceSummary(platform=req.new_platform, model=req.new_model),
+        new_device=_new_device(req),
         created_at=req.created_at,
         decided_at=req.decided_at,
+        used_at=req.used_at,
     )
 
 
@@ -84,6 +93,8 @@ async def create_or_update(
     await _ensure_device_free(db, user_id, device)
 
     values = {
+        # Bekleyen bir izin talebi varsa yeni cihazdan gelen talebe dönüşür.
+        "kind": DeviceRequestKind.NEW_DEVICE,
         "new_install_id": device.install_id,
         "new_hardware_id": device.hardware_id,
         "new_platform": device.platform,
@@ -129,7 +140,77 @@ async def get_mine(db: AsyncSession, token: str, install_id: str | None) -> MyDe
     return MyDeviceRequestResponse(request=_my_request(req) if req else None)
 
 
+# --- Öğrenci: mevcut cihazdan izin talebi -------------------------------------------
+
+
+async def _latest_transfer(db: AsyncSession, user_id: int) -> DeviceChangeRequest | None:
+    return await db.scalar(
+        select(DeviceChangeRequest)
+        .where(
+            DeviceChangeRequest.user_id == user_id,
+            DeviceChangeRequest.kind == DeviceRequestKind.TRANSFER,
+        )
+        .order_by(DeviceChangeRequest.created_at.desc(), DeviceChangeRequest.id.desc())
+        .limit(1)
+    )
+
+
+async def create_transfer(db: AsyncSession, student: User, message: str) -> MyDeviceRequest:
+    """Öğrenci, giriş yaptığı (bağlı) cihazdan cihaz değiştirmek için izin ister."""
+    pending = await db.scalar(
+        select(DeviceChangeRequest)
+        .where(
+            DeviceChangeRequest.user_id == student.id,
+            DeviceChangeRequest.status == DeviceRequestStatus.PENDING,
+        )
+        .with_for_update()
+    )
+    if pending is not None and pending.kind is DeviceRequestKind.NEW_DEVICE:
+        raise AppError(409, "DEVICE_REQUEST_PENDING", "Bekleyen bir cihaz talebin var")
+    unused = await db.scalar(
+        select(DeviceChangeRequest.id).where(
+            DeviceChangeRequest.user_id == student.id,
+            DeviceChangeRequest.kind == DeviceRequestKind.TRANSFER,
+            DeviceChangeRequest.status == DeviceRequestStatus.APPROVED,
+            DeviceChangeRequest.used_at.is_(None),
+        )
+    )
+    if unused is not None:
+        raise AppError(
+            409, "TRANSFER_ALREADY_APPROVED", "Onaylanmış, henüz kullanılmamış bir iznin var"
+        )
+
+    if pending is not None:  # bekleyen izin talebi: sebep güncellenir
+        pending.message = message
+        pending.created_at = datetime.now(UTC)
+        req = pending
+    else:
+        req = DeviceChangeRequest(
+            user_id=student.id, kind=DeviceRequestKind.TRANSFER, message=message
+        )
+        db.add(req)
+    try:
+        await db.commit()
+    except IntegrityError as exc:  # aynı anda iki talep
+        await db.rollback()
+        raise AppError(409, "DEVICE_REQUEST_PENDING", "Bekleyen bir cihaz talebin var") from exc
+    await db.refresh(req)
+    # TODO(Faz 7): super admin'e push bildirimi; şimdilik Talepler listesi (öğretmen de görür)
+    return _my_request(req)
+
+
+async def my_transfer(db: AsyncSession, student: User) -> MyDeviceRequest | None:
+    req = await _latest_transfer(db, student.id)
+    return _my_request(req) if req else None
+
+
 # --- Öğretmen tarafı ------------------------------------------------------------------
+
+
+def can_decide(actor: User, kind: DeviceRequestKind) -> bool:
+    """Öğrencinin mevcut cihazından istediği izne yalnızca super admin karar verir (FR-17).
+    Yeni cihazdan giriş talebine dersin öğretmeni de karar verebilir (FR-14)."""
+    return kind is not DeviceRequestKind.TRANSFER or actor.role is UserRole.SUPER_ADMIN
 
 
 def visible_students(actor: User, student_id: SQLColumnExpression[int]) -> ColumnElement[bool]:
@@ -178,10 +259,13 @@ async def list_for_admin(
                 old_device=DeviceSummary.model_validate(old_device, from_attributes=True)
                 if old_device
                 else None,
-                new_device=DeviceSummary(platform=req.new_platform, model=req.new_model),
+                kind=req.kind,
+                new_device=_new_device(req),
+                used_at=req.used_at,
                 created_at=req.created_at,
                 decided_at=req.decided_at,
                 decided_by_name=f"{dec.first_name} {dec.last_name}" if dec else None,
+                can_decide=can_decide(actor, req.kind),
             )
         )
     return result
@@ -198,6 +282,10 @@ async def _lock_pending(db: AsyncSession, actor: User, request_id: int) -> Devic
     )
     if req is None:
         raise _not_found()
+    if not can_decide(actor, req.kind):
+        raise AppError(
+            403, "SUPER_ADMIN_ONLY", "Bu talebi yalnızca sistem yöneticisi onaylayabilir"
+        )
     if req.status is not DeviceRequestStatus.PENDING:
         # İlk karar geçerlidir (FR-14).
         raise AppError(409, "REQUEST_ALREADY_DECIDED", "Bu talep zaten karara bağlandı")
@@ -205,8 +293,18 @@ async def _lock_pending(db: AsyncSession, actor: User, request_id: int) -> Devic
 
 
 async def approve(db: AsyncSession, actor: User, request_id: int) -> None:
-    """Tek transaction: eski cihazı pasifle, token_version++, yeni cihazı bağla (FR-15)."""
+    """Yeni cihaz talebi: tek transaction'da eski cihazı pasifle, token_version++, yeni cihazı
+    bağla (FR-15). İzin talebi: cihaz değişmez; tek seferlik "başka cihazdan giriş" izni doğar,
+    öğrenci eski cihazından çıkış yapınca yeni cihazda kullanır (device_lock)."""
     req = await _lock_pending(db, actor, request_id)
+    if req.kind is DeviceRequestKind.TRANSFER:
+        req.status = DeviceRequestStatus.APPROVED
+        req.decided_by = actor.id
+        req.decided_at = datetime.now(UTC)
+        await db.commit()
+        return
+    if req.new_install_id is None or req.new_platform is None:  # yeni cihaz talebinde hep dolu
+        raise AppError(409, "REQUEST_INCOMPLETE")
     # Girişlerle aynı kilit: onay sırasında aynı öğrencinin girişi araya giremez.
     user = (await db.scalars(select(User).where(User.id == req.user_id).with_for_update())).one()
 

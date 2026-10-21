@@ -239,7 +239,7 @@ class _DeviceRequestScreenState extends ConsumerState<DeviceRequestScreen> {
             Text(request.message),
             const SizedBox(height: 12),
             Text(
-              '${l10n.newDevice}: ${request.newDevice.label}\n'
+              '${l10n.newDevice}: ${request.newDevice?.label ?? '-'}\n'
               '${l10n.deviceRequestSentAt(date)}',
               style: Theme.of(context).textTheme.bodySmall,
             ),

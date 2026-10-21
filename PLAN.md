@@ -53,6 +53,8 @@
 - **FR-14** Cihaz değişikliği talebi: öğrenci **kısa bir açıklama mesajı** yazar; talep **öğrencinin kayıtlı olduğu derslerin öğretmenlerine** gider. Herhangi bir öğretmen onaylayabilir; ilk karar geçerlidir. (Hiç dersi yoksa → Super Admin'e gider.)
 - **FR-15** Onay sonrası: eski cihaz bağlantısı kaldırılır, eski cihazdaki tüm oturumlar **anında geçersiz** olur, yeni cihaz bağlanır, öğrenciye bildirim gider.
 - **FR-16** Admin bir öğrencinin cihaz geçmişini görebilir.
+- **FR-17** *(2026-10-21 eki)* Öğrenci, giriş yaptığı **mevcut cihazından** Profil → "Cihaz değişikliği talebi" ile sebebini yazarak izin ister; talebe **yalnızca super admin karar verir** (onay/ret); dersin öğretmeni talebi Talepler'de görür ama karar veremez (`SUPER_ADMIN_ONLY`; push bildirimi Faz 7). Super admin onaylarsa öğrenciye **tek seferlik başka cihazdan giriş izni** tanımlanır. İzin, öğrenci **eski cihazından çıkış yaptıktan sonra** yeni cihazdaki ilk girişte kullanılır (eski cihaz pasiflenir, eski token'lar geçersiz olur); çıkış yapmadan denerse `LOGOUT_REQUIRED`. Aynı anda tek cihaz kuralı korunur. Telefon kaybı gibi durumlar için FR-11'deki yeni cihazdan talep akışı sürer.
+- **FR-18** *(2026-10-21 eki)* Öğrenci ve öğretmen Profil'den e-postasını ve şifresini değiştirebilir (mevcut şifre ile). Şifre değişince diğer cihazlardaki oturumlar kapanır.
 
 ### 3.3 Ders & Şube Yönetimi (Admin)
 - **FR-20** Dönem yönetimi (örn. "2026-2027 Güz"). Aktif dönem tek tanedir; eski dönemler arşivde görüntülenir.
@@ -402,11 +404,12 @@ device_change_requests ek: partial UNIQUE (user_id) WHERE status='pending'
 - Splash → Giriş → (Öğrenci) Kayıt Ol
 - **Cihaz Uyuşmazlığı** ekranı → "Cihaz değişikliği talebi gönder" (mesaj kutusu) → "Talebin beklemede" durumu
 - Ayarlar: Dil (TR/EN), Tema (Sistem/Açık/Koyu), Profil, Çıkış
+- *(2026-10-21)* Öğrenci ve öğretmen için **alt bar**: **Ana sayfa** (büyük yoklama butonu + Derslerim) · **Ders programım** (haftanın tamamı tek seferde: telefonda gün başlıklı tek liste, geniş ekranda ızgara) · **Profil** (hesap bilgisi, e-posta/şifre değiştir, öğrencide "Cihaz değişikliği talebi", öğretmende "Talepler", görünüm, çıkış). Super admin ekranları değişmedi.
 
 ### 8.2 Öğrenci (mobil)
 | Ekran | İçerik |
 |---|---|
-| **Ana Sayfa** | Bugünün dersleri, gün sekmeli program, büyük "Yoklamaya Katıl" butonu (açık yoklama yoksa gri + "Şu an açık yoklama yok") |
+| **Ana Sayfa** | Büyük "Yoklamaya Katıl" butonu (açık yoklama yoksa gri + "Şu an açık yoklama yok") + Derslerim kartları; program "Ders programım" sekmesinde |
 | **QR Tarayıcı** | Tam ekran kamera, ortada tarama çerçevesi, flaş butonu; sonuç overlay'i (yeşil ✓ / kırmızı ✕ + sebep) |
 | **Derslerim** | Her ders için kart: ad, kod, şube, renkli devamsızlık barı, "X/Y hak kaldı" |
 | **Ders Detayı** | Oturum oturum geçmiş (tarih, Geldi/Gelmedi), istatistik |
@@ -415,7 +418,7 @@ device_change_requests ek: partial UNIQUE (user_id) WHERE status='pending'
 ### 8.3 Öğretmen (mobil + web)
 | Ekran | İçerik |
 |---|---|
-| **Ana Sayfa / Program** | Haftalık program (web: ızgara, mobil: gün listesi), büyük "Yoklama Al" butonu, bekleyen cihaz talepleri rozeti |
+| **Ana Sayfa** | Büyük "Yoklama Al" butonu + Derslerim kartları; haftalık program "Ders programım" sekmesinde, bekleyen talepler Profil sekmesinde rozet |
 | **Yoklama Başlat** | Otomatik tespit edilen ders kartı ("MAT101 – Şube 1, Salı 09:40–12:30") → [Değiştir] → süre seçimi → [Başlat] |
 | **QR Ekranı** | Büyük QR, geri sayım halkası, "22/40", kalan süre, canlı liste, [Bitir], (web) [Tam Ekran] |
 | **Derslerim** | Ders kartları → şubeler |
@@ -423,7 +426,7 @@ device_change_requests ek: partial UNIQUE (user_id) WHERE status='pending'
 | **Şube Detayı** | Öğrenci listesi + devamsızlık barları, oturum geçmişi |
 | **Oturum Detayı** | Öğrenci bazlı Geldi/Gelmedi, dokunarak değiştirme |
 | **Export** | Ders/şube seçimi, tarih aralığı, CSV/XLSX |
-| **Cihaz Talepleri** | Öğrenci, mesajı, eski cihaz ↔ yeni cihaz modeli, tarih, [Onayla]/[Reddet] |
+| **Cihaz Talepleri** (Profil → Talepler) | Öğrenci, mesajı, talep türü (yeni cihazdan giriş / cihaz değiştirme izni), eski cihaz ↔ yeni cihaz modeli, tarih, [Onayla]/[Reddet] |
 | **(Super Admin) Öğretmenler & Dönemler** | Öğretmen hesabı oluştur, dönem yönet |
 
 ---
@@ -644,6 +647,12 @@ yoklama/
 > - Devamsızlık ders bazındadır: şube değiştiren öğrencinin eski şubedeki kayıtları da sayılır.
 > - Ek uç: `GET /admin/sessions/{id}/records` (oturum yoklama listesi; açık oturumda okutmamışlar kayıtsız görünür ve değiştirilemez). `PATCH` aynı durumu tekrar gönderirse audit yazılmaz; değişen kayıt `source=manual` olur.
 > - FR-82 bildirimleri (sınıra 1 kala / aşıldı; yalnızca hak tanımlı derslerde) Faz 7'de (`absence.update_record` ve oturum kapanışında tetiklenecek).
+
+> **Ek değişiklik (2026-10-21, Faz 5 sonrası):** alt bar (Ana sayfa · Ders programım · Profil), FR-17 cihaz değiştirme izni, FR-18 e-posta/şifre değiştirme.
+> - Uçlar: `PUT /me/password` (yeni token çifti döner), `PUT /me/email`, `POST`/`GET /me/device-transfer`. Hatalar: `WRONG_PASSWORD` (400, denemeler sınırlı), `LOGOUT_REQUIRED`, `TRANSFER_ALREADY_APPROVED`.
+> - İzin talebine (FR-17) yalnızca super admin karar verir; listede `can_decide` alanı, öğretmenin onay/ret denemesi `SUPER_ADMIN_ONLY` (403). Öğretmenin rozeti yalnızca karar verebileceği talepleri sayar. Yeni cihazdan giriş talebine (FR-14) öğretmen karar vermeye devam eder.
+> - `device_change_requests`: `kind` (`new_device` | `transfer`), `used_at`; izin talebinde yeni cihaz alanları izin kullanılınca dolar.
+> - Cihaz başına tek oturum: bir cihazdan yeniden giriş, o cihazın önceki (çıkış yapılmamış) oturumlarını kapatır; böylece "eski cihazdan çıkış yap" koşulu uygulama silinmiş cihazlarda kilitlenmez.
 
 ### Faz 6 — Export
 - [ ] `services/export.py`: matris oluşturma (ders veya şube, tarih aralığı)

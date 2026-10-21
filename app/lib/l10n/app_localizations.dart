@@ -96,7 +96,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In tr, this message translates to:
-  /// **'Yoklama'**
+  /// **'Attendance Control'**
   String get appTitle;
 
   /// No description provided for @loginTitle.
@@ -1580,6 +1580,246 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu derste devamsızlık sınırı yok; katılmadığın yoklamalar yine kaydedilir.'**
   String get studentNoLimitInfo;
+
+  /// No description provided for @navHome.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana sayfa'**
+  String get navHome;
+
+  /// No description provided for @navSchedule.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ders programım'**
+  String get navSchedule;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In tr, this message translates to:
+  /// **'Profil'**
+  String get navProfile;
+
+  /// No description provided for @today.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün'**
+  String get today;
+
+  /// No description provided for @accountSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap'**
+  String get accountSection;
+
+  /// No description provided for @appearanceSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görünüm'**
+  String get appearanceSection;
+
+  /// No description provided for @changeEmail.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-postayı değiştir'**
+  String get changeEmail;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreyi değiştir'**
+  String get changePassword;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut şifre'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni şifre'**
+  String get newPasswordLabel;
+
+  /// No description provided for @newEmailLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni e-posta'**
+  String get newEmailLabel;
+
+  /// No description provided for @emailChanged.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta adresin güncellendi'**
+  String get emailChanged;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifren güncellendi. Diğer cihazlardaki oturumlar kapatıldı.'**
+  String get passwordChanged;
+
+  /// No description provided for @deviceTransferTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz değişikliği talebi'**
+  String get deviceTransferTitle;
+
+  /// No description provided for @deviceTransferInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni bir telefona geçeceksen sebebini yaz. Sistem yöneticisi onaylarsa önce bu cihazdan çıkış yapar, sonra yeni cihazında bir kez giriş yapabilirsin. Hesabın aynı anda yalnızca tek cihazda açık olabilir.'**
+  String get deviceTransferInfo;
+
+  /// No description provided for @deviceTransferReasonLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sebep'**
+  String get deviceTransferReasonLabel;
+
+  /// No description provided for @deviceTransferReasonHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn. Yeni telefon aldım, eskisini kullanmayacağım.'**
+  String get deviceTransferReasonHint;
+
+  /// No description provided for @deviceTransferSend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talebi gönder'**
+  String get deviceTransferSend;
+
+  /// No description provided for @deviceTransferUpdate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sebebi güncelle'**
+  String get deviceTransferUpdate;
+
+  /// No description provided for @deviceTransferSent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talebin sistem yöneticisine iletildi'**
+  String get deviceTransferSent;
+
+  /// No description provided for @transferPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talebin onay bekliyor'**
+  String get transferPending;
+
+  /// No description provided for @transferPendingBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem yöneticisi onaylayınca burada göreceksin. İstersen sebebini güncelleyebilirsin.'**
+  String get transferPendingBody;
+
+  /// No description provided for @transferApproved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talebin onaylandı'**
+  String get transferApproved;
+
+  /// No description provided for @transferApprovedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce bu cihazdan çıkış yap, sonra yeni cihazında giriş yap. İzin yalnızca bir kez kullanılabilir.'**
+  String get transferApprovedBody;
+
+  /// No description provided for @logoutNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu cihazdan çıkış yap'**
+  String get logoutNow;
+
+  /// No description provided for @transferUsed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz değişikliği tamamlandı'**
+  String get transferUsed;
+
+  /// No description provided for @transferUsedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabın {device} cihazına geçirildi.'**
+  String transferUsedBody(String device);
+
+  /// No description provided for @transferRejected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talebin reddedildi'**
+  String get transferRejected;
+
+  /// No description provided for @transferRejectedBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni bir sebep yazarak tekrar talep gönderebilirsin.'**
+  String get transferRejectedBody;
+
+  /// No description provided for @requestsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Talepler'**
+  String get requestsTitle;
+
+  /// No description provided for @kindTransfer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihaz değiştirme izni'**
+  String get kindTransfer;
+
+  /// No description provided for @kindNewDevice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni cihazdan giriş'**
+  String get kindNewDevice;
+
+  /// No description provided for @newDeviceNotYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenci izni kullanınca belli olacak'**
+  String get newDeviceNotYet;
+
+  /// No description provided for @approveTransferBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} adlı öğrenciye tek seferlik başka cihazdan giriş izni verilecek. Öğrenci mevcut cihazından çıkış yapınca yeni cihazında giriş yapabilir.'**
+  String approveTransferBody(String name);
+
+  /// No description provided for @transferUsedAt.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin kullanıldı'**
+  String get transferUsedAt;
+
+  /// No description provided for @errorLogoutRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni cihazdan girebilmek için önce eski cihazından çıkış yapmalısın.'**
+  String get errorLogoutRequired;
+
+  /// No description provided for @errorWrongPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut şifre hatalı.'**
+  String get errorWrongPassword;
+
+  /// No description provided for @errorTransferAlreadyApproved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylanmış ve henüz kullanmadığın bir iznin var.'**
+  String get errorTransferAlreadyApproved;
+
+  /// No description provided for @superAdminDecides.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu talebi sistem yöneticisi onaylar; sen yalnızca görüntüleyebilirsin.'**
+  String get superAdminDecides;
+
+  /// No description provided for @errorSuperAdminOnly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu talebi yalnızca sistem yöneticisi onaylayabilir.'**
+  String get errorSuperAdminOnly;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

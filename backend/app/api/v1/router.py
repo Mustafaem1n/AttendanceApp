@@ -7,6 +7,7 @@ from app.api.v1 import (
     courses,
     devices,
     health,
+    me,
     student,
     super_admin,
     terms,
@@ -16,6 +17,7 @@ from app.api.v1 import (
 api_router = APIRouter()
 api_router.include_router(health.router)
 api_router.include_router(auth.router)
+api_router.include_router(me.router)
 api_router.include_router(devices.router)
 api_router.include_router(terms.router)
 api_router.include_router(courses.router)

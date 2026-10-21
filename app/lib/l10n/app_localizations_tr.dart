@@ -9,7 +9,7 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
-  String get appTitle => 'Yoklama';
+  String get appTitle => 'Attendance Control';
 
   @override
   String get loginTitle => 'Giriş Yap';
@@ -826,4 +826,133 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get studentNoLimitInfo =>
       'Bu derste devamsızlık sınırı yok; katılmadığın yoklamalar yine kaydedilir.';
+
+  @override
+  String get navHome => 'Ana sayfa';
+
+  @override
+  String get navSchedule => 'Ders programım';
+
+  @override
+  String get navProfile => 'Profil';
+
+  @override
+  String get today => 'Bugün';
+
+  @override
+  String get accountSection => 'Hesap';
+
+  @override
+  String get appearanceSection => 'Görünüm';
+
+  @override
+  String get changeEmail => 'E-postayı değiştir';
+
+  @override
+  String get changePassword => 'Şifreyi değiştir';
+
+  @override
+  String get currentPasswordLabel => 'Mevcut şifre';
+
+  @override
+  String get newPasswordLabel => 'Yeni şifre';
+
+  @override
+  String get newEmailLabel => 'Yeni e-posta';
+
+  @override
+  String get emailChanged => 'E-posta adresin güncellendi';
+
+  @override
+  String get passwordChanged => 'Şifren güncellendi. Diğer cihazlardaki oturumlar kapatıldı.';
+
+  @override
+  String get deviceTransferTitle => 'Cihaz değişikliği talebi';
+
+  @override
+  String get deviceTransferInfo =>
+      'Yeni bir telefona geçeceksen sebebini yaz. Sistem yöneticisi onaylarsa önce bu cihazdan çıkış yapar, sonra yeni cihazında bir kez giriş yapabilirsin. Hesabın aynı anda yalnızca tek cihazda açık olabilir.';
+
+  @override
+  String get deviceTransferReasonLabel => 'Sebep';
+
+  @override
+  String get deviceTransferReasonHint => 'Örn. Yeni telefon aldım, eskisini kullanmayacağım.';
+
+  @override
+  String get deviceTransferSend => 'Talebi gönder';
+
+  @override
+  String get deviceTransferUpdate => 'Sebebi güncelle';
+
+  @override
+  String get deviceTransferSent => 'Talebin sistem yöneticisine iletildi';
+
+  @override
+  String get transferPending => 'Talebin onay bekliyor';
+
+  @override
+  String get transferPendingBody =>
+      'Sistem yöneticisi onaylayınca burada göreceksin. İstersen sebebini güncelleyebilirsin.';
+
+  @override
+  String get transferApproved => 'Talebin onaylandı';
+
+  @override
+  String get transferApprovedBody =>
+      'Önce bu cihazdan çıkış yap, sonra yeni cihazında giriş yap. İzin yalnızca bir kez kullanılabilir.';
+
+  @override
+  String get logoutNow => 'Bu cihazdan çıkış yap';
+
+  @override
+  String get transferUsed => 'Cihaz değişikliği tamamlandı';
+
+  @override
+  String transferUsedBody(String device) {
+    return 'Hesabın $device cihazına geçirildi.';
+  }
+
+  @override
+  String get transferRejected => 'Talebin reddedildi';
+
+  @override
+  String get transferRejectedBody => 'Yeni bir sebep yazarak tekrar talep gönderebilirsin.';
+
+  @override
+  String get requestsTitle => 'Talepler';
+
+  @override
+  String get kindTransfer => 'Cihaz değiştirme izni';
+
+  @override
+  String get kindNewDevice => 'Yeni cihazdan giriş';
+
+  @override
+  String get newDeviceNotYet => 'Öğrenci izni kullanınca belli olacak';
+
+  @override
+  String approveTransferBody(String name) {
+    return '$name adlı öğrenciye tek seferlik başka cihazdan giriş izni verilecek. Öğrenci mevcut cihazından çıkış yapınca yeni cihazında giriş yapabilir.';
+  }
+
+  @override
+  String get transferUsedAt => 'İzin kullanıldı';
+
+  @override
+  String get errorLogoutRequired =>
+      'Yeni cihazdan girebilmek için önce eski cihazından çıkış yapmalısın.';
+
+  @override
+  String get errorWrongPassword => 'Mevcut şifre hatalı.';
+
+  @override
+  String get errorTransferAlreadyApproved => 'Onaylanmış ve henüz kullanmadığın bir iznin var.';
+
+  @override
+  String get superAdminDecides =>
+      'Bu talebi sistem yöneticisi onaylar; sen yalnızca görüntüleyebilirsin.';
+
+  @override
+  String get errorSuperAdminOnly => 'Bu talebi yalnızca sistem yöneticisi onaylayabilir.';
 }

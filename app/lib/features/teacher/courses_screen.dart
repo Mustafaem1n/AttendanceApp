@@ -38,7 +38,7 @@ class CoursesScreen extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
                   itemCount: list.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, i) => _CourseCard(list[i]),
+                  itemBuilder: (context, i) => TeacherCourseCard(list[i]),
                 ),
         ),
       ),
@@ -46,8 +46,8 @@ class CoursesScreen extends ConsumerWidget {
   }
 }
 
-class _CourseCard extends StatelessWidget {
-  const _CourseCard(this.course);
+class TeacherCourseCard extends StatelessWidget {
+  const TeacherCourseCard(this.course, {super.key});
 
   final Course course;
 

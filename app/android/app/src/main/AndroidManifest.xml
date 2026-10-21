@@ -2,7 +2,7 @@
     <!-- Yedekleme kapalı: yeniden kurulan uygulama yeni cihaz sayılmalı (FR-13) ve
          güvenli depodaki (Keystore'a bağlı) veriler başka cihaza taşınamaz. -->
     <application
-        android:label="yoklama"
+        android:label="Attendance"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

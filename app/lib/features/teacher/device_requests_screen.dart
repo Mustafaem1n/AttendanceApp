@@ -32,9 +32,11 @@ class _DeviceRequestsScreenState extends ConsumerState<DeviceRequestsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(approve ? l10n.approveConfirmTitle : l10n.rejectConfirmTitle),
-        content: Text(
-          approve ? l10n.approveConfirmBody(request.student.fullName) : request.student.fullName,
-        ),
+        content: Text(switch ((approve, request.kind)) {
+          (true, DeviceRequestKind.transfer) => l10n.approveTransferBody(request.student.fullName),
+          (true, _) => l10n.approveConfirmBody(request.student.fullName),
+          _ => request.student.fullName,
+        }),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
           FilledButton(
@@ -213,7 +215,17 @@ class _RequestCard extends StatelessWidget {
               child: Text('"${request.message}"'),
             ),
             const SizedBox(height: 12),
+            Text(
+              request.kind == DeviceRequestKind.transfer ? l10n.kindTransfer : l10n.kindNewDevice,
+              style: theme.textTheme.labelLarge,
+            ),
+            const SizedBox(height: 4),
             _DeviceCompare(oldDevice: request.oldDevice, newDevice: request.newDevice),
+            if (request.usedAt != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(l10n.transferUsedAt, style: theme.textTheme.bodySmall),
+              ),
             const SizedBox(height: 8),
             Text(
               request.decidedAt == null
@@ -221,7 +233,18 @@ class _RequestCard extends StatelessWidget {
                   : l10n.decidedBy(request.decidedByName ?? '-', format.format(request.decidedAt!)),
               style: theme.textTheme.bodySmall,
             ),
-            if (request.status == DeviceRequestStatus.pending) ...[
+            if (request.status == DeviceRequestStatus.pending && !request.canDecide)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Row(
+                  children: [
+                    Icon(Icons.admin_panel_settings_outlined, size: 18, color: theme.hintColor),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(l10n.superAdminDecides, style: theme.textTheme.bodySmall)),
+                  ],
+                ),
+              ),
+            if (request.status == DeviceRequestStatus.pending && request.canDecide) ...[
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -258,7 +281,9 @@ class _DeviceCompare extends StatelessWidget {
   const _DeviceCompare({required this.oldDevice, required this.newDevice});
 
   final DeviceSummary? oldDevice;
-  final DeviceSummary newDevice;
+
+  /// İzin talebinde öğrenci izni kullanana kadar yok.
+  final DeviceSummary? newDevice;
 
   @override
   Widget build(BuildContext context) {
@@ -287,7 +312,7 @@ class _DeviceCompare extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 8),
           child: Icon(Icons.arrow_forward),
         ),
-        side(l10n.newDevice, newDevice.label, Icons.smartphone),
+        side(l10n.newDevice, newDevice?.label ?? l10n.newDeviceNotYet, Icons.smartphone),
       ],
     );
   }

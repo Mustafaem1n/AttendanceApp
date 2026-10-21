@@ -16,25 +16,32 @@ List<ScheduleEntry> _week() => [
 
 void main() {
   group('Öğretmen ana sayfası', () {
-    testWidgets('Telefonda gün sekmeleri; bugün seçili açılır', (tester) async {
-      setScreenSize(tester);
+    testWidgets('Ders programım: telefonda haftanın tamamı tek listede', (tester) async {
+      setScreenSize(tester, height: 1200);
       final courses = FakeCoursesRepository()..scheduleEntries = _week();
       final auth = await pumpApp(tester, courses: courses);
       await loginAs(tester, auth, UserRole.admin);
 
-      expect(find.byType(DayList), findsOneWidget);
-      final today = todayWeekday();
-      final visible = today < 5 ? today : 0; // hafta sonu → Pazartesi
-      expect(find.text('C$visible · Matematik I'), findsOneWidget);
-      expect(find.text('Pzt'), findsOneWidget);
-      expect(find.text('Cmt'), findsNothing); // hafta sonu dersi yok
+      await tester.tap(find.text('Ders programım'));
+      await tester.pumpAndSettle();
+      expect(find.byType(WeekList), findsOneWidget);
+      // Gün sekmesi yok: bütün günler aynı anda görünür
+      for (var d = 0; d < 5; d++) {
+        expect(find.text('C$d · Matematik I'), findsOneWidget);
+      }
+      expect(find.text('Pazartesi'), findsOneWidget);
+      expect(find.text('Cuma'), findsOneWidget);
+      expect(find.text('Cumartesi'), findsNothing); // hafta sonu dersi yok
+      expect(find.text('Bugün'), todayWeekday() < 5 ? findsOneWidget : findsNothing);
     });
 
-    testWidgets('Geniş ekranda haftalık ızgara', (tester) async {
+    testWidgets('Ders programım: geniş ekranda haftalık ızgara', (tester) async {
       setScreenSize(tester, width: 1280, height: 900);
       final courses = FakeCoursesRepository()..scheduleEntries = _week();
       final auth = await pumpApp(tester, courses: courses);
       await loginAs(tester, auth, UserRole.admin);
+      await tester.tap(find.text('Ders programım'));
+      await tester.pumpAndSettle();
 
       expect(find.byType(ScheduleGrid), findsOneWidget);
       for (var d = 0; d < 5; d++) {
@@ -57,7 +64,7 @@ void main() {
       final courses = FakeCoursesRepository();
       final auth = await pumpApp(tester, courses: courses);
       await loginAs(tester, auth, UserRole.admin);
-      await tester.tap(find.widgetWithText(FilledButton, 'Yeni ders'));
+      await tester.tap(find.widgetWithText(TextButton, 'Yeni ders'));
       await tester.pumpAndSettle();
       return courses;
     }
@@ -169,7 +176,7 @@ void main() {
 
       // Başlangıçta ders yok (FR-30)
       expect(find.textContaining('Henüz hiçbir derse kayıtlı değilsin'), findsOneWidget);
-      await tester.tap(find.widgetWithText(ActionChip, 'Ders Ekle'));
+      await tester.tap(find.widgetWithText(TextButton, 'Ders Ekle'));
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField), 'm');
@@ -206,8 +213,7 @@ void main() {
       final auth = await pumpApp(tester, student: student);
       await loginAs(tester, auth, UserRole.student);
 
-      await tester.tap(find.widgetWithText(ActionChip, 'Derslerim'));
-      await tester.pumpAndSettle();
+      // Derslerim artık ana sayfada
       expect(find.text('MAT101 · Matematik I'), findsOneWidget);
 
       await tester.tap(find.byType(PopupMenuButton<void>));
