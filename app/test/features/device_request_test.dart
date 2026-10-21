@@ -26,7 +26,7 @@ class FakeDeviceRequestRepository extends DeviceRequestRepository {
   final sent = <String>[];
 
   @override
-  Future<MyDeviceRequest> send(String token, String message) async {
+  Future<MyDeviceRequest> send(String token, String message, {String? fcmToken}) async {
     sent.add(message);
     await saveToken('long-lived-token');
     mineResult = _request(DeviceRequestStatus.pending, message: message);

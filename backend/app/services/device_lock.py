@@ -7,7 +7,7 @@ buradaki kontroller doğru hata kodunu üretmek içindir.
 
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,6 +18,7 @@ from app.models import (
     DeviceChangeRequest,
     DeviceRequestKind,
     DeviceRequestStatus,
+    PushToken,
     RefreshToken,
     User,
 )
@@ -84,6 +85,7 @@ async def _use_transfer_grant(
     now = datetime.now(UTC)
     active.is_active = False
     active.revoked_at = now
+    await db.execute(delete(PushToken).where(PushToken.device_id == active.id))
     await db.flush()  # partial unique index'ler yeni cihazdan önce boşalsın
     device = Device(
         user_id=user.id,

@@ -25,6 +25,7 @@ from app.core.rate_limit import limiter
 from app.db.session import get_session_factory
 from app.main import app
 from app.models import Base, UserRole
+from app.services import notify
 from app.services.users import create_user
 
 pytest_plugins = ["tests.fixtures_attendance"]
@@ -83,6 +84,7 @@ async def engine(migrated: str) -> AsyncIterator[AsyncEngine]:
 @pytest.fixture
 async def sessionmaker(engine: AsyncEngine) -> AsyncIterator[async_sessionmaker[Any]]:
     yield async_sessionmaker(engine, expire_on_commit=False)
+    await notify.drain()  # arka planda bildirim yazan görevler tabloları kilitlemesin
     async with engine.begin() as conn:
         await conn.execute(
             text(f"TRUNCATE {', '.join(Base.metadata.tables)} RESTART IDENTITY CASCADE")

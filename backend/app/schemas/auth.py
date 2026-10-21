@@ -42,6 +42,8 @@ class RefreshRequest(BaseModel):
 
 class LogoutRequest(BaseModel):
     refresh_token: str
+    # Çıkış yapan cihaz artık bildirim almasın
+    fcm_token: str | None = None
 
 
 class TokenPair(BaseModel):

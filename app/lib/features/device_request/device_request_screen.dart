@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/api_error.dart';
 import '../../core/error_messages.dart';
+import '../../core/push/push_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/error_banner.dart';
 import 'device_request_repository.dart';
@@ -97,7 +98,8 @@ class _DeviceRequestScreenState extends ConsumerState<DeviceRequestScreen> {
       _error = null;
     });
     try {
-      _request = await _repo.send(_token!, _message.text.trim());
+      final fcm = await ref.read(pushServiceProvider).enable();
+      _request = await _repo.send(_token!, _message.text.trim(), fcmToken: fcm);
       _token = await _repo.savedToken;
       _show(_View.status);
     } on ApiException catch (e) {

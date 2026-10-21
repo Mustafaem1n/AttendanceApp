@@ -56,8 +56,13 @@ class AuthRepository {
     return AppUser.fromJson(res.data!);
   });
 
-  Future<void> logout(String refreshToken) =>
-      guardApi(() => _dio.post<void>('/auth/logout', data: {'refresh_token': refreshToken}));
+  /// [fcmToken] verilirse bu cihaz artık bildirim almaz.
+  Future<void> logout(String refreshToken, {String? fcmToken}) => guardApi(
+    () => _dio.post<void>(
+      '/auth/logout',
+      data: {'refresh_token': refreshToken, 'fcm_token': ?fcmToken},
+    ),
+  );
 }
 
 final authRepositoryProvider = Provider<AuthRepository>(

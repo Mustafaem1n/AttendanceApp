@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     login_limit_per_ip: int = 200
     scan_limit_per_user: int = 20  # pencere: 60 sn
 
+    # Firebase servis hesabı JSON dosyasının yolu. Boşsa push bildirimleri atlanır
+    # (notifications_log'a "skipped" yazılır); uygulama yine çalışır.
+    firebase_credentials: str | None = None
+
     @model_validator(mode="after")
     def _require_real_secret_in_production(self) -> Self:
         if self.environment == "production" and self.jwt_secret == _DEV_JWT_SECRET:

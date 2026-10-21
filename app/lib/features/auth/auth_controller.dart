@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_error.dart';
 import '../../core/storage.dart';
+import '../../core/push/push_service.dart';
 import '../../core/token_store.dart';
 import '../device_request/device_request_repository.dart';
 import 'auth_repository.dart';
@@ -65,7 +66,7 @@ class AuthController extends AsyncNotifier<AppUser?> {
     final refresh = await _tokens.refreshToken;
     if (refresh != null) {
       try {
-        await _repo.logout(refresh);
+        await _repo.logout(refresh, fcmToken: await ref.read(pushServiceProvider).currentToken());
       } on ApiException {
         // Sunucuya ulaşılamasa da yerel oturum kapatılır.
       }

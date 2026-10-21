@@ -35,7 +35,8 @@ from app.schemas.attendance import (
     StartSessionRequest,
     SuggestResponse,
 )
-from app.services import qr_token
+from app.services import notify, qr_token
+from app.services.absence import absence_alerts
 from app.services.live import hub
 from app.services.schedule_match import matching_slots, slot_for_section
 
@@ -259,12 +260,30 @@ async def start(
     except IntegrityError as exc:  # aynı anda iki başlatma
         await db.rollback()
         raise AppError(409, "SESSION_ALREADY_OPEN", "Bu şube için açık bir yoklama var") from exc
-    # TODO(Faz 7): şubedeki öğrencilere "yoklama başladı" bildirimi (FR-55)
-    return await detail(db, await own_session(db, teacher, session.id), now)
+    result = await detail(db, await own_session(db, teacher, session.id), now)
+    students = await db.scalars(
+        select(Enrollment.student_id).where(
+            Enrollment.section_id == section.id, Enrollment.left_at.is_(None)
+        )
+    )
+    notify.enqueue(
+        db,
+        [
+            notify.Note(
+                sid,
+                notify.Kind.SESSION_STARTED,
+                {"course": result.course_code},
+                {"session_id": str(session.id)},
+            )
+            for sid in students
+        ],
+    )
+    return result
 
 
-async def _close(db: AsyncSession, session: AttendanceSession, now: datetime) -> None:
-    """Kapat + katılmayanları "Gelmedi" yaz (§5.3). Çağıran commit eder."""
+async def _close(db: AsyncSession, session: AttendanceSession, now: datetime) -> list[int]:
+    """Kapat + katılmayanları "Gelmedi" yaz (§5.3); "Gelmedi" yazılanları döner.
+    Çağıran commit eder."""
     session.status = SessionStatus.CLOSED
     # Arka plan görevi geç kapatsa da oturum, süresinin dolduğu anda bitmiş sayılır.
     session.closed_at = min(now, session.ends_at)
@@ -274,19 +293,22 @@ async def _close(db: AsyncSession, session: AttendanceSession, now: datetime) ->
         literal(AttendanceStatus.ABSENT, AttendanceRecord.status.type),
         literal(RecordSource.AUTO, AttendanceRecord.source.type),
     ).where(Enrollment.section_id == session.section_id, Enrollment.left_at.is_(None))
-    await db.execute(
+    marked = await db.scalars(
         insert(AttendanceRecord)
         .from_select(["session_id", "student_id", "status", "source"], absent)
         .on_conflict_do_nothing(index_elements=["session_id", "student_id"])
+        .returning(AttendanceRecord.student_id)
     )
+    return list(marked)
 
 
 async def close(db: AsyncSession, teacher: User, session_id: int, now: datetime) -> SessionDetail:
     session = await own_session(db, teacher, session_id, lock=True)
     if session.status is SessionStatus.OPEN:
-        await _close(db, session, now)
+        absent = await _close(db, session, now)
         await db.commit()
         await _broadcast_closed(db, session)
+        notify.enqueue(db, await absence_alerts(db, session.section.course_id, absent))
     return await detail(db, session, now)
 
 
@@ -304,11 +326,11 @@ async def close_expired(factory: async_sessionmaker[AsyncSession], now: datetime
                 .with_for_update(skip_locked=True)
             )
         )
-        for session in expired:
-            await _close(db, session, now)
+        absent = [await _close(db, session, now) for session in expired]
         await db.commit()
-        for session in expired:
+        for session, students in zip(expired, absent, strict=True):
             await _broadcast_closed(db, session)
+            notify.enqueue(db, await absence_alerts(db, session.section.course_id, students))
         return len(expired)
 
 

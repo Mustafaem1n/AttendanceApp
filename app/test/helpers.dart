@@ -9,6 +9,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yoklama/app.dart';
 import 'package:yoklama/core/api_error.dart';
 import 'package:yoklama/core/device_identity.dart';
+import 'package:yoklama/core/push/push_repository.dart';
+import 'package:yoklama/core/push/push_service.dart';
+import 'package:yoklama/core/shortcuts.dart';
 import 'package:yoklama/core/storage.dart';
 import 'package:yoklama/core/feedback.dart';
 import 'package:yoklama/features/attendance/attendance_repository.dart';
@@ -56,7 +59,8 @@ class FakeAuthRepository extends AuthRepository {
   Future<AppUser> me() async => throw const ApiException('TOKEN_INVALID', statusCode: 401);
 
   @override
-  Future<void> logout(String refreshToken) async => calls.add('logout');
+  Future<void> logout(String refreshToken, {String? fcmToken}) async =>
+      calls.add(fcmToken == null ? 'logout' : 'logout:$fcmToken');
 }
 
 Future<FakeAuthRepository> pumpApp(
@@ -68,6 +72,9 @@ Future<FakeAuthRepository> pumpApp(
   FakeStudentRepository? student,
   FakeAttendanceRepository? attendance,
   FakeProfileRepository? profile,
+  FakePushService? push,
+  FakePushRepository? pushRepo,
+  FakeShortcuts? shortcuts,
 }) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   SharedPreferences.setMockInitialValues({'locale': 'tr'});
@@ -89,6 +96,9 @@ Future<FakeAuthRepository> pumpApp(
         studentRepositoryProvider.overrideWithValue(student ?? FakeStudentRepository()),
         attendanceRepositoryProvider.overrideWithValue(attendance ?? FakeAttendanceRepository()),
         profileRepositoryProvider.overrideWithValue(profile ?? FakeProfileRepository()),
+        pushServiceProvider.overrideWithValue(push ?? FakePushService()),
+        pushRepositoryProvider.overrideWithValue(pushRepo ?? FakePushRepository()),
+        shortcutServiceProvider.overrideWithValue(shortcuts ?? FakeShortcuts()),
         scanFeedbackProvider.overrideWithValue(SilentFeedback()),
         ...overrides,
       ],
@@ -112,4 +122,19 @@ Future<void> loginAs(WidgetTester tester, FakeAuthRepository auth, UserRole role
   await tester.enterText(find.byType(TextFormField).at(1), 'sifre1234');
   await tester.tap(find.widgetWithText(FilledButton, 'Giriş Yap'));
   await tester.pumpAndSettle();
+}
+
+extension LogoutViaProfile on FakeAuthRepository {
+  /// Profil sekmesi açıkken "Çıkış yap" → onay.
+  Future<void> logoutViaProfile(WidgetTester tester) async {
+    await tester.scrollUntilVisible(
+      find.widgetWithText(OutlinedButton, 'Çıkış yap'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Çıkış yap'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Çıkış yap'));
+    await tester.pumpAndSettle();
+  }
 }

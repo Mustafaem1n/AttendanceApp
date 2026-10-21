@@ -26,3 +26,7 @@ app/.dart_tool/
 # Firebase gizli dosyaları
 google-services.json
 GoogleService-Info.plist
+
+# Firebase servis hesabı anahtarları (FIREBASE_CREDENTIALS) asla commit edilmez
+*firebase-adminsdk*.json
+firebase-servis-hesabi*.json

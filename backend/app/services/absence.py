@@ -30,6 +30,7 @@ from app.schemas.absence import (
     SessionRosterEntry,
 )
 from app.schemas.common import StudentBrief
+from app.services import notify
 from app.services.terms import require_active_term
 
 # --- Saf hesaplar --------------------------------------------------------------------
@@ -89,6 +90,29 @@ async def section_summaries(
     counts = await course_counts(db, section.course_id, ids)
     limit = section.course.absence_limit
     return {sid: summarize(limit, *counts.get(sid, (0, 0))) for sid in ids}
+
+
+async def absence_alerts(
+    db: AsyncSession, course_id: int, student_ids: Iterable[int]
+) -> list[notify.Note]:
+    """Yeni devamsızlıktan sonra eşik geçildiyse bildirim (FR-82): 1 hak kaldı / sınır aşıldı.
+
+    Yalnızca eşiğe tam denk gelindiğinde gönderilir, böylece her eşik bir kez bildirilir.
+    """
+    ids = list(student_ids)
+    course = await db.get(Course, course_id)
+    if course is None or course.absence_limit is None or not ids:
+        return []
+    counts = await course_counts(db, course_id, ids)
+    notes = []
+    for sid in ids:
+        remaining = course.absence_limit - counts.get(sid, (0, 0))[1]
+        kind = {1: notify.Kind.ABSENCE_ONE_LEFT, -1: notify.Kind.ABSENCE_EXCEEDED}.get(remaining)
+        if kind is not None:
+            notes.append(
+                notify.Note(sid, kind, {"course": course.code}, {"course_id": str(course.id)})
+            )
+    return notes
 
 
 # --- Öğrenci ------------------------------------------------------------------------
@@ -249,6 +273,13 @@ async def update_record(
         record.status = status
         record.source = RecordSource.MANUAL
         await db.commit()
-        # TODO(Faz 7): sınıra 1 kala / sınır aşıldı bildirimi (FR-82)
+        if status is AttendanceStatus.ABSENT:
+            course_id = await db.scalar(
+                select(Section.course_id)
+                .join(AttendanceSession, AttendanceSession.section_id == Section.id)
+                .where(AttendanceSession.id == record.session_id)
+            )
+            if course_id is not None:
+                notify.enqueue(db, await absence_alerts(db, course_id, [student.id]))
     edits = await _last_edits(db, [record.id])
     return _entry(student, record, edits.get(record.id))

@@ -61,7 +61,7 @@ async def refresh(body: RefreshRequest, db: DbSession, install_id: InstallId = N
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 async def logout(body: LogoutRequest, db: DbSession, session: Session) -> None:
-    await auth_service.logout(db, session.user, body.refresh_token)
+    await auth_service.logout(db, session.user, body.refresh_token, body.fcm_token)
 
 
 @router.get("/me")

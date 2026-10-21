@@ -3,10 +3,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.core.deps import DbSession, InstallId
+from app.core.deps import DbSession, InstallId, Session
 from app.core.errors import unauthorized
-from app.schemas.devices import CreateDeviceRequest, MyDeviceRequestResponse
-from app.services import device_requests
+from app.schemas.devices import CreateDeviceRequest, FcmTokenIn, MyDeviceRequestResponse
+from app.services import device_requests, notify
 
 router = APIRouter(prefix="/devices", tags=["devices"])
 
@@ -23,6 +23,20 @@ def _request_token(
 
 
 RequestToken = Annotated[str, Depends(_request_token)]
+
+
+@router.put("/fcm-token", status_code=204)
+async def register_fcm_token(body: FcmTokenIn, db: DbSession, session: Session) -> None:
+    """Push bildirim token'ını kaydet/güncelle (her açılışta ve token yenilenince)."""
+    device = session.device
+    await notify.register_token(
+        db,
+        session.user.id,
+        device.id if device else None,
+        body.token,
+        (device.platform if device else body.platform).value,
+        body.locale,
+    )
 
 
 @router.post("/change-requests")

@@ -1,6 +1,6 @@
 # 📋 Yoklama — QR Tabanlı Üniversite Yoklama Uygulaması
 
-> **Durum:** Faz 0–6 tamamlandı · Sıradaki: Faz 7
+> **Durum:** Faz 0–7 tamamlandı (Firebase projesi kurulumu hariç) · Sıradaki: Faz 8
 > **Son güncelleme:** 2026-10-20
 > **İşaretleme:** `- [ ]` yapılmadı · `- [x]` tamamlandı · `- [~]` devam ediyor / kısmen
 
@@ -319,7 +319,10 @@ attendance_audit (id, record_id FK, changed_by FK, old_status, new_status, chang
 scan_attempts    (id, session_id, student_id, device_id, result_code, created_at)
                   -- şüpheli deneme analizi için
 
-notifications_log(id, user_id, type, payload JSONB, sent_at)
+notifications_log(id, user_id, type, payload JSONB, status[sent|failed|skipped], sent_at)
+
+push_tokens      (id, token UNIQUE  -- FCM FID, user_id FK, device_id FK NULL, platform,
+                  locale, updated_at)   -- Faz 7: devices.fcm_token yerine (tüm roller)
 
 refresh_tokens   (jti UUID PK, user_id FK, device_id FK NULL, expires_at, revoked_at,
                   created_at)
@@ -669,13 +672,26 @@ yoklama/
 > - Flutter: ders detayındaki ⬇ simgesi → Export ekranı. Mobilde paylaşım menüsü (`share_plus`), web'de doğrudan indirme. İstemci, bayt yanıtlarındaki hata gövdesini de çözer (süresi dolan token export sırasında da yenilenir).
 
 ### Faz 7 — Bildirimler & Mobil Detaylar
-- [ ] Firebase projesi, Android `google-services.json`, iOS `GoogleService-Info.plist` + APNs anahtarı
-- [ ] Backend: `services/notify.py` (`firebase-admin`), FCM token kaydı
-- [ ] Tetikleyiciler: yoklama başladı, 1 hak kaldı, sınır aşıldı, cihaz talebi geldi, talep onaylandı/reddedildi
-- [ ] Flutter: FCM kurulumu, izin isteme, ön plan bildirimleri (`flutter_local_notifications`), bildirime dokununca ilgili ekrana yönlendirme
-- [ ] Flutter: `quick_actions` → "Yoklamaya Katıl" kısayolu → direkt tarayıcı
-- [ ] Tüm metinlerin TR/EN çevirisinin tamamlanması
-- [ ] Dark mode son kontroller (QR ekranında QR her zaman beyaz zemin üzerinde siyah)
+- [~] Firebase projesi, Android `google-services.json`, iOS `GoogleService-Info.plist` + APNs anahtarı — **proje sahibinin hesaplarıyla yapılacak** (Firebase + Apple Developer). Kod hazır; adımlar README → "Push bildirimlerini etkinleştirme" (`flutterfire configure`, APNs .p8, Xcode Push Notifications yeteneği, `FIREBASE_CREDENTIALS`)
+- [x] Backend: `services/notify.py` (`firebase-admin`), FCM token kaydı
+- [x] Tetikleyiciler: yoklama başladı, 1 hak kaldı, sınır aşıldı, cihaz talebi geldi, talep onaylandı/reddedildi
+- [x] Flutter: FCM kurulumu, izin isteme, ön plan bildirimleri (`flutter_local_notifications`), bildirime dokununca ilgili ekrana yönlendirme
+- [x] Flutter: `quick_actions` → "Yoklamaya Katıl" kısayolu → direkt tarayıcı
+- [x] Tüm metinlerin TR/EN çevirisinin tamamlanması
+- [x] Dark mode son kontroller (QR ekranında QR her zaman beyaz zemin üzerinde siyah)
+
+> **Faz 7 notları:**
+> - Firebase yapılandırılana kadar bildirimler kapalıdır ama hiçbir şey bozulmaz: istemci `PushService.create()` sessiz servise düşer (`lib/firebase_options.dart` yer tutucu), sunucu bildirimleri `notifications_log`'a `skipped` yazar.
+> - Hedefleme: firebase-admin 7 / firebase_messaging 17 ile **FID** (Firebase kurulum kimliği; istemcide `register()` → `onRegistered`, sunucuda `Message(fid=…)`). Eski "registration token" yöntemleri kullanımdan kalktığı için kullanılmadı.
+> - **Şema sapması:** plandaki `devices.fcm_token` yerine `push_tokens` tablosu (tüm roller; öğretmenlerin `devices` kaydı yok). Öğrencide token bağlı cihaza işaret eder; cihaz değişince (onay / izin kullanımı) eski cihazın token'ları silinir. Çıkışta (`POST /auth/logout` → `fcm_token`) token silinir. Geçersiz token'lar gönderimde temizlenir.
+> - `PUT /devices/fcm-token {token, platform, locale}`; bildirim metni token'ın diline göre (TR/EN), uygulama dili değişince yeniden kaydedilir.
+> - Tetikleyiciler: yoklama başladı → şubedeki öğrenciler; devamsızlık eşiği tam geçildiğinde (hak 1 kaldı / sınır aşıldı, yalnızca hak tanımlı derslerde; kapanışta ve elle "Gelmedi"de) → öğrenci; yeni cihaz talebi → dersin öğretmenleri (dersi yoksa super admin); izin talebi → super admin; karar → öğrenci (yeni cihaz talebinde talepte gönderilen yeni cihaz token'ına).
+> - Gönderim arka planda, ayrı veritabanı oturumuyla; uygulama kapanırken kuyruk boşaltılır.
+> - Bildirime dokununca: yoklama → tarayıcı, devamsızlık → ders detayı, talep → Talepler, karar → ilgili ekran. Uygulama açıkken `flutter_local_notifications` ile gösterilir.
+> - Ana ekran kısayolu (FR-64) yalnızca öğrenci girişliyken; uygulama kapalıyken kısayoldan açılınca giriş sonrası tarayıcıya gider.
+> - Web'de push (VAPID + service worker) kapsam dışı.
+> - **iOS:** Firebase Apple SDK'nın CocoaPods sürümleri kullanımdan kalkıyor (Ekim 2026 sonrası yeni sürüm yok). Şu an çalışıyor; Faz 8'de Flutter'ın Swift Package Manager desteğine geçilmeli. Bu makinede CocoaPods dizini eski olduğu için bir kez `pod install --repo-update` gerekti.
+> - Çeviri denetimi: TR/EN 300 anahtar birebir; kodda çevrilmemiş görünür metin yok; sunucunun tüm hata kodlarının istemcide karşılığı var (iç savunma kodu `REQUEST_INCOMPLETE` genel mesaja düşer). Koyu tema ekran görüntüleriyle kontrol edildi (QR her temada beyaz zemin üzerinde siyah).
 
 ### Faz 8 — Kalite, Dağıtım
 - [ ] Backend uçtan uca test: kayıt → derse katıl → yoklama → okut → kapat → export

@@ -99,7 +99,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Çıkış yap'));
     await tester.pumpAndSettle();
 
-    expect(repo.calls, contains('logout'));
+    expect(repo.calls, contains('logout:fid-test-0001')); // bildirim kimliği de silinsin
     expect(find.text('QR ile hızlı yoklama'), findsOneWidget);
   });
 }

@@ -1,8 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:yoklama/core/api_error.dart';
+import 'package:yoklama/core/device_identity.dart';
+import 'package:yoklama/core/push/push_repository.dart';
+import 'package:yoklama/core/push/push_service.dart';
+import 'package:yoklama/core/shortcuts.dart';
 import 'package:yoklama/core/feedback.dart';
 import 'package:yoklama/features/absence/models.dart';
 import 'package:yoklama/features/attendance/attendance_repository.dart';
@@ -392,3 +397,58 @@ class FakeProfileRepository extends ProfileRepository {
   @override
   Future<MyDeviceRequest?> myTransfer() async => transfer;
 }
+
+// --- Bildirim ve kısayol ------------------------------------------------------------
+
+class FakePushService implements PushService {
+  NotificationOpened? onOpened;
+  String? token = 'fid-test-0001';
+  final refresh = StreamController<String>.broadcast();
+  int enabled = 0;
+
+  @override
+  Future<void> init(NotificationOpened onOpened) async => this.onOpened = onOpened;
+
+  @override
+  Future<String?> enable() async {
+    enabled++;
+    return token;
+  }
+
+  @override
+  Future<String?> currentToken() async => token;
+
+  @override
+  Stream<String> get tokenRefresh => refresh.stream;
+}
+
+class FakePushRepository extends PushRepository {
+  FakePushRepository() : super(Dio(), testIdentityForFakes);
+
+  final registered = <(String, String)>[];
+
+  @override
+  Future<void> register(String token, String languageCode) async =>
+      registered.add((token, languageCode));
+}
+
+class FakeShortcuts implements ShortcutService {
+  void Function(String type)? onAction;
+  String? shown;
+
+  @override
+  Future<void> init(void Function(String type) onAction) async => this.onAction = onAction;
+
+  @override
+  Future<void> showScan(String title) async => shown = title;
+
+  @override
+  Future<void> clear() async => shown = null;
+}
+
+const testIdentityForFakes = DeviceIdentity(
+  installId: 'install-test-0001',
+  hardwareId: 'hw-test',
+  platform: 'android',
+  model: 'Test Phone',
+);

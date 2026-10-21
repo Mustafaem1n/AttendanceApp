@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
 
@@ -34,6 +34,12 @@ class MyDeviceRequest(BaseModel):
     created_at: datetime
     decided_at: datetime | None
     used_at: datetime | None  # izin kullanıldı mı (tek seferlik)
+
+
+class FcmTokenIn(BaseModel):
+    token: Annotated[str, StringConstraints(min_length=10, max_length=4096)]
+    platform: Platform
+    locale: Literal["tr", "en"] = "tr"  # bildirim metni bu dilde gönderilir
 
 
 class TransferRequestCreate(BaseModel):

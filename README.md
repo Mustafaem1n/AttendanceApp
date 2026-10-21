@@ -75,3 +75,21 @@ cd backend
 uv run alembic revision --autogenerate -m "açıklama"
 uv run alembic upgrade head
 ```
+
+## Push bildirimlerini etkinleştirme
+
+Firebase yapılandırılana kadar bildirimler kapalıdır: uygulama ve sunucu normal çalışır, gönderilmeyen bildirimler `notifications_log` tablosuna `skipped` olarak yazılır.
+
+1. **Firebase projesi** oluştur (console.firebase.google.com) ve Android (`com.yoklama.yoklama`) ile iOS uygulamalarını ekle.
+2. **Uygulama yapılandırması** — `app/` içinde:
+   ```bash
+   dart pub global activate flutterfire_cli
+   flutterfire configure      # lib/firebase_options.dart dosyasının yerine gerçeğini yazar
+   ```
+3. **iOS (APNs):** Apple Developer hesabında bir APNs anahtarı (.p8) oluşturup Firebase → Proje ayarları → Cloud Messaging'e yükle. Xcode'da Runner hedefine **Push Notifications** yeteneğini ekle (Background Modes → Remote notifications zaten açık).
+4. **Sunucu:** Firebase → Proje ayarları → Hizmet hesapları → yeni özel anahtar (JSON) indir; dosyayı git dışında tut ve yolunu `.env` dosyasına yaz:
+   ```bash
+   FIREBASE_CREDENTIALS=/guvenli/yol/firebase-servis-hesabi.json
+   ```
+
+Gönderilen bildirimler (PLAN.md §3.11): yoklama başladı (şubedeki öğrenciler), devamsızlık hakkı 1 kaldı / sınır aşıldı, cihaz talebi geldi (öğretmen veya super admin), talep onaylandı/reddedildi (öğrenci). Bildirim metni, cihazın uygulama diline (TR/EN) göre gönderilir.

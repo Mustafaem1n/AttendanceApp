@@ -8,6 +8,10 @@
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules">
+        <!-- FCM bildirimleri uygulamanın oluşturduğu kanala düşsün (push_service.dart) -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="attendance" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

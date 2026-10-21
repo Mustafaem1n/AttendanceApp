@@ -25,16 +25,18 @@ class DeviceRequestRepository {
   Options _auth(String token) => Options(headers: {'Authorization': 'Bearer $token'});
 
   /// Bekleyen talep varsa günceller. Dönen uzun ömürlü token saklanır.
-  Future<MyDeviceRequest> send(String token, String message) => guardApi(() async {
-    final res = await _dio.post<Map<String, dynamic>>(
-      '/devices/change-requests',
-      data: {'message': message},
-      options: _auth(token),
-    );
-    final newToken = res.data!['device_request_token'] as String?;
-    await saveToken(newToken ?? token);
-    return MyDeviceRequest.fromJson(res.data!['request'] as Map<String, dynamic>);
-  });
+  /// [fcmToken]: bu (yeni) cihazın bildirim kimliği; karar bildirimi buraya gelir.
+  Future<MyDeviceRequest> send(String token, String message, {String? fcmToken}) =>
+      guardApi(() async {
+        final res = await _dio.post<Map<String, dynamic>>(
+          '/devices/change-requests',
+          data: {'message': message, 'fcm_token': ?fcmToken},
+          options: _auth(token),
+        );
+        final newToken = res.data!['device_request_token'] as String?;
+        await saveToken(newToken ?? token);
+        return MyDeviceRequest.fromJson(res.data!['request'] as Map<String, dynamic>);
+      });
 
   Future<MyDeviceRequest?> mine(String token) => guardApi(() async {
     final res = await _dio.get<Map<String, dynamic>>(

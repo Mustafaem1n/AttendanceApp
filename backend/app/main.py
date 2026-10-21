@@ -11,6 +11,7 @@ from app.core.clock import utcnow
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.db.session import SessionLocal
+from app.services import notify
 from app.services.attendance import close_expired
 
 log = logging.getLogger(__name__)
@@ -35,6 +36,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     task.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await task
+    await notify.drain()  # kuyruktaki push bildirimleri gönderilsin
 
 
 def create_app() -> FastAPI:

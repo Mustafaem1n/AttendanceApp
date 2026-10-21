@@ -11,6 +11,7 @@ dependencies = [
     "asyncpg>=0.32.0",
     "email-validator>=2.3.0",
     "fastapi>=0.156.1",
+    "firebase-admin>=7.7.0",
     "openpyxl>=3.1.5",
     "pwdlib[argon2]>=0.3.1",
     "pydantic>=2.14.1",
@@ -64,3 +65,7 @@ testpaths = ["tests"]
 [tool.coverage.run]
 source = ["app"]
 concurrency = ["greenlet", "thread"]  # SQLAlchemy async kodu greenlet içinde çalışır
+
+[[tool.mypy.overrides]]
+module = ["firebase_admin", "firebase_admin.*"]  # tip bilgisi yok
+ignore_missing_imports = true

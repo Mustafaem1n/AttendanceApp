@@ -1,8 +1,9 @@
 """Cihaz değişikliği talepleri (FR-14, FR-15, FR-16)."""
 
+from collections.abc import Iterable
 from datetime import UTC, datetime
 
-from sqlalchemy import ColumnElement, SQLColumnExpression, select, text, true
+from sqlalchemy import ColumnElement, SQLColumnExpression, delete, select, text, true
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,6 +22,7 @@ from app.models import (
     DeviceRequestKind,
     DeviceRequestStatus,
     Enrollment,
+    PushToken,
     Term,
     User,
     UserRole,
@@ -34,6 +36,7 @@ from app.schemas.devices import (
     MyDeviceRequestResponse,
     StudentSummary,
 )
+from app.services import notify
 
 
 def _not_found() -> AppError:
@@ -116,6 +119,9 @@ async def create_or_update(
     )
     req = (await db.scalars(stmt, execution_options={"populate_existing": True})).one()
     await db.commit()
+    # FR-14: dersin öğretmenlerine; hiç dersi yoksa super admin'e
+    recipients = await _course_teachers(db, user_id) or await _super_admins(db)
+    notify.enqueue(db, _request_notes(recipients, user, req.id))
 
     return MyDeviceRequestResponse(
         request=_my_request(req),
@@ -138,6 +144,52 @@ async def get_mine(db: AsyncSession, token: str, install_id: str | None) -> MyDe
         .limit(1)
     )
     return MyDeviceRequestResponse(request=_my_request(req) if req else None)
+
+
+# --- Bildirim alıcıları -------------------------------------------------------------
+
+
+async def _super_admins(db: AsyncSession) -> list[int]:
+    return list(
+        await db.scalars(select(User.id).where(User.role == UserRole.SUPER_ADMIN, User.is_active))
+    )
+
+
+async def _course_teachers(db: AsyncSession, student_id: int) -> list[int]:
+    return list(
+        await db.scalars(
+            select(Course.teacher_id)
+            .distinct()
+            .join(Enrollment, Enrollment.course_id == Course.id)
+            .join(Term, Term.id == Course.term_id)
+            .where(
+                Enrollment.student_id == student_id,
+                Enrollment.left_at.is_(None),
+                Term.is_active,
+            )
+        )
+    )
+
+
+def _request_notes(recipients: Iterable[int], student: User, request_id: int) -> list[notify.Note]:
+    name = f"{student.first_name} {student.last_name}"
+    return [
+        notify.Note(
+            uid, notify.Kind.DEVICE_REQUEST, {"name": name}, {"request_id": str(request_id)}
+        )
+        for uid in recipients
+    ]
+
+
+def _decision_note(req: DeviceChangeRequest, approved: bool) -> notify.Note:
+    """Yeni cihaz talebinde bildirim, talebi gönderen yeni cihaza (talepteki token) gider."""
+    tokens = (
+        ((req.new_fcm_token,) if req.new_fcm_token else ())
+        if req.kind is DeviceRequestKind.NEW_DEVICE
+        else None
+    )
+    kind = notify.Kind.DEVICE_REQUEST_APPROVED if approved else notify.Kind.DEVICE_REQUEST_REJECTED
+    return notify.Note(req.user_id, kind, {}, {"request_kind": req.kind.value}, tokens)
 
 
 # --- Öğrenci: mevcut cihazdan izin talebi -------------------------------------------
@@ -195,7 +247,8 @@ async def create_transfer(db: AsyncSession, student: User, message: str) -> MyDe
         await db.rollback()
         raise AppError(409, "DEVICE_REQUEST_PENDING", "Bekleyen bir cihaz talebin var") from exc
     await db.refresh(req)
-    # TODO(Faz 7): super admin'e push bildirimi; şimdilik Talepler listesi (öğretmen de görür)
+    # FR-17: izin talebine yalnızca super admin karar verir → bildirim de ona
+    notify.enqueue(db, _request_notes(await _super_admins(db), student, req.id))
     return _my_request(req)
 
 
@@ -302,6 +355,7 @@ async def approve(db: AsyncSession, actor: User, request_id: int) -> None:
         req.decided_by = actor.id
         req.decided_at = datetime.now(UTC)
         await db.commit()
+        notify.enqueue(db, [_decision_note(req, approved=True)])
         return
     if req.new_install_id is None or req.new_platform is None:  # yeni cihaz talebinde hep dolu
         raise AppError(409, "REQUEST_INCOMPLETE")
@@ -322,9 +376,13 @@ async def approve(db: AsyncSession, actor: User, request_id: int) -> None:
     old_devices = await db.scalars(
         select(Device).where(Device.user_id == user.id, Device.is_active)
     )
+    old_ids = []
     for device in old_devices:
         device.is_active = False
         device.revoked_at = now
+        old_ids.append(device.id)
+    # Eski cihaz artık bildirim almaz
+    await db.execute(delete(PushToken).where(PushToken.device_id.in_(old_ids)))
     await db.flush()  # partial unique index'ler yeni cihazdan önce boşalsın
 
     db.add(
@@ -346,7 +404,7 @@ async def approve(db: AsyncSession, actor: User, request_id: int) -> None:
     except IntegrityError as exc:
         await db.rollback()
         raise AppError(409, "DEVICE_TAKEN", "Bu cihaz başka bir öğrenci hesabına bağlı") from exc
-    # TODO(Faz 7): öğrenciye "talebin onaylandı" bildirimi
+    notify.enqueue(db, [_decision_note(req, approved=True)])
 
 
 async def reject(db: AsyncSession, actor: User, request_id: int) -> None:
@@ -355,7 +413,7 @@ async def reject(db: AsyncSession, actor: User, request_id: int) -> None:
     req.decided_by = actor.id
     req.decided_at = datetime.now(UTC)
     await db.commit()
-    # TODO(Faz 7): öğrenciye "talebin reddedildi" bildirimi
+    notify.enqueue(db, [_decision_note(req, approved=False)])
 
 
 async def device_history(db: AsyncSession, actor: User, student_id: int) -> list[Device]:

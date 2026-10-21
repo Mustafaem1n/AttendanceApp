@@ -17,6 +17,7 @@ from app.models.device import (
     DeviceRequestStatus,
     Platform,
 )
+from app.models.notification import NotificationLog, NotificationStatus, PushToken
 from app.models.refresh_token import RefreshToken
 from app.models.user import User, UserRole
 
@@ -32,7 +33,10 @@ __all__ = [
     "DeviceRequestKind",
     "DeviceRequestStatus",
     "Enrollment",
+    "NotificationLog",
+    "NotificationStatus",
     "Platform",
+    "PushToken",
     "RecordSource",
     "RefreshToken",
     "ScanAttempt",

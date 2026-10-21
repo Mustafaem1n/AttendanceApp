@@ -28,9 +28,12 @@ class ScheduleTabScreen extends ConsumerWidget {
             ? null
             : PreferredSize(
                 preferredSize: const Size.fromHeight(20),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(term.value!.name, style: Theme.of(context).textTheme.bodySmall),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+                    child: Text(term.value!.name, style: Theme.of(context).textTheme.bodySmall),
+                  ),
                 ),
               ),
       ),

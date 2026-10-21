@@ -13,6 +13,7 @@ from app.core.security import (
 from app.models import Device, Platform, RefreshToken, User
 from app.schemas.auth import LoginRequest, TokenPair
 from app.services.device_lock import bind_or_verify_device
+from app.services.notify import remove_token
 
 
 async def issue_tokens(db: AsyncSession, user: User, device_id: int | None) -> TokenPair:
@@ -102,8 +103,11 @@ async def refresh(db: AsyncSession, token: str, install_id: str | None) -> Token
     return await issue_tokens(db, user, payload.did)
 
 
-async def logout(db: AsyncSession, user: User, token: str) -> None:
+async def logout(db: AsyncSession, user: User, token: str, fcm_token: str | None = None) -> None:
     """Yalnızca bu oturumu kapatır; cihaz bağlantısı korunur (FR-12)."""
+    if fcm_token:
+        await remove_token(db, user.id, fcm_token)
+        await db.commit()
     try:
         payload = decode_token(token, "refresh")
     except AppError:
