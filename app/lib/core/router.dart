@@ -13,6 +13,7 @@ import '../features/auth/user.dart';
 import '../features/device_request/device_request_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/student/add_course_screen.dart';
+import '../features/student/course_attendance_screen.dart';
 import '../features/student/my_courses_screen.dart';
 import '../features/student/student_home_screen.dart';
 import '../features/super_admin/super_admin_home_screen.dart';
@@ -22,7 +23,8 @@ import '../features/teacher/course_detail_screen.dart';
 import '../features/teacher/course_form_screen.dart';
 import '../features/teacher/courses_screen.dart';
 import '../features/teacher/device_requests_screen.dart';
-import '../features/teacher/section_students_screen.dart';
+import '../features/teacher/section_detail_screen.dart';
+import '../features/teacher/session_detail_screen.dart';
 import '../features/teacher/teacher_home_screen.dart';
 
 /// Oturum açmadan erişilebilen sayfalar.
@@ -60,7 +62,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/student',
         builder: (_, _) => const StudentHomeScreen(),
         routes: [
-          GoRoute(path: 'courses', builder: (_, _) => const MyCoursesScreen()),
+          GoRoute(
+            path: 'courses',
+            builder: (_, _) => const MyCoursesScreen(),
+            routes: [
+              GoRoute(
+                path: ':courseId',
+                builder: (_, state) => CourseAttendanceScreen(courseId: _id(state, 'courseId')),
+              ),
+            ],
+          ),
           GoRoute(path: 'add-course', builder: (_, _) => const AddCourseScreen()),
           GoRoute(path: 'scan', builder: (_, _) => const ScanScreen()),
         ],
@@ -90,9 +101,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'sections/:sectionId',
-                    builder: (_, state) => SectionStudentsScreen(
+                    builder: (_, state) => SectionDetailScreen(
                       courseId: _id(state, 'courseId'),
                       sectionId: _id(state, 'sectionId'),
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'sections/:sectionId/sessions/:sessionId',
+                    builder: (_, state) => SessionDetailScreen(
+                      sectionId: _id(state, 'sectionId'),
+                      sessionId: _id(state, 'sessionId'),
                     ),
                   ),
                   GoRoute(

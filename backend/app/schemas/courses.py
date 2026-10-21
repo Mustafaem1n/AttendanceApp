@@ -10,6 +10,9 @@ from pydantic import (
     model_validator,
 )
 
+from app.schemas.absence import AbsenceSummary
+from app.schemas.common import StudentBrief
+
 
 def _normalize_code(value: object) -> object:
     """ "mat 101" → "MAT101"."""
@@ -35,7 +38,8 @@ SectionName = Annotated[
 Classroom = Annotated[
     Annotated[str, StringConstraints(max_length=50)] | None, BeforeValidator(_blank_to_none)
 ]
-AbsenceLimit = Annotated[int, Field(ge=0, le=100)]
+# Devamsızlık hakkı (oturum sayısı); None = sınır yok.
+AbsenceLimit = Annotated[int | None, Field(ge=0, le=500)]
 
 
 # --- Dönem ----------------------------------------------------------------------------
@@ -94,14 +98,14 @@ class SectionIn(BaseModel):
 class CourseCreate(BaseModel):
     code: CourseCode
     name: CourseName
-    absence_limit_pct: AbsenceLimit = 30
+    absence_limit: AbsenceLimit = None
     section: SectionIn
 
 
 class CourseUpdate(BaseModel):
     code: CourseCode
     name: CourseName
-    absence_limit_pct: AbsenceLimit
+    absence_limit: AbsenceLimit = None
 
 
 class SectionOut(BaseModel):
@@ -118,7 +122,7 @@ class CourseOut(BaseModel):
     term_id: int
     code: str
     name: str
-    absence_limit_pct: int
+    absence_limit: int | None
     is_archived: bool
     sections: list[SectionOut]
 
@@ -142,20 +146,11 @@ class ScheduleEntry(BaseModel):
     teacher_name: str
 
 
-class StudentBrief(BaseModel):
-    id: int
-    first_name: str
-    last_name: str
-    student_no: str | None
-    email: str
-
-
 class SectionStudent(BaseModel):
     enrollment_id: int
     student: StudentBrief
     enrolled_at: datetime
-    # TODO(Faz 5): devamsızlık özeti
-    absences: int | None = None
+    attendance: AbsenceSummary
 
 
 # --- Öğrenci --------------------------------------------------------------------------
@@ -188,6 +183,6 @@ class EnrollmentOut(BaseModel):
     course_code: str
     course_name: str
     teacher_name: str
-    absence_limit_pct: int
+    absence_limit: int | None
     section: SearchSection
     enrolled_at: datetime

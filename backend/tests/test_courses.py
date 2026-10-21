@@ -19,7 +19,8 @@ def course_body(
     return {
         "code": code,
         "name": kw.get("name", "Matematik I"),
-        "absence_limit_pct": kw.get("absence_limit_pct", 30),
+        # Devamsızlık hakkı opsiyonel; verilmezse alan hiç gönderilmez (sınır yok).
+        **({"absence_limit": kw["absence_limit"]} if "absence_limit" in kw else {}),
         "section": {
             "name": section,
             "classroom": kw.get("classroom", "B-204"),
@@ -207,7 +208,9 @@ async def test_validation(
         course_body(code=""),
         course_body(code="MAT 101!"),
         course_body(name="  "),
-        course_body(absence_limit_pct=101),
+        course_body(absence_limit=-1),
+        course_body(absence_limit=501),
+        course_body(absence_limit="dört"),
         course_body(slots=[slot(7, "09:00", "10:00")]),
         course_body(slots=[slot(1, "10:00", "09:00")]),
         {**course_body(), "section": {"name": "1", "slots": []}},
@@ -216,8 +219,9 @@ async def test_validation(
         r = await client.post("/admin/courses", json=body, headers=t)
         assert (r.status_code, code(r)) == (422, "VALIDATION_ERROR"), body
 
-    # Boş şube adı = şubesiz ders
+    # Boş şube adı = şubesiz ders; devamsızlık hakkı verilmezse sınır yok
     r = await client.post("/admin/courses", json=course_body(section="  ", classroom=""), headers=t)
+    assert r.json()["absence_limit"] is None
     assert r.json()["sections"][0]["name"] is None
     assert r.json()["sections"][0]["classroom"] is None
 
@@ -235,18 +239,26 @@ async def test_update_course(
 
     r = await client.put(
         f"/admin/courses/{mat['id']}",
-        json={"code": "mat102", "name": "Matematik II", "absence_limit_pct": 20},
+        json={"code": "mat102", "name": "Matematik II", "absence_limit": 4},
         headers=t,
     )
-    assert (r.json()["code"], r.json()["name"], r.json()["absence_limit_pct"]) == (
+    assert (r.json()["code"], r.json()["name"], r.json()["absence_limit"]) == (
         "MAT102",
         "Matematik II",
-        20,
+        4,
     )
+
+    # Hak sonradan kaldırılabilir (sınır yok)
+    r = await client.put(
+        f"/admin/courses/{mat['id']}",
+        json={"code": "MAT102", "name": "Matematik II", "absence_limit": None},
+        headers=t,
+    )
+    assert r.json()["absence_limit"] is None
 
     r = await client.put(
         f"/admin/courses/{mat['id']}",
-        json={"code": "FIZ101", "name": "x", "absence_limit_pct": 20},
+        json={"code": "FIZ101", "name": "x"},
         headers=t,
     )
     assert (r.status_code, code(r)) == (409, "COURSE_CODE_TAKEN")
@@ -267,7 +279,7 @@ async def test_teacher_isolation(
         (
             "PUT",
             f"/admin/courses/{course['id']}",
-            {"code": "X1", "name": "x", "absence_limit_pct": 1},
+            {"code": "X1", "name": "x"},
         ),
         ("DELETE", f"/admin/courses/{course['id']}", None),
         ("POST", f"/admin/courses/{course['id']}/sections", {"slots": [slot(5, "09:00", "10:00")]}),

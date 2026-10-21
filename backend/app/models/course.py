@@ -42,7 +42,7 @@ class Course(Base):
     __table_args__ = (
         # Aynı öğretmenin aynı koddaki şubeleri tek ders altında toplanır (FR-22).
         UniqueConstraint("term_id", "teacher_id", "code"),
-        CheckConstraint("absence_limit_pct BETWEEN 0 AND 100", name="absence_limit"),
+        CheckConstraint("absence_limit >= 0", name="absence_limit"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
@@ -50,7 +50,8 @@ class Course(Base):
     teacher_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), index=True)
     code: Mapped[str] = mapped_column(String(16), index=True)
     name: Mapped[str] = mapped_column(String(150))
-    absence_limit_pct: Mapped[int] = mapped_column(SmallInteger, default=30, server_default="30")
+    # Devamsızlık hakkı (oturum sayısı). NULL = sınır yok; devamsızlıklar yine sayılır.
+    absence_limit: Mapped[int | None] = mapped_column(SmallInteger)
     is_archived: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

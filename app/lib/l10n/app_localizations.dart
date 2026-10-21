@@ -759,12 +759,6 @@ abstract class AppLocalizations {
   /// **'Örn. B-204'**
   String get classroomHint;
 
-  /// No description provided for @absenceLimitLabel.
-  ///
-  /// In tr, this message translates to:
-  /// **'Devamsızlık sınırı: %{pct}'**
-  String absenceLimitLabel(String pct);
-
   /// No description provided for @slotsLabel.
   ///
   /// In tr, this message translates to:
@@ -992,12 +986,6 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu derste başka bir şubeye kayıtlısın. Şube değiştirmek için önce Derslerim\'den ayrıl.'**
   String get otherSectionEnrolled;
-
-  /// No description provided for @absenceLimitShort.
-  ///
-  /// In tr, this message translates to:
-  /// **'Sınır %{pct}'**
-  String absenceLimitShort(String pct);
 
   /// No description provided for @saved.
   ///
@@ -1424,6 +1412,174 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Yetkisiz cihaz: hesabın başka bir cihaza bağlı.'**
   String get errorScanDevice;
+
+  /// No description provided for @absenceUsage.
+  ///
+  /// In tr, this message translates to:
+  /// **'{absent} / {limit} devamsızlık'**
+  String absenceUsage(int absent, int limit);
+
+  /// No description provided for @remainingRights.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n, plural, =0{Devamsızlık hakkın kalmadı} other{{n} hak kaldı}}'**
+  String remainingRights(int n);
+
+  /// No description provided for @overLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınır aşıldı ({n} fazla)'**
+  String overLimit(int n);
+
+  /// No description provided for @statTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum'**
+  String get statTotal;
+
+  /// No description provided for @statPresent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geldi'**
+  String get statPresent;
+
+  /// No description provided for @statAbsent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelmedi'**
+  String get statAbsent;
+
+  /// No description provided for @statRemaining.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalan hak'**
+  String get statRemaining;
+
+  /// No description provided for @notYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Okutmadı'**
+  String get notYet;
+
+  /// No description provided for @sessionHistory.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum geçmişi'**
+  String get sessionHistory;
+
+  /// No description provided for @noSessionsYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz yoklama yapılmadı.'**
+  String get noSessionsYet;
+
+  /// No description provided for @editedBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} değiştirdi'**
+  String editedBy(String name);
+
+  /// No description provided for @manualBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'elle düzeltildi'**
+  String get manualBadge;
+
+  /// No description provided for @tabSessions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturumlar'**
+  String get tabSessions;
+
+  /// No description provided for @participationRate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katılım oranı'**
+  String get participationRate;
+
+  /// No description provided for @sessionOpenBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık'**
+  String get sessionOpenBadge;
+
+  /// No description provided for @tapToToggle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durumu değiştirmek için öğrenciye dokun.'**
+  String get tapToToggle;
+
+  /// No description provided for @markedPresent.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: Geldi olarak değiştirildi'**
+  String markedPresent(String name);
+
+  /// No description provided for @markedAbsent.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: Gelmedi olarak değiştirildi'**
+  String markedAbsent(String name);
+
+  /// No description provided for @undo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geri al'**
+  String get undo;
+
+  /// No description provided for @absenceLimitField.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devamsızlık hakkı (opsiyonel)'**
+  String get absenceLimitField;
+
+  /// No description provided for @absenceLimitHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn. 4 — boş bırakırsan sınır olmaz'**
+  String get absenceLimitHint;
+
+  /// No description provided for @absenceLimitHelper.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açtığın her yoklama 1 oturum sayılır; gelmeyenin hakkı 1 düşer.'**
+  String get absenceLimitHelper;
+
+  /// No description provided for @validationAbsenceLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'0 ile 500 arasında bir sayı gir'**
+  String get validationAbsenceLimit;
+
+  /// No description provided for @absenceLimitInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devamsızlık hakkı: {n}'**
+  String absenceLimitInfo(int n);
+
+  /// No description provided for @noAbsenceLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devamsızlık sınırı yok'**
+  String get noAbsenceLimit;
+
+  /// No description provided for @absenceCountOnly.
+  ///
+  /// In tr, this message translates to:
+  /// **'{absent} devamsızlık · {held} oturum'**
+  String absenceCountOnly(int absent, int held);
+
+  /// No description provided for @studentLimitInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu derste {n} devamsızlık hakkın var. Açılan her yoklamaya katılmazsan 1 hak düşer.'**
+  String studentLimitInfo(int n);
+
+  /// No description provided for @studentNoLimitInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu derste devamsızlık sınırı yok; katılmadığın yoklamalar yine kaydedilir.'**
+  String get studentNoLimitInfo;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../../shared/error_banner.dart';
 import '../../shared/schedule/format.dart';
 import '../courses/models.dart';
+import 'absence_limit_field.dart';
 import 'courses_repository.dart';
 
 /// Ders Ekle formu (FR-21). Üç kullanım:
@@ -71,7 +72,7 @@ class _CourseFormState extends ConsumerState<_CourseForm> {
   late final _name = TextEditingController(text: widget.course?.name);
   late final _section = TextEditingController(text: widget.section?.name);
   late final _classroom = TextEditingController(text: widget.section?.classroom);
-  late double _limit = (widget.course?.absenceLimitPct ?? 30).toDouble();
+  final _absenceLimit = TextEditingController();
   late final List<_SlotRow> _slots = [
     for (final s in widget.section?.slots ?? const <Slot>[]) _SlotRow(s.weekday, s.start, s.end),
   ];
@@ -95,7 +96,7 @@ class _CourseFormState extends ConsumerState<_CourseForm> {
 
   @override
   void dispose() {
-    for (final c in [_code, _name, _section, _classroom]) {
+    for (final c in [_code, _name, _section, _classroom, _absenceLimit]) {
       c.dispose();
     }
     super.dispose();
@@ -151,7 +152,7 @@ class _CourseFormState extends ConsumerState<_CourseForm> {
         courseId = (await repo.create(
           code: _code.text,
           name: _name.text.trim(),
-          absenceLimitPct: _limit.round(),
+          absenceLimit: AbsenceLimitField.parse(_absenceLimit.text),
           section: _sectionInput,
         )).id;
       } else if (_isEdit) {
@@ -284,17 +285,7 @@ class _CourseFormState extends ConsumerState<_CourseForm> {
                           onAdd: _slots.length < 14 ? _addSlot : null,
                           onRemove: () => setState(() => _slots.removeAt(i)),
                         ),
-                      if (_isNewCourse) ...[
-                        gap,
-                        Text(l10n.absenceLimitLabel('${_limit.round()}')),
-                        Slider(
-                          value: _limit,
-                          max: 50,
-                          divisions: 10,
-                          label: '%${_limit.round()}',
-                          onChanged: (v) => setState(() => _limit = v),
-                        ),
-                      ],
+                      if (_isNewCourse) ...[gap, AbsenceLimitField(controller: _absenceLimit)],
                       const SizedBox(height: 24),
                       FilledButton(
                         onPressed: _saving ? null : _save,

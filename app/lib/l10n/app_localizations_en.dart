@@ -360,11 +360,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classroomHint => 'e.g. B-204';
 
   @override
-  String absenceLimitLabel(String pct) {
-    return 'Absence limit: $pct%';
-  }
-
-  @override
   String get slotsLabel => 'Days and times';
 
   @override
@@ -497,11 +492,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get otherSectionEnrolled =>
       'You are enrolled in another section of this course. To switch, leave it first from My courses.';
-
-  @override
-  String absenceLimitShort(String pct) {
-    return 'Limit $pct%';
-  }
 
   @override
   String get saved => 'Saved';
@@ -731,4 +721,115 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorScanDevice => 'Unauthorized device: your account is bound to another device.';
+
+  @override
+  String absenceUsage(int absent, int limit) {
+    return '$absent / $limit absences';
+  }
+
+  @override
+  String remainingRights(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n absences left',
+      one: '1 absence left',
+      zero: 'No absences left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overLimit(int n) {
+    return 'Limit exceeded ($n over)';
+  }
+
+  @override
+  String get statTotal => 'Sessions';
+
+  @override
+  String get statPresent => 'Present';
+
+  @override
+  String get statAbsent => 'Absent';
+
+  @override
+  String get statRemaining => 'Left';
+
+  @override
+  String get notYet => 'Not scanned';
+
+  @override
+  String get sessionHistory => 'Session history';
+
+  @override
+  String get noSessionsYet => 'No attendance taken yet.';
+
+  @override
+  String editedBy(String name) {
+    return 'Changed by $name';
+  }
+
+  @override
+  String get manualBadge => 'edited';
+
+  @override
+  String get tabSessions => 'Sessions';
+
+  @override
+  String get participationRate => 'Participation rate';
+
+  @override
+  String get sessionOpenBadge => 'Open';
+
+  @override
+  String get tapToToggle => 'Tap a student to change their status.';
+
+  @override
+  String markedPresent(String name) {
+    return '$name: marked present';
+  }
+
+  @override
+  String markedAbsent(String name) {
+    return '$name: marked absent';
+  }
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get absenceLimitField => 'Absence allowance (optional)';
+
+  @override
+  String get absenceLimitHint => 'e.g. 4 — leave empty for no limit';
+
+  @override
+  String get absenceLimitHelper =>
+      'Every attendance you open counts as 1 session; each absence uses 1.';
+
+  @override
+  String get validationAbsenceLimit => 'Enter a number between 0 and 500';
+
+  @override
+  String absenceLimitInfo(int n) {
+    return 'Absence allowance: $n';
+  }
+
+  @override
+  String get noAbsenceLimit => 'No absence limit';
+
+  @override
+  String absenceCountOnly(int absent, int held) {
+    return '$absent absences · $held sessions';
+  }
+
+  @override
+  String studentLimitInfo(int n) {
+    return 'You may miss $n sessions in this course. Each attendance you miss uses 1.';
+  }
+
+  @override
+  String get studentNoLimitInfo =>
+      'This course has no absence limit; missed attendances are still recorded.';
 }

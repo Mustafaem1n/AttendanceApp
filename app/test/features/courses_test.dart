@@ -89,7 +89,7 @@ void main() {
       expect(courses.created.single, {
         'code': 'MAT101',
         'name': 'Matematik I',
-        'absence_limit_pct': 30,
+        'absence_limit': null, // boş bırakıldı → sınır yok
         'section': {
           'name': '2',
           'classroom': null,
@@ -101,6 +101,25 @@ void main() {
       // Kaydedince ders detayına gider
       expect(find.text('MAT101'), findsOneWidget);
       expect(find.text('Şube 2'), findsOneWidget);
+    });
+
+    testWidgets('Devamsızlık hakkı opsiyonel olarak girilebilir', (tester) async {
+      final courses = await openForm(tester);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Ders adı *'), 'Fizik');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Ders kodu *'), 'FIZ101');
+      final limit = find.widgetWithText(TextFormField, 'Devamsızlık hakkı (opsiyonel)');
+      await tester.enterText(limit, '4a'); // yalnızca rakam kabul edilir
+      expect(find.descendant(of: limit, matching: find.text('4')), findsOneWidget);
+      await tester.enterText(limit, '999');
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+      expect(find.text('0 ile 500 arasında bir sayı gir'), findsOneWidget);
+      expect(courses.created, isEmpty);
+
+      await tester.enterText(limit, '4');
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+      expect(courses.created.single['absence_limit'], 4);
     });
 
     testWidgets('Saat çakışması ayrıntılı gösterilir', (tester) async {

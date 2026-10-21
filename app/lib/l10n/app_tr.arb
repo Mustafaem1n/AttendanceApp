@@ -142,14 +142,6 @@
   "sectionHint": "Örn. 1 — şubesizse boş bırak",
   "classroomLabel": "Derslik",
   "classroomHint": "Örn. B-204",
-  "absenceLimitLabel": "Devamsızlık sınırı: %{pct}",
-  "@absenceLimitLabel": {
-    "placeholders": {
-      "pct": {
-        "type": "String"
-      }
-    }
-  },
   "slotsLabel": "Gün ve saatler",
   "addSlot": "Gün/saat ekle",
   "removeSlot": "Bu satırı kaldır",
@@ -223,14 +215,6 @@
   },
   "leftSnack": "Dersten ayrıldın",
   "otherSectionEnrolled": "Bu derste başka bir şubeye kayıtlısın. Şube değiştirmek için önce Derslerim'den ayrıl.",
-  "absenceLimitShort": "Sınır %{pct}",
-  "@absenceLimitShort": {
-    "placeholders": {
-      "pct": {
-        "type": "String"
-      }
-    }
-  },
   "saved": "Kaydedildi",
   "termsTitle": "Dönemler",
   "teachersTitle": "Öğretmenler",
@@ -349,5 +333,102 @@
   "errorAlreadyMarked": "Bu yoklamaya zaten katıldın.",
   "errorSessionAlreadyOpen": "Bu şube için zaten açık bir yoklama var.",
   "errorRateLimited": "Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.",
-  "errorScanDevice": "Yetkisiz cihaz: hesabın başka bir cihaza bağlı."
+  "errorScanDevice": "Yetkisiz cihaz: hesabın başka bir cihaza bağlı.",
+  "absenceUsage": "{absent} / {limit} devamsızlık",
+  "@absenceUsage": {
+    "placeholders": {
+      "absent": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "remainingRights": "{n, plural, =0{Devamsızlık hakkın kalmadı} other{{n} hak kaldı}}",
+  "@remainingRights": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "overLimit": "Sınır aşıldı ({n} fazla)",
+  "@overLimit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statTotal": "Oturum",
+  "statPresent": "Geldi",
+  "statAbsent": "Gelmedi",
+  "statRemaining": "Kalan hak",
+  "notYet": "Okutmadı",
+  "sessionHistory": "Oturum geçmişi",
+  "noSessionsYet": "Henüz yoklama yapılmadı.",
+  "editedBy": "{name} değiştirdi",
+  "@editedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "manualBadge": "elle düzeltildi",
+  "tabSessions": "Oturumlar",
+  "participationRate": "Katılım oranı",
+  "sessionOpenBadge": "Açık",
+  "tapToToggle": "Durumu değiştirmek için öğrenciye dokun.",
+  "markedPresent": "{name}: Geldi olarak değiştirildi",
+  "@markedPresent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "markedAbsent": "{name}: Gelmedi olarak değiştirildi",
+  "@markedAbsent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Geri al",
+  "absenceLimitField": "Devamsızlık hakkı (opsiyonel)",
+  "absenceLimitHint": "Örn. 4 — boş bırakırsan sınır olmaz",
+  "absenceLimitHelper": "Açtığın her yoklama 1 oturum sayılır; gelmeyenin hakkı 1 düşer.",
+  "validationAbsenceLimit": "0 ile 500 arasında bir sayı gir",
+  "absenceLimitInfo": "Devamsızlık hakkı: {n}",
+  "@absenceLimitInfo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noAbsenceLimit": "Devamsızlık sınırı yok",
+  "absenceCountOnly": "{absent} devamsızlık · {held} oturum",
+  "@absenceCountOnly": {
+    "placeholders": {
+      "absent": {
+        "type": "int"
+      },
+      "held": {
+        "type": "int"
+      }
+    }
+  },
+  "studentLimitInfo": "Bu derste {n} devamsızlık hakkın var. Açılan her yoklamaya katılmazsan 1 hak düşer.",
+  "@studentLimitInfo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "studentNoLimitInfo": "Bu derste devamsızlık sınırı yok; katılmadığın yoklamalar yine kaydedilir."
 }

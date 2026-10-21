@@ -10,6 +10,7 @@ from sqlalchemy.orm import selectinload
 
 from app.core.errors import AppError
 from app.models import AttendanceSession, Course, Enrollment, ScheduleSlot, Section, User
+from app.schemas.common import StudentBrief
 from app.schemas.courses import (
     CourseCreate,
     CourseOut,
@@ -20,8 +21,8 @@ from app.schemas.courses import (
     SectionStudent,
     SlotIn,
     SlotOut,
-    StudentBrief,
 )
+from app.services.absence import section_summaries
 from app.services.terms import require_active_term
 
 WEEKDAYS_TR = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
@@ -127,7 +128,7 @@ async def _course_out(db: AsyncSession, course: Course, include_archived: bool) 
         term_id=course.term_id,
         code=course.code,
         name=course.name,
-        absence_limit_pct=course.absence_limit_pct,
+        absence_limit=course.absence_limit,
         is_archived=course.is_archived,
         sections=[section_out(s, counts.get(s.id, 0)) for s in sections],
     )
@@ -222,7 +223,7 @@ async def create_course(db: AsyncSession, teacher: User, body: CourseCreate) -> 
             teacher_id=teacher.id,
             code=body.code,
             name=body.name,
-            absence_limit_pct=body.absence_limit_pct,
+            absence_limit=body.absence_limit,
             sections=[],
         )
         db.add(course)
@@ -230,7 +231,7 @@ async def create_course(db: AsyncSession, teacher: User, body: CourseCreate) -> 
         # Arşivlenmiş dersi aynı kodla yeniden açmak: bilgileri güncelle
         course.is_archived = False
         course.name = body.name
-        course.absence_limit_pct = body.absence_limit_pct
+        course.absence_limit = body.absence_limit
 
     course.sections.append(_new_section(body.section))
     await _commit(db)
@@ -255,7 +256,7 @@ async def update_course(
     course = await _own_course(db, teacher, course_id)
     course.code = body.code
     course.name = body.name
-    course.absence_limit_pct = body.absence_limit_pct
+    course.absence_limit = body.absence_limit
     await _commit(db)
     return await get_course(db, teacher, course.id)
 
@@ -365,18 +366,23 @@ async def teacher_schedule(db: AsyncSession, teacher: User) -> list[ScheduleEntr
 async def section_students(
     db: AsyncSession, teacher: User, section_id: int
 ) -> list[SectionStudent]:
-    await _own_section(db, teacher, section_id)
-    rows = await db.execute(
-        select(Enrollment, User)
-        .join(User, User.id == Enrollment.student_id)
-        .where(Enrollment.section_id == section_id, Enrollment.left_at.is_(None))
-        .order_by(User.last_name, User.first_name)
-    )
+    """Şube öğrencileri + devamsızlık özeti (FR-43)."""
+    section = await _own_section(db, teacher, section_id)
+    rows = (
+        await db.execute(
+            select(Enrollment, User)
+            .join(User, User.id == Enrollment.student_id)
+            .where(Enrollment.section_id == section_id, Enrollment.left_at.is_(None))
+            .order_by(User.last_name, User.first_name)
+        )
+    ).all()
+    summaries = await section_summaries(db, section, (u.id for _, u in rows))
     return [
         SectionStudent(
             enrollment_id=e.id,
             student=StudentBrief.model_validate(u, from_attributes=True),
             enrolled_at=e.enrolled_at,
+            attendance=summaries[u.id],
         )
         for e, u in rows
     ]

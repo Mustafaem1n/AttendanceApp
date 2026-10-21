@@ -6,26 +6,27 @@ import '../../core/api_error.dart';
 import '../../core/error_messages.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/async_view.dart';
+import '../../shared/attendance_bar.dart';
 import '../../shared/schedule/format.dart';
-import '../courses/models.dart';
+import '../absence/models.dart';
 import 'student_repository.dart';
 
-/// Öğrenci "Derslerim". Devamsızlık barları Faz 5'te eklenecek.
+/// Öğrenci "Derslerim": her ders için renkli devamsızlık barı (FR-81, FR-83).
 class MyCoursesScreen extends ConsumerWidget {
   const MyCoursesScreen({super.key});
 
-  Future<void> _leave(BuildContext context, WidgetRef ref, Enrollment e) async {
+  Future<void> _leave(BuildContext context, WidgetRef ref, MyCourseAttendance c) async {
     final l10n = AppLocalizations.of(context);
     final ok = await confirmDialog(
       context,
       title: l10n.leaveCourse,
-      body: l10n.leaveConfirm(e.courseCode),
+      body: l10n.leaveConfirm(c.courseCode),
       confirmLabel: l10n.leaveCourse,
       destructive: true,
     );
     if (!ok || !context.mounted) return;
     try {
-      await ref.read(studentRepositoryProvider).leave(e.id);
+      await ref.read(studentRepositoryProvider).leave(c.enrollmentId);
       invalidateStudentCourses(ref);
       if (context.mounted) showSnack(context, l10n.leftSnack);
     } on ApiException catch (err) {
@@ -37,7 +38,7 @@ class MyCoursesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final enrollments = ref.watch(myEnrollmentsProvider);
+    final courses = ref.watch(myAttendanceProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.myCourses)),
       floatingActionButton: FloatingActionButton.extended(
@@ -46,10 +47,10 @@ class MyCoursesScreen extends ConsumerWidget {
         label: Text(l10n.addCourse),
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.refresh(myEnrollmentsProvider.future),
+        onRefresh: () => ref.refresh(myAttendanceProvider.future),
         child: AsyncView(
-          value: enrollments,
-          onRetry: () => ref.invalidate(myEnrollmentsProvider),
+          value: courses,
+          onRetry: () => ref.invalidate(myAttendanceProvider),
           data: (list) => list.isEmpty
               ? ListView(
                   children: [
@@ -61,43 +62,50 @@ class MyCoursesScreen extends ConsumerWidget {
                   itemCount: list.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, i) {
-                    final e = list[i];
+                    final c = list[i];
                     return Card.outlined(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: () => context.push('/student/courses/${c.courseId}'),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 4, 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
                                 children: [
-                                  Text(
-                                    '${e.courseCode} · ${e.courseName}',
-                                    style: theme.textTheme.titleMedium,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${c.courseCode} · ${c.courseName}',
+                                          style: theme.textTheme.titleMedium,
+                                        ),
+                                        Text(
+                                          '${sectionLabel(l10n, c.sectionName)} · ${c.teacherName}',
+                                          style: theme.textTheme.bodySmall,
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  Text(
-                                    [
-                                      sectionLabel(l10n, e.section.name),
-                                      ?e.section.classroom,
-                                      e.teacherName,
-                                    ].join(' · '),
-                                    style: theme.textTheme.bodySmall,
+                                  PopupMenuButton<void>(
+                                    itemBuilder: (_) => [
+                                      PopupMenuItem(
+                                        onTap: () => _leave(context, ref, c),
+                                        child: Text(l10n.leaveCourse),
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: 4),
-                                  for (final slot in e.section.slots) Text(slotText(l10n, slot)),
                                 ],
                               ),
-                            ),
-                            PopupMenuButton<void>(
-                              itemBuilder: (_) => [
-                                PopupMenuItem(
-                                  onTap: () => _leave(context, ref, e),
-                                  child: Text(l10n.leaveCourse),
-                                ),
-                              ],
-                            ),
-                          ],
+                              const SizedBox(height: 8),
+                              Padding(
+                                padding: const EdgeInsets.only(right: 12),
+                                child: AttendanceBar(summary: c.summary),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );

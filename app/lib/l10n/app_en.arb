@@ -142,14 +142,6 @@
   "sectionHint": "e.g. 1 — leave empty if none",
   "classroomLabel": "Classroom",
   "classroomHint": "e.g. B-204",
-  "absenceLimitLabel": "Absence limit: {pct}%",
-  "@absenceLimitLabel": {
-    "placeholders": {
-      "pct": {
-        "type": "String"
-      }
-    }
-  },
   "slotsLabel": "Days and times",
   "addSlot": "Add day/time",
   "removeSlot": "Remove this row",
@@ -223,14 +215,6 @@
   },
   "leftSnack": "You left the course",
   "otherSectionEnrolled": "You are enrolled in another section of this course. To switch, leave it first from My courses.",
-  "absenceLimitShort": "Limit {pct}%",
-  "@absenceLimitShort": {
-    "placeholders": {
-      "pct": {
-        "type": "String"
-      }
-    }
-  },
   "saved": "Saved",
   "termsTitle": "Terms",
   "teachersTitle": "Teachers",
@@ -349,5 +333,102 @@
   "errorAlreadyMarked": "You already joined this attendance.",
   "errorSessionAlreadyOpen": "There is already an open attendance for this section.",
   "errorRateLimited": "Too many attempts. Please wait a moment and try again.",
-  "errorScanDevice": "Unauthorized device: your account is bound to another device."
+  "errorScanDevice": "Unauthorized device: your account is bound to another device.",
+  "absenceUsage": "{absent} / {limit} absences",
+  "@absenceUsage": {
+    "placeholders": {
+      "absent": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "remainingRights": "{n, plural, =0{No absences left} =1{1 absence left} other{{n} absences left}}",
+  "@remainingRights": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "overLimit": "Limit exceeded ({n} over)",
+  "@overLimit": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statTotal": "Sessions",
+  "statPresent": "Present",
+  "statAbsent": "Absent",
+  "statRemaining": "Left",
+  "notYet": "Not scanned",
+  "sessionHistory": "Session history",
+  "noSessionsYet": "No attendance taken yet.",
+  "editedBy": "Changed by {name}",
+  "@editedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "manualBadge": "edited",
+  "tabSessions": "Sessions",
+  "participationRate": "Participation rate",
+  "sessionOpenBadge": "Open",
+  "tapToToggle": "Tap a student to change their status.",
+  "markedPresent": "{name}: marked present",
+  "@markedPresent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "markedAbsent": "{name}: marked absent",
+  "@markedAbsent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "Undo",
+  "absenceLimitField": "Absence allowance (optional)",
+  "absenceLimitHint": "e.g. 4 — leave empty for no limit",
+  "absenceLimitHelper": "Every attendance you open counts as 1 session; each absence uses 1.",
+  "validationAbsenceLimit": "Enter a number between 0 and 500",
+  "absenceLimitInfo": "Absence allowance: {n}",
+  "@absenceLimitInfo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noAbsenceLimit": "No absence limit",
+  "absenceCountOnly": "{absent} absences · {held} sessions",
+  "@absenceCountOnly": {
+    "placeholders": {
+      "absent": {
+        "type": "int"
+      },
+      "held": {
+        "type": "int"
+      }
+    }
+  },
+  "studentLimitInfo": "You may miss {n} sessions in this course. Each attendance you miss uses 1.",
+  "@studentLimitInfo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "studentNoLimitInfo": "This course has no absence limit; missed attendances are still recorded."
 }

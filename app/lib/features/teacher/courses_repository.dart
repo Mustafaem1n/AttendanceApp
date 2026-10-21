@@ -41,7 +41,7 @@ class CoursesRepository {
   Future<Course> create({
     required String code,
     required String name,
-    required int absenceLimitPct,
+    int? absenceLimit,
     required SectionInput section,
   }) => guardApi(() async {
     final res = await _dio.post<Map<String, dynamic>>(
@@ -49,25 +49,21 @@ class CoursesRepository {
       data: {
         'code': code,
         'name': name,
-        'absence_limit_pct': absenceLimitPct,
+        'absence_limit': absenceLimit,
         'section': section.toJson(),
       },
     );
     return Course.fromJson(res.data!);
   });
 
-  Future<Course> update(
-    int id, {
-    required String code,
-    required String name,
-    required int absenceLimitPct,
-  }) => guardApi(() async {
-    final res = await _dio.put<Map<String, dynamic>>(
-      '/admin/courses/$id',
-      data: {'code': code, 'name': name, 'absence_limit_pct': absenceLimitPct},
-    );
-    return Course.fromJson(res.data!);
-  });
+  Future<Course> update(int id, {required String code, required String name, int? absenceLimit}) =>
+      guardApi(() async {
+        final res = await _dio.put<Map<String, dynamic>>(
+          '/admin/courses/$id',
+          data: {'code': code, 'name': name, 'absence_limit': absenceLimit},
+        );
+        return Course.fromJson(res.data!);
+      });
 
   /// `deleted` veya `archived` döner.
   Future<String> delete(int id) => guardApi(() async {

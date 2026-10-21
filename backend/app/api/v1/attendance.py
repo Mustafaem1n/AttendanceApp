@@ -8,6 +8,7 @@ from app.core.config import get_settings
 from app.core.deps import DbSession, Session, Student, Teacher
 from app.core.errors import AppError
 from app.core.rate_limit import limiter
+from app.schemas.absence import RecordUpdate, SessionRosterEntry
 from app.schemas.attendance import (
     ActiveSession,
     ScanRequest,
@@ -17,7 +18,7 @@ from app.schemas.attendance import (
     StartSessionRequest,
     SuggestResponse,
 )
-from app.services import attendance
+from app.services import absence, attendance
 
 router = APIRouter(tags=["attendance"])
 
@@ -47,6 +48,23 @@ async def close_session(
     session_id: int, db: DbSession, teacher: Teacher, now: Now
 ) -> SessionDetail:
     return await attendance.close(db, teacher, session_id, now)
+
+
+@router.get("/admin/sessions/{session_id}/records")
+async def session_records(
+    session_id: int, db: DbSession, teacher: Teacher
+) -> list[SessionRosterEntry]:
+    """Oturumdaki tüm öğrenciler ve durumları (Oturum Detayı ekranı)."""
+    session = await attendance.own_session(db, teacher, session_id)
+    return await absence.session_roster(db, session)
+
+
+@router.patch("/admin/records/{record_id}")
+async def update_record(
+    record_id: int, body: RecordUpdate, db: DbSession, teacher: Teacher
+) -> SessionRosterEntry:
+    """Geldi ↔ Gelmedi; audit log'a yazılır (FR-72)."""
+    return await absence.update_record(db, teacher, record_id, body.status)
 
 
 @router.get("/admin/sections/{section_id}/sessions")

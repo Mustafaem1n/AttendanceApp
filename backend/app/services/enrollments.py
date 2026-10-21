@@ -102,7 +102,7 @@ async def _enrollment_out(db: AsyncSession, enrollment_id: int) -> EnrollmentOut
         course_code=course.code,
         course_name=course.name,
         teacher_name=f"{course.teacher.first_name} {course.teacher.last_name}",
-        absence_limit_pct=course.absence_limit_pct,
+        absence_limit=course.absence_limit,
         section=_search_section(e.section, e.section_id),
         enrolled_at=e.enrolled_at,
     )

@@ -359,11 +359,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get classroomHint => 'Örn. B-204';
 
   @override
-  String absenceLimitLabel(String pct) {
-    return 'Devamsızlık sınırı: %$pct';
-  }
-
-  @override
   String get slotsLabel => 'Gün ve saatler';
 
   @override
@@ -495,11 +490,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get otherSectionEnrolled =>
       'Bu derste başka bir şubeye kayıtlısın. Şube değiştirmek için önce Derslerim\'den ayrıl.';
-
-  @override
-  String absenceLimitShort(String pct) {
-    return 'Sınır %$pct';
-  }
 
   @override
   String get saved => 'Kaydedildi';
@@ -726,4 +716,114 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorScanDevice => 'Yetkisiz cihaz: hesabın başka bir cihaza bağlı.';
+
+  @override
+  String absenceUsage(int absent, int limit) {
+    return '$absent / $limit devamsızlık';
+  }
+
+  @override
+  String remainingRights(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n hak kaldı',
+      zero: 'Devamsızlık hakkın kalmadı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overLimit(int n) {
+    return 'Sınır aşıldı ($n fazla)';
+  }
+
+  @override
+  String get statTotal => 'Oturum';
+
+  @override
+  String get statPresent => 'Geldi';
+
+  @override
+  String get statAbsent => 'Gelmedi';
+
+  @override
+  String get statRemaining => 'Kalan hak';
+
+  @override
+  String get notYet => 'Okutmadı';
+
+  @override
+  String get sessionHistory => 'Oturum geçmişi';
+
+  @override
+  String get noSessionsYet => 'Henüz yoklama yapılmadı.';
+
+  @override
+  String editedBy(String name) {
+    return '$name değiştirdi';
+  }
+
+  @override
+  String get manualBadge => 'elle düzeltildi';
+
+  @override
+  String get tabSessions => 'Oturumlar';
+
+  @override
+  String get participationRate => 'Katılım oranı';
+
+  @override
+  String get sessionOpenBadge => 'Açık';
+
+  @override
+  String get tapToToggle => 'Durumu değiştirmek için öğrenciye dokun.';
+
+  @override
+  String markedPresent(String name) {
+    return '$name: Geldi olarak değiştirildi';
+  }
+
+  @override
+  String markedAbsent(String name) {
+    return '$name: Gelmedi olarak değiştirildi';
+  }
+
+  @override
+  String get undo => 'Geri al';
+
+  @override
+  String get absenceLimitField => 'Devamsızlık hakkı (opsiyonel)';
+
+  @override
+  String get absenceLimitHint => 'Örn. 4 — boş bırakırsan sınır olmaz';
+
+  @override
+  String get absenceLimitHelper =>
+      'Açtığın her yoklama 1 oturum sayılır; gelmeyenin hakkı 1 düşer.';
+
+  @override
+  String get validationAbsenceLimit => '0 ile 500 arasında bir sayı gir';
+
+  @override
+  String absenceLimitInfo(int n) {
+    return 'Devamsızlık hakkı: $n';
+  }
+
+  @override
+  String get noAbsenceLimit => 'Devamsızlık sınırı yok';
+
+  @override
+  String absenceCountOnly(int absent, int held) {
+    return '$absent devamsızlık · $held oturum';
+  }
+
+  @override
+  String studentLimitInfo(int n) {
+    return 'Bu derste $n devamsızlık hakkın var. Açılan her yoklamaya katılmazsan 1 hak düşer.';
+  }
+
+  @override
+  String get studentNoLimitInfo =>
+      'Bu derste devamsızlık sınırı yok; katılmadığın yoklamalar yine kaydedilir.';
 }

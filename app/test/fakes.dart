@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:yoklama/core/api_error.dart';
 import 'package:yoklama/core/feedback.dart';
+import 'package:yoklama/features/absence/models.dart';
 import 'package:yoklama/features/attendance/attendance_repository.dart';
 import 'package:yoklama/features/attendance/models.dart';
 import 'package:yoklama/features/courses/models.dart';
@@ -70,21 +71,21 @@ class FakeCoursesRepository extends CoursesRepository {
   Future<Course> create({
     required String code,
     required String name,
-    required int absenceLimitPct,
+    int? absenceLimit,
     required SectionInput section,
   }) async {
     if (failWith != null) throw failWith!;
     created.add({
       'code': code,
       'name': name,
-      'absence_limit_pct': absenceLimitPct,
+      'absence_limit': absenceLimit,
       'section': section.toJson(),
     });
     final course = Course(
       id: 1,
       code: code,
       name: name,
-      absenceLimitPct: absenceLimitPct,
+      absenceLimit: absenceLimit,
       sections: [Section(id: 10, name: section.name, slots: section.slots)],
     );
     courses = [course];
@@ -122,7 +123,7 @@ class FakeStudentRepository extends StudentRepository {
       courseCode: course.code,
       courseName: course.name,
       teacherName: course.teacherName,
-      absenceLimitPct: 30,
+      absenceLimit: 4,
       section: section,
       enrolledAt: DateTime(2026, 10, 1),
     );
@@ -160,6 +161,51 @@ class FakeStudentRepository extends StudentRepository {
 
   @override
   Future<List<Enrollment>> enrollments() async => enrollmentList;
+
+  AbsenceSummary summaryFor(int courseId) => summaries[courseId] ?? summaryOf();
+  final summaries = <int, AbsenceSummary>{};
+  List<MySessionRecord> history = [];
+
+  @override
+  Future<List<MyCourseAttendance>> attendance() async => [
+    for (final e in enrollmentList)
+      MyCourseAttendance(
+        enrollmentId: e.id,
+        courseId: e.courseId,
+        courseCode: e.courseCode,
+        courseName: e.courseName,
+        sectionId: e.section.id,
+        sectionName: e.section.name,
+        teacherName: e.teacherName,
+        summary: summaryFor(e.courseId),
+      ),
+  ];
+
+  @override
+  Future<MyCourseAttendanceDetail> courseAttendance(int courseId) async => MyCourseAttendanceDetail(
+    course: (await attendance()).firstWhere((c) => c.courseId == courseId),
+    sessions: history,
+  );
+}
+
+/// Backend'deki `absence.summarize` ile aynı kurallar.
+AbsenceSummary summaryOf({int? limit = 4, int present = 0, int absent = 0}) {
+  if (limit == null) {
+    return AbsenceSummary(heldSessions: present + absent, present: present, absent: absent);
+  }
+  final ratio = limit == 0 ? (absent > 0 ? 1.0 : 0.0) : absent / limit;
+  return AbsenceSummary(
+    heldSessions: present + absent,
+    present: present,
+    absent: absent,
+    absenceLimit: limit,
+    remaining: limit - absent,
+    level: ratio >= 1
+        ? AbsenceLevel.red
+        : ratio >= 0.5
+        ? AbsenceLevel.yellow
+        : AbsenceLevel.green,
+  );
 }
 
 // --- Yoklama -----------------------------------------------------------------------
@@ -251,6 +297,37 @@ class FakeAttendanceRepository extends AttendanceRepository {
 
   @override
   Future<ActiveSession?> activeSession() async => active;
+
+  List<SessionSummary> sessions = [];
+  List<RosterEntry> roster = [];
+  final edits = <(int, bool)>[];
+
+  @override
+  Future<List<SessionSummary>> sectionSessions(int sectionId) async => sessions;
+
+  @override
+  Future<List<RosterEntry>> records(int sessionId) async => roster;
+
+  @override
+  Future<RosterEntry> setPresent(int recordId, {required bool present}) async {
+    edits.add((recordId, present));
+    roster = [
+      for (final r in roster)
+        r.recordId == recordId
+            ? RosterEntry(
+                recordId: r.recordId,
+                studentId: r.studentId,
+                firstName: r.firstName,
+                lastName: r.lastName,
+                studentNo: r.studentNo,
+                present: present,
+                manual: true,
+                editedByName: 'Mehmet Hoca',
+              )
+            : r,
+    ];
+    return roster.firstWhere((r) => r.recordId == recordId);
+  }
 }
 
 class SilentFeedback extends ScanFeedback {

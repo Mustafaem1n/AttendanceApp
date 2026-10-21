@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
 import '../../core/api_error.dart';
+import '../absence/models.dart';
 import '../courses/models.dart';
 
 class StudentRepository {
@@ -31,6 +32,16 @@ class StudentRepository {
     return [for (final e in res.data!) Enrollment.fromJson(e as Map<String, dynamic>)];
   });
 
+  Future<List<MyCourseAttendance>> attendance() => guardApi(() async {
+    final res = await _dio.get<List<dynamic>>('/me/attendance');
+    return [for (final c in res.data!) MyCourseAttendance.fromJson(c as Map<String, dynamic>)];
+  });
+
+  Future<MyCourseAttendanceDetail> courseAttendance(int courseId) => guardApi(() async {
+    final res = await _dio.get<Map<String, dynamic>>('/me/attendance/$courseId');
+    return MyCourseAttendanceDetail.fromJson(res.data!);
+  });
+
   Future<List<ScheduleEntry>> schedule() => guardApi(() async {
     final res = await _dio.get<List<dynamic>>('/me/schedule');
     return [for (final e in res.data!) ScheduleEntry.fromJson(e as Map<String, dynamic>)];
@@ -53,9 +64,19 @@ final courseSearchProvider = FutureProvider.autoDispose.family<List<SearchResult
   (ref, code) => ref.watch(studentRepositoryProvider).search(code),
 );
 
+final myAttendanceProvider = FutureProvider.autoDispose<List<MyCourseAttendance>>(
+  (ref) => ref.watch(studentRepositoryProvider).attendance(),
+);
+
+final myCourseAttendanceProvider = FutureProvider.autoDispose.family<MyCourseAttendanceDetail, int>(
+  (ref, courseId) => ref.watch(studentRepositoryProvider).courseAttendance(courseId),
+);
+
 void invalidateStudentCourses(WidgetRef ref) {
   ref
     ..invalidate(myEnrollmentsProvider)
+    ..invalidate(myAttendanceProvider)
+    ..invalidate(myCourseAttendanceProvider)
     ..invalidate(myScheduleProvider)
     ..invalidate(courseSearchProvider);
 }

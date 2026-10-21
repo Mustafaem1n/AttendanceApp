@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../absence/models.dart';
+
 TimeOfDay parseTime(String value) {
   final parts = value.split(':');
   return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
@@ -98,7 +100,7 @@ class Course {
     required this.id,
     required this.code,
     required this.name,
-    required this.absenceLimitPct,
+    this.absenceLimit,
     required this.sections,
     this.isArchived = false,
   });
@@ -106,7 +108,9 @@ class Course {
   final int id;
   final String code;
   final String name;
-  final int absenceLimitPct;
+
+  /// Devamsızlık hakkı (oturum sayısı); `null` = sınır yok.
+  final int? absenceLimit;
   final bool isArchived;
   final List<Section> sections;
 
@@ -114,7 +118,7 @@ class Course {
     id: json['id'] as int,
     code: json['code'] as String,
     name: json['name'] as String,
-    absenceLimitPct: json['absence_limit_pct'] as int,
+    absenceLimit: json['absence_limit'] as int?,
     isArchived: json['is_archived'] as bool? ?? false,
     sections: [
       for (final s in json['sections'] as List<dynamic>)
@@ -198,7 +202,7 @@ class Enrollment {
     required this.courseCode,
     required this.courseName,
     required this.teacherName,
-    required this.absenceLimitPct,
+    this.absenceLimit,
     required this.section,
     required this.enrolledAt,
   });
@@ -208,7 +212,9 @@ class Enrollment {
   final String courseCode;
   final String courseName;
   final String teacherName;
-  final int absenceLimitPct;
+
+  /// Devamsızlık hakkı (oturum sayısı); `null` = sınır yok.
+  final int? absenceLimit;
   final Section section;
   final DateTime enrolledAt;
 
@@ -218,7 +224,7 @@ class Enrollment {
     courseCode: json['course_code'] as String,
     courseName: json['course_name'] as String,
     teacherName: json['teacher_name'] as String,
-    absenceLimitPct: json['absence_limit_pct'] as int,
+    absenceLimit: json['absence_limit'] as int?,
     section: Section.fromJson(json['section'] as Map<String, dynamic>),
     enrolledAt: _date(json['enrolled_at']),
   );
@@ -231,6 +237,7 @@ class SectionStudent {
     required this.firstName,
     required this.lastName,
     required this.email,
+    required this.attendance,
     this.studentNo,
   });
 
@@ -240,6 +247,7 @@ class SectionStudent {
   final String lastName;
   final String email;
   final String? studentNo;
+  final AbsenceSummary attendance;
 
   String get fullName => '$firstName $lastName';
 
@@ -252,6 +260,7 @@ class SectionStudent {
       lastName: s['last_name'] as String,
       email: s['email'] as String,
       studentNo: s['student_no'] as String?,
+      attendance: AbsenceSummary.fromJson(json['attendance'] as Map<String, dynamic>),
     );
   }
 }

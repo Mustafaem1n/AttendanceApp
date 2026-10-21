@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../shared/async_view.dart';
 import '../../shared/schedule/format.dart';
 import '../courses/models.dart';
+import 'absence_limit_field.dart';
 import 'courses_repository.dart';
 
 class CourseDetailScreen extends ConsumerWidget {
@@ -80,7 +81,11 @@ class CourseDetailScreen extends ConsumerWidget {
             children: [
               Text(c.name, style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 4),
-              Text(l10n.absenceLimitShort('${c.absenceLimitPct}')),
+              Text(
+                c.absenceLimit == null
+                    ? l10n.noAbsenceLimit
+                    : l10n.absenceLimitInfo(c.absenceLimit!),
+              ),
               const SizedBox(height: 16),
               for (final s in sections) _SectionCard(course: c, section: s),
             ],
@@ -189,7 +194,9 @@ class _EditCourseDialogState extends ConsumerState<_EditCourseDialog> {
   final _formKey = GlobalKey<FormState>();
   late final _code = TextEditingController(text: widget.course.code);
   late final _name = TextEditingController(text: widget.course.name);
-  late double _limit = widget.course.absenceLimitPct.toDouble().clamp(0, 50);
+  late final _absenceLimit = TextEditingController(
+    text: AbsenceLimitField.format(widget.course.absenceLimit),
+  );
   bool _saving = false;
   String? _error;
 
@@ -197,6 +204,7 @@ class _EditCourseDialogState extends ConsumerState<_EditCourseDialog> {
   void dispose() {
     _code.dispose();
     _name.dispose();
+    _absenceLimit.dispose();
     super.dispose();
   }
 
@@ -210,7 +218,7 @@ class _EditCourseDialogState extends ConsumerState<_EditCourseDialog> {
             widget.course.id,
             code: _code.text,
             name: _name.text.trim(),
-            absenceLimitPct: _limit.round(),
+            absenceLimit: AbsenceLimitField.parse(_absenceLimit.text),
           );
       invalidateTeacherCourses(ref);
       if (mounted) Navigator.pop(context);
@@ -245,13 +253,7 @@ class _EditCourseDialogState extends ConsumerState<_EditCourseDialog> {
               validator: Validators.courseCode(l10n),
             ),
             const SizedBox(height: 16),
-            Text(l10n.absenceLimitLabel('${_limit.round()}')),
-            Slider(
-              value: _limit,
-              max: 50,
-              divisions: 10,
-              onChanged: (v) => setState(() => _limit = v),
-            ),
+            AbsenceLimitField(controller: _absenceLimit),
           ],
         ),
       ),

@@ -9,6 +9,7 @@ import '../../core/api_client.dart';
 import '../../core/api_error.dart';
 import '../../core/config.dart';
 import '../../core/token_store.dart';
+import '../absence/models.dart';
 import 'models.dart';
 
 class AttendanceRepository {
@@ -39,6 +40,25 @@ class AttendanceRepository {
     return SessionDetail.fromJson(res.data!);
   });
 
+  Future<List<SessionSummary>> sectionSessions(int sectionId) => guardApi(() async {
+    final res = await _dio.get<List<dynamic>>('/admin/sections/$sectionId/sessions');
+    return [for (final s in res.data!) SessionSummary.fromJson(s as Map<String, dynamic>)];
+  });
+
+  Future<List<RosterEntry>> records(int sessionId) => guardApi(() async {
+    final res = await _dio.get<List<dynamic>>('/admin/sessions/$sessionId/records');
+    return [for (final r in res.data!) RosterEntry.fromJson(r as Map<String, dynamic>)];
+  });
+
+  /// Geldi ↔ Gelmedi (audit'li).
+  Future<RosterEntry> setPresent(int recordId, {required bool present}) => guardApi(() async {
+    final res = await _dio.patch<Map<String, dynamic>>(
+      '/admin/records/$recordId',
+      data: {'status': present ? 'present' : 'absent'},
+    );
+    return RosterEntry.fromJson(res.data!);
+  });
+
   Future<ScanResult> scan(String payload) => guardApi(() async {
     final res = await _dio.post<Map<String, dynamic>>(
       '/attendance/scan',
@@ -59,6 +79,14 @@ final attendanceRepositoryProvider = Provider<AttendanceRepository>(
 
 final suggestProvider = FutureProvider.autoDispose<SuggestResult>(
   (ref) => ref.watch(attendanceRepositoryProvider).suggest(),
+);
+
+final sectionSessionsProvider = FutureProvider.autoDispose.family<List<SessionSummary>, int>(
+  (ref, sectionId) => ref.watch(attendanceRepositoryProvider).sectionSessions(sectionId),
+);
+
+final sessionRecordsProvider = FutureProvider.autoDispose.family<List<RosterEntry>, int>(
+  (ref, sessionId) => ref.watch(attendanceRepositoryProvider).records(sessionId),
 );
 
 final activeSessionProvider = FutureProvider.autoDispose<ActiveSession?>(

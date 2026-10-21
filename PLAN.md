@@ -1,6 +1,6 @@
 # 📋 Yoklama — QR Tabanlı Üniversite Yoklama Uygulaması
 
-> **Durum:** Faz 0–4 tamamlandı · Sıradaki: Faz 5
+> **Durum:** Faz 0–5 tamamlandı · Sıradaki: Faz 6
 > **Son güncelleme:** 2026-10-20
 > **İşaretleme:** `- [ ]` yapılmadı · `- [x]` tamamlandı · `- [~]` devam ediyor / kısmen
 
@@ -63,7 +63,7 @@
   - Derslik *(opsiyonel, örn. B-204)*
   - Gün + Başlangıç saati + Bitiş saati *(en az 1 adet zorunlu)*
   - Sağdaki **➕** butonu ile ikinci/üçüncü gün-saat satırı eklenir, **➖** ile silinir
-  - Devamsızlık sınırı % *(varsayılan %30)*
+  - Devamsızlık hakkı *(opsiyonel, sayı — "kaç kez gelmeyebilirler?"; boş bırakılırsa sınır yok)*
 - **FR-22** Aynı öğretmenin aynı koddaki farklı şubeleri tek ders altında gruplanır:
   ```
   MAT101 – Matematik I
@@ -122,12 +122,12 @@
 - **FR-72** Öğretmen herhangi bir oturumda bir öğrencinin durumunu **elle değiştirebilir**; her değişiklik **audit log**'a yazılır (kim, ne zaman, eski → yeni).
 
 ### 3.9 Devamsızlık Takibi
-- **FR-80** Devamsızlık sınırı ders bazında: `izin verilen devamsızlık = ceil(dönem boyunca planlanan toplam oturum × sınır %)`.
+- **FR-80** Devamsızlık **kümülatif** sayılır: öğretmen her yoklama açtığında o oturum 1 sayılır, gelmeyenin devamsızlığı 1 artar (önceden planlanan oturum hesabı yoktur). Ders oluşturulurken opsiyonel **devamsızlık hakkı** (sayı) girilirse kalan hak `hak − devamsızlık` olarak düşer; girilmezse sınır yoktur, devamsızlıklar yine sayılır. Hak sonradan eklenebilir/değiştirilebilir/kaldırılabilir. *(2026-10-21 değişikliği: yüzdelik sınır ve planlanan oturum hesabı kaldırıldı.)*
 - **FR-81** Renkli ilerleme barları (öğrenci ve admin ekranlarında):
   - 🟢 **Yeşil:** sınırın < %50'si
   - 🟡 **Sarı:** sınırın %50 – %99'u
   - 🔴 **Kırmızı:** sınıra ulaşıldı / aşıldı
-- **FR-82** Bildirim: **"MAT101 devamsızlık sınırına 1 hakkın kaldı"** ve sınır aşıldığında ayrıca bildirim.
+- **FR-82** Bildirim (yalnızca devamsızlık hakkı tanımlı derslerde): **"MAT101 devamsızlık sınırına 1 hakkın kaldı"** ve sınır aşıldığında ayrıca bildirim.
 - **FR-83** Öğrenci kendi derslerinde: toplam oturum, geldiği, gelmediği, kalan hakkı ve oturum bazlı geçmişi görür.
 
 ### 3.10 Export
@@ -290,7 +290,7 @@ device_change_requests
 terms            (id, name, start_date, end_date, is_active)
 
 courses          (id, term_id FK, teacher_id FK, code, name,
-                  absence_limit_pct DEFAULT 30, created_at)
+                  absence_limit SMALLINT NULL, created_at)   -- NULL = sınır yok
                   -- UNIQUE (term_id, teacher_id, code)
 
 sections         (id, course_id FK, name NULL, classroom NULL, is_archived)
@@ -419,7 +419,7 @@ device_change_requests ek: partial UNIQUE (user_id) WHERE status='pending'
 | **Yoklama Başlat** | Otomatik tespit edilen ders kartı ("MAT101 – Şube 1, Salı 09:40–12:30") → [Değiştir] → süre seçimi → [Başlat] |
 | **QR Ekranı** | Büyük QR, geri sayım halkası, "22/40", kalan süre, canlı liste, [Bitir], (web) [Tam Ekran] |
 | **Derslerim** | Ders kartları → şubeler |
-| **Ders Ekle/Düzenle** | Form: Ad*, Kod*, Şube, Derslik, sınır %; gün/saat satırları + ➕ / ➖ |
+| **Ders Ekle/Düzenle** | Form: Ad*, Kod*, Şube, Derslik, devamsızlık hakkı (opsiyonel); gün/saat satırları + ➕ / ➖ |
 | **Şube Detayı** | Öğrenci listesi + devamsızlık barları, oturum geçmişi |
 | **Oturum Detayı** | Öğrenci bazlı Geldi/Gelmedi, dokunarak değiştirme |
 | **Export** | Ders/şube seçimi, tarih aralığı, CSV/XLSX |
@@ -581,7 +581,7 @@ yoklama/
 - [x] Öğrenci: `GET /courses/search?code=`, `POST /enrollments`, `DELETE /enrollments/{id}`, `GET /me/schedule`
 - [x] Cihaz talebi yetkisi: `services/device_requests.visible_students()` → öğrencinin aktif kaydı olan derslerin öğretmenleri (FR-14); dersi olmayan öğrenci → super admin
 - [x] Testler
-- [x] Flutter: **Ders Ekle formu** (Ad*, Kod*, Şube, Derslik, sınır %, ➕/➖ gün-saat satırları)
+- [x] Flutter: **Ders Ekle formu** (Ad*, Kod*, Şube, Derslik, devamsızlık hakkı (opsiyonel), ➕/➖ gün-saat satırları)
 - [x] Flutter: Öğretmen "Derslerim" + şube detayı (öğrenci listesi)
 - [x] Flutter: `ScheduleGrid` (geniş ekran haftalık ızgara) + `DayList` (telefon gün sekmeleri)
 - [x] Flutter: Öğrenci "Ders Ekle" (kod arama → şube seç → katıl)
@@ -628,15 +628,22 @@ yoklama/
 > - FR-55 (yoklama başladı bildirimi) ve FR-64 (ana ekran kısayolu) Faz 7'de.
 
 ### Faz 5 — Devam Takibi & Düzenleme
-- [ ] Devamsızlık hesaplama servisi (planlanan oturum sayısı × sınır %)
-- [ ] `GET /me/attendance`, `GET /me/attendance/{course_id}`
-- [ ] `GET /admin/sections/{id}/students` (devamsızlık özetli), oturum listesi/detayı
-- [ ] `PATCH /admin/records/{id}` + audit log
-- [ ] Testler
-- [ ] Flutter: `AttendanceBar` (yeşil / sarı / kırmızı)
-- [ ] Flutter (öğrenci): Derslerim kartları + ders detay geçmişi
-- [ ] Flutter (öğretmen): Oturum detayında dokunarak Geldi ↔ Gelmedi değiştirme
-- [ ] Flutter: Basit istatistik grafiği (`fl_chart`, oturum bazlı katılım oranı)
+- [x] Devamsızlık hesaplama servisi (kümülatif: açılan her oturum 1; opsiyonel hak sayısından düşer)
+- [x] `GET /me/attendance`, `GET /me/attendance/{course_id}`
+- [x] `GET /admin/sections/{id}/students` (devamsızlık özetli), oturum listesi/detayı
+- [x] `PATCH /admin/records/{id}` + audit log
+- [x] Testler
+- [x] Flutter: `AttendanceBar` (yeşil / sarı / kırmızı)
+- [x] Flutter (öğrenci): Derslerim kartları + ders detay geçmişi
+- [x] Flutter (öğretmen): Oturum detayında dokunarak Geldi ↔ Gelmedi değiştirme
+- [x] Flutter: Basit istatistik grafiği (`fl_chart`, oturum bazlı katılım oranı)
+
+> **Faz 5 notları:**
+> - Devamsızlık kümülatiftir (FR-80): oturum sayısı öğretmen yoklama açtıkça artar. "Gelmedi" oturum kapanınca yazılır; açık oturumda yalnızca okutanlar sayılır. Hak tanımlıysa renk: yeşil < %50 ≤ sarı < %100 ≤ kırmızı (hak 0 ise tek devamsızlık kırmızı); hak yoksa bar gösterilmez, yalnızca "X devamsızlık · Y oturum".
+> - `courses.absence_limit_pct` → `courses.absence_limit` (opsiyonel sayı) migration'ı: eski yüzdeler sayıya çevrilemediği için mevcut derslerde hak boşalır (sınır yok).
+> - Devamsızlık ders bazındadır: şube değiştiren öğrencinin eski şubedeki kayıtları da sayılır.
+> - Ek uç: `GET /admin/sessions/{id}/records` (oturum yoklama listesi; açık oturumda okutmamışlar kayıtsız görünür ve değiştirilemez). `PATCH` aynı durumu tekrar gönderirse audit yazılmaz; değişen kayıt `source=manual` olur.
+> - FR-82 bildirimleri (sınıra 1 kala / aşıldı; yalnızca hak tanımlı derslerde) Faz 7'de (`absence.update_record` ve oturum kapanışında tetiklenecek).
 
 ### Faz 6 — Export
 - [ ] `services/export.py`: matris oluşturma (ders veya şube, tarih aralığı)
