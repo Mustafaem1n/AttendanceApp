@@ -1154,6 +1154,276 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Arşivlenmiş şube düzenlenemez.'**
   String get errorSectionArchived;
+
+  /// No description provided for @startAttendanceTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yoklama başlat'**
+  String get startAttendanceTitle;
+
+  /// No description provided for @openSessionExists.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık yoklaman var'**
+  String get openSessionExists;
+
+  /// No description provided for @backToQr.
+  ///
+  /// In tr, this message translates to:
+  /// **'QR ekranına dön'**
+  String get backToQr;
+
+  /// No description provided for @detectedCourse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu anki dersin'**
+  String get detectedCourse;
+
+  /// No description provided for @noMatchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an programında ders görünmüyor. Yoklama alacağın şubeyi seç.'**
+  String get noMatchHint;
+
+  /// No description provided for @multipleMatchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birden fazla ders eşleşti. Yoklama alacağın şubeyi seç.'**
+  String get multipleMatchHint;
+
+  /// No description provided for @change.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değiştir'**
+  String get change;
+
+  /// No description provided for @chooseSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şube seç'**
+  String get chooseSection;
+
+  /// No description provided for @durationQuestion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yoklama kaç dakika açık kalsın?'**
+  String get durationQuestion;
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} dk'**
+  String minutesShort(int n);
+
+  /// No description provided for @custom.
+  ///
+  /// In tr, this message translates to:
+  /// **'Özel'**
+  String get custom;
+
+  /// No description provided for @customDurationTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre (dakika)'**
+  String get customDurationTitle;
+
+  /// No description provided for @validationDuration.
+  ///
+  /// In tr, this message translates to:
+  /// **'1 ile 180 arasında bir sayı gir'**
+  String get validationDuration;
+
+  /// No description provided for @start.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlat'**
+  String get start;
+
+  /// No description provided for @presentOf.
+  ///
+  /// In tr, this message translates to:
+  /// **'{present} / {total} katıldı'**
+  String presentOf(int present, int total);
+
+  /// No description provided for @remaining.
+  ///
+  /// In tr, this message translates to:
+  /// **'{time} kaldı'**
+  String remaining(String time);
+
+  /// No description provided for @finish.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitir'**
+  String get finish;
+
+  /// No description provided for @finishConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yoklama bitirilsin mi?'**
+  String get finishConfirmTitle;
+
+  /// No description provided for @finishConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katılmayan öğrenciler \"Gelmedi\" olarak kaydedilecek.'**
+  String get finishConfirmBody;
+
+  /// No description provided for @projection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam ekran'**
+  String get projection;
+
+  /// No description provided for @exitProjection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam ekrandan çık'**
+  String get exitProjection;
+
+  /// No description provided for @participantsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katılanlar'**
+  String get participantsTitle;
+
+  /// No description provided for @noParticipantsYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz katılan yok'**
+  String get noParticipantsYet;
+
+  /// No description provided for @liveDisconnected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Canlı bağlantı koptu, yeniden bağlanılıyor…'**
+  String get liveDisconnected;
+
+  /// No description provided for @sessionClosedTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yoklama kapandı'**
+  String get sessionClosedTitle;
+
+  /// No description provided for @sessionClosedSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{present} öğrenci katıldı, {absent} öğrenci gelmedi.'**
+  String sessionClosedSummary(int present, int absent);
+
+  /// No description provided for @backToHome.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana sayfaya dön'**
+  String get backToHome;
+
+  /// No description provided for @activeSessionCaption.
+  ///
+  /// In tr, this message translates to:
+  /// **'{course} yoklaması açık'**
+  String activeSessionCaption(String course);
+
+  /// No description provided for @alreadyJoinedCaption.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yoklamaya katıldın ✓'**
+  String get alreadyJoinedCaption;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'QR okut'**
+  String get scanTitle;
+
+  /// No description provided for @scanHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tahtadaki QR kodu çerçevenin içine getir'**
+  String get scanHint;
+
+  /// No description provided for @torch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Flaş'**
+  String get torch;
+
+  /// No description provided for @cameraDenied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera izni verilmedi. QR okutmak için ayarlardan kamera iznini aç.'**
+  String get cameraDenied;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarları aç'**
+  String get openSettings;
+
+  /// No description provided for @cameraError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kamera açılamadı.'**
+  String get cameraError;
+
+  /// No description provided for @scanSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'{course} yoklamasına katıldın'**
+  String scanSuccess(String course);
+
+  /// No description provided for @scanAgain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar okut'**
+  String get scanAgain;
+
+  /// No description provided for @errorQrExpired.
+  ///
+  /// In tr, this message translates to:
+  /// **'QR kodunun süresi doldu, tekrar okut.'**
+  String get errorQrExpired;
+
+  /// No description provided for @errorQrInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bir yoklama QR kodu değil.'**
+  String get errorQrInvalid;
+
+  /// No description provided for @errorSessionClosed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yoklama kapandı.'**
+  String get errorSessionClosed;
+
+  /// No description provided for @errorNotEnrolled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu derse kayıtlı değilsin.'**
+  String get errorNotEnrolled;
+
+  /// No description provided for @errorAlreadyMarked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yoklamaya zaten katıldın.'**
+  String get errorAlreadyMarked;
+
+  /// No description provided for @errorSessionAlreadyOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu şube için zaten açık bir yoklama var.'**
+  String get errorSessionAlreadyOpen;
+
+  /// No description provided for @errorRateLimited.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.'**
+  String get errorRateLimited;
+
+  /// No description provided for @errorScanDevice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yetkisiz cihaz: hesabın başka bir cihaza bağlı.'**
+  String get errorScanDevice;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

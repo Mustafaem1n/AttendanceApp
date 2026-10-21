@@ -1,0 +1,91 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
+
+import '../../core/api_client.dart';
+import '../../core/api_error.dart';
+import '../../core/config.dart';
+import '../../core/token_store.dart';
+import 'models.dart';
+
+class AttendanceRepository {
+  AttendanceRepository(this._dio);
+
+  final Dio _dio;
+
+  Future<SuggestResult> suggest() => guardApi(() async {
+    final res = await _dio.get<Map<String, dynamic>>('/admin/sessions/suggest');
+    return SuggestResult.fromJson(res.data!);
+  });
+
+  Future<SessionDetail> start(int sectionId, int durationMin) => guardApi(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '/admin/sessions',
+      data: {'section_id': sectionId, 'duration_min': durationMin},
+    );
+    return SessionDetail.fromJson(res.data!);
+  });
+
+  Future<SessionDetail> get(int id) => guardApi(() async {
+    final res = await _dio.get<Map<String, dynamic>>('/admin/sessions/$id');
+    return SessionDetail.fromJson(res.data!);
+  });
+
+  Future<SessionDetail> close(int id) => guardApi(() async {
+    final res = await _dio.post<Map<String, dynamic>>('/admin/sessions/$id/close');
+    return SessionDetail.fromJson(res.data!);
+  });
+
+  Future<ScanResult> scan(String payload) => guardApi(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '/attendance/scan',
+      data: {'qr_payload': payload},
+    );
+    return ScanResult.fromJson(res.data!);
+  });
+
+  Future<ActiveSession?> activeSession() => guardApi(() async {
+    final res = await _dio.get<Map<String, dynamic>?>('/me/active-session');
+    return res.data == null ? null : ActiveSession.fromJson(res.data!);
+  });
+}
+
+final attendanceRepositoryProvider = Provider<AttendanceRepository>(
+  (ref) => AttendanceRepository(ref.watch(dioProvider)),
+);
+
+final suggestProvider = FutureProvider.autoDispose<SuggestResult>(
+  (ref) => ref.watch(attendanceRepositoryProvider).suggest(),
+);
+
+final activeSessionProvider = FutureProvider.autoDispose<ActiveSession?>(
+  (ref) => ref.watch(attendanceRepositoryProvider).activeSession(),
+);
+
+/// Öğretmenin QR ekranındaki canlı olay akışı (WebSocket `/ws/sessions/{id}`).
+/// Olaylar: `snapshot`, `scan`, `closed`. Bağlantı koparsa akış hata/bitişle sonlanır.
+typedef SessionFeed = Stream<Map<String, dynamic>> Function(int sessionId);
+
+final sessionFeedProvider = Provider<SessionFeed>((ref) {
+  final tokens = ref.watch(tokenStoreProvider);
+  return (sessionId) async* {
+    final base = Uri.parse(AppConfig.apiBaseUrl);
+    final uri = base.replace(
+      scheme: base.scheme == 'https' ? 'wss' : 'ws',
+      path: '${base.path}/ws/sessions/$sessionId',
+      queryParameters: {'token': await tokens.accessToken ?? ''},
+    );
+    final channel = WebSocketChannel.connect(uri);
+    try {
+      await channel.ready;
+      await for (final message in channel.stream) {
+        yield jsonDecode(message as String) as Map<String, dynamic>;
+      }
+    } finally {
+      unawaited(channel.sink.close());
+    }
+  };
+});

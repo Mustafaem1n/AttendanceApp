@@ -1,6 +1,9 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Request, status
 
+from app.core.config import get_settings
 from app.core.deps import DbSession, InstallId, Session
+from app.core.errors import AppError
+from app.core.rate_limit import limiter
 from app.models import UserRole
 from app.schemas.auth import (
     DeviceOut,
@@ -26,8 +29,26 @@ async def register(body: RegisterRequest, db: DbSession) -> UserOut:
 
 
 @router.post("/login")
-async def login(body: LoginRequest, db: DbSession) -> LoginResponse:
-    user, tokens = await auth_service.login(db, body)
+async def login(body: LoginRequest, db: DbSession, request: Request) -> LoginResponse:
+    # Yalnızca başarısız girişler sayılır: aynı IP'yi paylaşan (kampüs ağı, ters proxy)
+    # yüzlerce öğrencinin normal girişleri birbirini kilitlemez.
+    # IP, ters proxy arkasında X-Forwarded-For'dan gelir (uvicorn: FORWARDED_ALLOW_IPS).
+    settings = get_settings()
+    window = settings.rate_limit_window_seconds
+    ip = request.client.host if request.client else "unknown"
+    keys = {
+        f"login:ip:{ip}": settings.login_limit_per_ip,
+        f"login:id:{body.identifier.lower()}": settings.login_limit_per_identifier,
+    }
+    for key, limit in keys.items():
+        limiter.check(key, limit, window)
+    try:
+        user, tokens = await auth_service.login(db, body)
+    except AppError as exc:
+        if exc.code == "INVALID_CREDENTIALS":
+            for key in keys:
+                limiter.record(key)
+        raise
     return LoginResponse(
         **tokens.model_dump(), user=UserOut.model_validate(user, from_attributes=True)
     )

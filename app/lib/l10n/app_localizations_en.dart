@@ -581,4 +581,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorSectionArchived => 'An archived section cannot be edited.';
+
+  @override
+  String get startAttendanceTitle => 'Start attendance';
+
+  @override
+  String get openSessionExists => 'You have an open attendance';
+
+  @override
+  String get backToQr => 'Back to QR screen';
+
+  @override
+  String get detectedCourse => 'Your current class';
+
+  @override
+  String get noMatchHint =>
+      'No class in your schedule right now. Choose the section to take attendance for.';
+
+  @override
+  String get multipleMatchHint =>
+      'More than one class matched. Choose the section to take attendance for.';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get chooseSection => 'Choose section';
+
+  @override
+  String get durationQuestion => 'How many minutes should attendance stay open?';
+
+  @override
+  String minutesShort(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get custom => 'Custom';
+
+  @override
+  String get customDurationTitle => 'Duration (minutes)';
+
+  @override
+  String get validationDuration => 'Enter a number between 1 and 180';
+
+  @override
+  String get start => 'Start';
+
+  @override
+  String presentOf(int present, int total) {
+    return '$present / $total joined';
+  }
+
+  @override
+  String remaining(String time) {
+    return '$time left';
+  }
+
+  @override
+  String get finish => 'Finish';
+
+  @override
+  String get finishConfirmTitle => 'Finish attendance?';
+
+  @override
+  String get finishConfirmBody => 'Students who did not join will be recorded as \"Absent\".';
+
+  @override
+  String get projection => 'Full screen';
+
+  @override
+  String get exitProjection => 'Exit full screen';
+
+  @override
+  String get participantsTitle => 'Joined';
+
+  @override
+  String get noParticipantsYet => 'No one has joined yet';
+
+  @override
+  String get liveDisconnected => 'Live connection lost, reconnecting…';
+
+  @override
+  String get sessionClosedTitle => 'Attendance closed';
+
+  @override
+  String sessionClosedSummary(int present, int absent) {
+    return '$present students joined, $absent were absent.';
+  }
+
+  @override
+  String get backToHome => 'Back to home';
+
+  @override
+  String activeSessionCaption(String course) {
+    return '$course attendance is open';
+  }
+
+  @override
+  String get alreadyJoinedCaption => 'You joined this attendance ✓';
+
+  @override
+  String get scanTitle => 'Scan QR';
+
+  @override
+  String get scanHint => 'Fit the QR code on the board inside the frame';
+
+  @override
+  String get torch => 'Flash';
+
+  @override
+  String get cameraDenied =>
+      'Camera permission was denied. Enable camera access in settings to scan QR codes.';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get cameraError => 'Could not open the camera.';
+
+  @override
+  String scanSuccess(String course) {
+    return 'You joined $course attendance';
+  }
+
+  @override
+  String get scanAgain => 'Scan again';
+
+  @override
+  String get errorQrExpired => 'The QR code has expired, scan again.';
+
+  @override
+  String get errorQrInvalid => 'This is not an attendance QR code.';
+
+  @override
+  String get errorSessionClosed => 'This attendance is closed.';
+
+  @override
+  String get errorNotEnrolled => 'You are not enrolled in this course.';
+
+  @override
+  String get errorAlreadyMarked => 'You already joined this attendance.';
+
+  @override
+  String get errorSessionAlreadyOpen => 'There is already an open attendance for this section.';
+
+  @override
+  String get errorRateLimited => 'Too many attempts. Please wait a moment and try again.';
+
+  @override
+  String get errorScanDevice => 'Unauthorized device: your account is bound to another device.';
 }

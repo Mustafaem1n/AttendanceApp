@@ -256,5 +256,98 @@
   "errorAlreadyEnrolled": "Bu derste zaten bir şubeye kayıtlısın.",
   "errorTermClosed": "Geçmiş dönemin derslerinde değişiklik yapılamaz.",
   "errorTermNameTaken": "Bu adla bir dönem zaten var.",
-  "errorSectionArchived": "Arşivlenmiş şube düzenlenemez."
+  "errorSectionArchived": "Arşivlenmiş şube düzenlenemez.",
+  "startAttendanceTitle": "Yoklama başlat",
+  "openSessionExists": "Açık yoklaman var",
+  "backToQr": "QR ekranına dön",
+  "detectedCourse": "Şu anki dersin",
+  "noMatchHint": "Şu an programında ders görünmüyor. Yoklama alacağın şubeyi seç.",
+  "multipleMatchHint": "Birden fazla ders eşleşti. Yoklama alacağın şubeyi seç.",
+  "change": "Değiştir",
+  "chooseSection": "Şube seç",
+  "durationQuestion": "Yoklama kaç dakika açık kalsın?",
+  "minutesShort": "{n} dk",
+  "@minutesShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "custom": "Özel",
+  "customDurationTitle": "Süre (dakika)",
+  "validationDuration": "1 ile 180 arasında bir sayı gir",
+  "start": "Başlat",
+  "presentOf": "{present} / {total} katıldı",
+  "@presentOf": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "remaining": "{time} kaldı",
+  "@remaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "finish": "Bitir",
+  "finishConfirmTitle": "Yoklama bitirilsin mi?",
+  "finishConfirmBody": "Katılmayan öğrenciler \"Gelmedi\" olarak kaydedilecek.",
+  "projection": "Tam ekran",
+  "exitProjection": "Tam ekrandan çık",
+  "participantsTitle": "Katılanlar",
+  "noParticipantsYet": "Henüz katılan yok",
+  "liveDisconnected": "Canlı bağlantı koptu, yeniden bağlanılıyor…",
+  "sessionClosedTitle": "Yoklama kapandı",
+  "sessionClosedSummary": "{present} öğrenci katıldı, {absent} öğrenci gelmedi.",
+  "@sessionClosedSummary": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "backToHome": "Ana sayfaya dön",
+  "activeSessionCaption": "{course} yoklaması açık",
+  "@activeSessionCaption": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyJoinedCaption": "Bu yoklamaya katıldın ✓",
+  "scanTitle": "QR okut",
+  "scanHint": "Tahtadaki QR kodu çerçevenin içine getir",
+  "torch": "Flaş",
+  "cameraDenied": "Kamera izni verilmedi. QR okutmak için ayarlardan kamera iznini aç.",
+  "openSettings": "Ayarları aç",
+  "cameraError": "Kamera açılamadı.",
+  "scanSuccess": "{course} yoklamasına katıldın",
+  "@scanSuccess": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "scanAgain": "Tekrar okut",
+  "errorQrExpired": "QR kodunun süresi doldu, tekrar okut.",
+  "errorQrInvalid": "Bu bir yoklama QR kodu değil.",
+  "errorSessionClosed": "Bu yoklama kapandı.",
+  "errorNotEnrolled": "Bu derse kayıtlı değilsin.",
+  "errorAlreadyMarked": "Bu yoklamaya zaten katıldın.",
+  "errorSessionAlreadyOpen": "Bu şube için zaten açık bir yoklama var.",
+  "errorRateLimited": "Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.",
+  "errorScanDevice": "Yetkisiz cihaz: hesabın başka bir cihaza bağlı."
 }

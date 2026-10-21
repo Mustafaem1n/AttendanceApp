@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/attendance/qr_screen.dart';
+import '../features/attendance/scan_screen.dart';
+import '../features/attendance/start_session_screen.dart';
 import '../features/auth/auth_controller.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/register_screen.dart';
@@ -59,6 +62,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(path: 'courses', builder: (_, _) => const MyCoursesScreen()),
           GoRoute(path: 'add-course', builder: (_, _) => const AddCourseScreen()),
+          GoRoute(path: 'scan', builder: (_, _) => const ScanScreen()),
         ],
       ),
       GoRoute(
@@ -66,6 +70,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const TeacherHomeScreen(),
         routes: [
           GoRoute(path: 'device-requests', builder: (_, _) => const DeviceRequestsScreen()),
+          GoRoute(path: 'attendance', builder: (_, _) => const StartSessionScreen()),
+          GoRoute(
+            path: 'sessions/:sessionId',
+            builder: (_, state) => QrScreen(sessionId: _id(state, 'sessionId')),
+          ),
           GoRoute(
             path: 'courses',
             builder: (_, _) => const CoursesScreen(),

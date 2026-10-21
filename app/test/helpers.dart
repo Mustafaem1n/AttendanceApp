@@ -10,6 +10,8 @@ import 'package:yoklama/app.dart';
 import 'package:yoklama/core/api_error.dart';
 import 'package:yoklama/core/device_identity.dart';
 import 'package:yoklama/core/storage.dart';
+import 'package:yoklama/core/feedback.dart';
+import 'package:yoklama/features/attendance/attendance_repository.dart';
 import 'package:yoklama/features/auth/auth_repository.dart';
 import 'package:yoklama/features/auth/user.dart';
 import 'package:yoklama/features/courses/terms_repository.dart';
@@ -63,6 +65,7 @@ Future<FakeAuthRepository> pumpApp(
   FakeTermsRepository? terms,
   FakeCoursesRepository? courses,
   FakeStudentRepository? student,
+  FakeAttendanceRepository? attendance,
 }) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   SharedPreferences.setMockInitialValues({'locale': 'tr'});
@@ -82,6 +85,8 @@ Future<FakeAuthRepository> pumpApp(
         ),
         coursesRepositoryProvider.overrideWithValue(courses ?? FakeCoursesRepository()),
         studentRepositoryProvider.overrideWithValue(student ?? FakeStudentRepository()),
+        attendanceRepositoryProvider.overrideWithValue(attendance ?? FakeAttendanceRepository()),
+        scanFeedbackProvider.overrideWithValue(SilentFeedback()),
         ...overrides,
       ],
       child: const YoklamaApp(),

@@ -21,10 +21,13 @@ from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async
 
 from alembic import command
 from app.core.config import get_settings
-from app.db.session import get_db
+from app.core.rate_limit import limiter
+from app.db.session import get_session_factory
 from app.main import app
 from app.models import Base, UserRole
 from app.services.users import create_user
+
+pytest_plugins = ["tests.fixtures_attendance"]
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 PASSWORD = "dogru-sifre-123"
@@ -89,11 +92,8 @@ async def sessionmaker(engine: AsyncEngine) -> AsyncIterator[async_sessionmaker[
 @pytest.fixture
 async def client(sessionmaker: async_sessionmaker[Any]) -> AsyncIterator[AsyncClient]:
     # Her istek kendi oturumunu alır → eşzamanlı istekler gerçekten yarışır.
-    async def _get_db() -> AsyncIterator[Any]:
-        async with sessionmaker() as session:
-            yield session
-
-    app.dependency_overrides[get_db] = _get_db
+    app.dependency_overrides[get_session_factory] = lambda: sessionmaker
+    limiter.reset()
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test/api/v1") as c:
         yield c
     app.dependency_overrides.clear()

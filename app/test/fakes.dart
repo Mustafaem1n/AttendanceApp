@@ -1,6 +1,11 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:yoklama/core/api_error.dart';
+import 'package:yoklama/core/feedback.dart';
+import 'package:yoklama/features/attendance/attendance_repository.dart';
+import 'package:yoklama/features/attendance/models.dart';
 import 'package:yoklama/features/courses/models.dart';
 import 'package:yoklama/features/courses/terms_repository.dart';
 import 'package:yoklama/features/student/student_repository.dart';
@@ -155,4 +160,108 @@ class FakeStudentRepository extends StudentRepository {
 
   @override
   Future<List<Enrollment>> enrollments() async => enrollmentList;
+}
+
+// --- Yoklama -----------------------------------------------------------------------
+
+/// Backend testleriyle aynı secret: bytes(range(32)).
+final testSecret = base64Url.encode(List<int>.generate(32, (i) => i));
+
+SessionDetail sessionDetail({
+  int id = 7,
+  required DateTime serverTime,
+  Duration duration = const Duration(minutes: 10),
+  bool open = true,
+  int present = 0,
+  int total = 3,
+  List<Participant> participants = const [],
+}) => SessionDetail(
+  summary: SessionSummary(
+    id: id,
+    sectionId: 10,
+    courseCode: 'MAT101',
+    courseName: 'Matematik I',
+    sectionName: '1',
+    isOpen: open,
+    startedAt: serverTime,
+    endsAt: serverTime.add(duration),
+    presentCount: present,
+    totalCount: total,
+  ),
+  participants: participants,
+  serverTime: serverTime,
+  secret: open ? testSecret : null,
+);
+
+class FakeAttendanceRepository extends AttendanceRepository {
+  FakeAttendanceRepository() : super(Dio());
+
+  SuggestResult suggestResult = const SuggestResult(matches: [], openSessions: []);
+  SessionDetail? detail;
+  ActiveSession? active;
+  Object Function(String payload)? onScan;
+  final started = <(int, int)>[];
+  final closed = <int>[];
+  final scanned = <String>[];
+
+  @override
+  Future<SuggestResult> suggest() async => suggestResult;
+
+  @override
+  Future<SessionDetail> start(int sectionId, int durationMin) async {
+    started.add((sectionId, durationMin));
+    return detail!;
+  }
+
+  @override
+  Future<SessionDetail> get(int id) async => detail!;
+
+  @override
+  Future<SessionDetail> close(int id) async {
+    closed.add(id);
+    final d = detail!;
+    detail = SessionDetail(
+      summary: SessionSummary(
+        id: d.summary.id,
+        sectionId: d.summary.sectionId,
+        courseCode: d.summary.courseCode,
+        courseName: d.summary.courseName,
+        sectionName: d.summary.sectionName,
+        isOpen: false,
+        startedAt: d.summary.startedAt,
+        endsAt: d.summary.endsAt,
+        presentCount: d.summary.presentCount,
+        totalCount: d.summary.totalCount,
+      ),
+      participants: d.participants,
+      serverTime: d.serverTime,
+    );
+    return detail!;
+  }
+
+  @override
+  Future<ScanResult> scan(String payload) async {
+    scanned.add(payload);
+    final result =
+        onScan?.call(payload) ??
+        const ScanResult(courseCode: 'MAT101', courseName: 'Matematik I', sectionName: '1');
+    if (result is ApiException) throw result;
+    return result as ScanResult;
+  }
+
+  @override
+  Future<ActiveSession?> activeSession() async => active;
+}
+
+class SilentFeedback extends ScanFeedback {
+  final events = <String>[];
+
+  @override
+  Future<void> success() async => events.add('success');
+
+  @override
+  Future<void> failure() async => events.add('failure');
+
+  @override
+  Future<void> dispose() async {}
 }

@@ -579,4 +579,151 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorSectionArchived => 'Arşivlenmiş şube düzenlenemez.';
+
+  @override
+  String get startAttendanceTitle => 'Yoklama başlat';
+
+  @override
+  String get openSessionExists => 'Açık yoklaman var';
+
+  @override
+  String get backToQr => 'QR ekranına dön';
+
+  @override
+  String get detectedCourse => 'Şu anki dersin';
+
+  @override
+  String get noMatchHint => 'Şu an programında ders görünmüyor. Yoklama alacağın şubeyi seç.';
+
+  @override
+  String get multipleMatchHint => 'Birden fazla ders eşleşti. Yoklama alacağın şubeyi seç.';
+
+  @override
+  String get change => 'Değiştir';
+
+  @override
+  String get chooseSection => 'Şube seç';
+
+  @override
+  String get durationQuestion => 'Yoklama kaç dakika açık kalsın?';
+
+  @override
+  String minutesShort(int n) {
+    return '$n dk';
+  }
+
+  @override
+  String get custom => 'Özel';
+
+  @override
+  String get customDurationTitle => 'Süre (dakika)';
+
+  @override
+  String get validationDuration => '1 ile 180 arasında bir sayı gir';
+
+  @override
+  String get start => 'Başlat';
+
+  @override
+  String presentOf(int present, int total) {
+    return '$present / $total katıldı';
+  }
+
+  @override
+  String remaining(String time) {
+    return '$time kaldı';
+  }
+
+  @override
+  String get finish => 'Bitir';
+
+  @override
+  String get finishConfirmTitle => 'Yoklama bitirilsin mi?';
+
+  @override
+  String get finishConfirmBody => 'Katılmayan öğrenciler \"Gelmedi\" olarak kaydedilecek.';
+
+  @override
+  String get projection => 'Tam ekran';
+
+  @override
+  String get exitProjection => 'Tam ekrandan çık';
+
+  @override
+  String get participantsTitle => 'Katılanlar';
+
+  @override
+  String get noParticipantsYet => 'Henüz katılan yok';
+
+  @override
+  String get liveDisconnected => 'Canlı bağlantı koptu, yeniden bağlanılıyor…';
+
+  @override
+  String get sessionClosedTitle => 'Yoklama kapandı';
+
+  @override
+  String sessionClosedSummary(int present, int absent) {
+    return '$present öğrenci katıldı, $absent öğrenci gelmedi.';
+  }
+
+  @override
+  String get backToHome => 'Ana sayfaya dön';
+
+  @override
+  String activeSessionCaption(String course) {
+    return '$course yoklaması açık';
+  }
+
+  @override
+  String get alreadyJoinedCaption => 'Bu yoklamaya katıldın ✓';
+
+  @override
+  String get scanTitle => 'QR okut';
+
+  @override
+  String get scanHint => 'Tahtadaki QR kodu çerçevenin içine getir';
+
+  @override
+  String get torch => 'Flaş';
+
+  @override
+  String get cameraDenied => 'Kamera izni verilmedi. QR okutmak için ayarlardan kamera iznini aç.';
+
+  @override
+  String get openSettings => 'Ayarları aç';
+
+  @override
+  String get cameraError => 'Kamera açılamadı.';
+
+  @override
+  String scanSuccess(String course) {
+    return '$course yoklamasına katıldın';
+  }
+
+  @override
+  String get scanAgain => 'Tekrar okut';
+
+  @override
+  String get errorQrExpired => 'QR kodunun süresi doldu, tekrar okut.';
+
+  @override
+  String get errorQrInvalid => 'Bu bir yoklama QR kodu değil.';
+
+  @override
+  String get errorSessionClosed => 'Bu yoklama kapandı.';
+
+  @override
+  String get errorNotEnrolled => 'Bu derse kayıtlı değilsin.';
+
+  @override
+  String get errorAlreadyMarked => 'Bu yoklamaya zaten katıldın.';
+
+  @override
+  String get errorSessionAlreadyOpen => 'Bu şube için zaten açık bir yoklama var.';
+
+  @override
+  String get errorRateLimited => 'Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.';
+
+  @override
+  String get errorScanDevice => 'Yetkisiz cihaz: hesabın başka bir cihaza bağlı.';
 }

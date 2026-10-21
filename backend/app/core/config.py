@@ -22,6 +22,19 @@ class Settings(BaseSettings):
 
     cors_origins: list[str] = ["http://localhost:8080"]
 
+    # Ders programı eşleştirmesi bu saat dilimine göre yapılır (FR-102).
+    timezone: str = "Europe/Istanbul"
+
+    # Süresi dolan yoklama oturumlarını kapatan arka plan görevinin aralığı (sn).
+    session_sweep_seconds: int = 15
+
+    # Rate limit (NFR-06). Girişte yalnızca başarısız denemeler sayılır.
+    rate_limit_window_seconds: int = 300
+    login_limit_per_identifier: int = 10
+    # Kampüs ağında binlerce öğrenci aynı IP'yi paylaşabilir → geniş tutulur.
+    login_limit_per_ip: int = 200
+    scan_limit_per_user: int = 20  # pencere: 60 sn
+
     @model_validator(mode="after")
     def _require_real_secret_in_production(self) -> Self:
         if self.environment == "production" and self.jwt_secret == _DEV_JWT_SECRET:

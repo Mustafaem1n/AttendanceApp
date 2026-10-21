@@ -256,5 +256,98 @@
   "errorAlreadyEnrolled": "You are already enrolled in a section of this course.",
   "errorTermClosed": "Courses of a past term cannot be changed.",
   "errorTermNameTaken": "A term with this name already exists.",
-  "errorSectionArchived": "An archived section cannot be edited."
+  "errorSectionArchived": "An archived section cannot be edited.",
+  "startAttendanceTitle": "Start attendance",
+  "openSessionExists": "You have an open attendance",
+  "backToQr": "Back to QR screen",
+  "detectedCourse": "Your current class",
+  "noMatchHint": "No class in your schedule right now. Choose the section to take attendance for.",
+  "multipleMatchHint": "More than one class matched. Choose the section to take attendance for.",
+  "change": "Change",
+  "chooseSection": "Choose section",
+  "durationQuestion": "How many minutes should attendance stay open?",
+  "minutesShort": "{n} min",
+  "@minutesShort": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "custom": "Custom",
+  "customDurationTitle": "Duration (minutes)",
+  "validationDuration": "Enter a number between 1 and 180",
+  "start": "Start",
+  "presentOf": "{present} / {total} joined",
+  "@presentOf": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "remaining": "{time} left",
+  "@remaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "finish": "Finish",
+  "finishConfirmTitle": "Finish attendance?",
+  "finishConfirmBody": "Students who did not join will be recorded as \"Absent\".",
+  "projection": "Full screen",
+  "exitProjection": "Exit full screen",
+  "participantsTitle": "Joined",
+  "noParticipantsYet": "No one has joined yet",
+  "liveDisconnected": "Live connection lost, reconnecting…",
+  "sessionClosedTitle": "Attendance closed",
+  "sessionClosedSummary": "{present} students joined, {absent} were absent.",
+  "@sessionClosedSummary": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "absent": {
+        "type": "int"
+      }
+    }
+  },
+  "backToHome": "Back to home",
+  "activeSessionCaption": "{course} attendance is open",
+  "@activeSessionCaption": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyJoinedCaption": "You joined this attendance ✓",
+  "scanTitle": "Scan QR",
+  "scanHint": "Fit the QR code on the board inside the frame",
+  "torch": "Flash",
+  "cameraDenied": "Camera permission was denied. Enable camera access in settings to scan QR codes.",
+  "openSettings": "Open settings",
+  "cameraError": "Could not open the camera.",
+  "scanSuccess": "You joined {course} attendance",
+  "@scanSuccess": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "scanAgain": "Scan again",
+  "errorQrExpired": "The QR code has expired, scan again.",
+  "errorQrInvalid": "This is not an attendance QR code.",
+  "errorSessionClosed": "This attendance is closed.",
+  "errorNotEnrolled": "You are not enrolled in this course.",
+  "errorAlreadyMarked": "You already joined this attendance.",
+  "errorSessionAlreadyOpen": "There is already an open attendance for this section.",
+  "errorRateLimited": "Too many attempts. Please wait a moment and try again.",
+  "errorScanDevice": "Unauthorized device: your account is bound to another device."
 }

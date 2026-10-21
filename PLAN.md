@@ -1,6 +1,6 @@
 # 📋 Yoklama — QR Tabanlı Üniversite Yoklama Uygulaması
 
-> **Durum:** Faz 0–3 tamamlandı · Sıradaki: Faz 4
+> **Durum:** Faz 0–4 tamamlandı · Sıradaki: Faz 5
 > **Son güncelleme:** 2026-10-20
 > **İşaretleme:** `- [ ]` yapılmadı · `- [x]` tamamlandı · `- [~]` devam ediyor / kısmen
 
@@ -597,24 +597,35 @@ yoklama/
 > - Flutter: super admin için Dönemler ve Öğretmenler ekranları da eklendi.
 
 ### Faz 4 — Yoklama Çekirdeği (QR)
-- [ ] Model + migration: `attendance_sessions`, `attendance_records`, `attendance_audit`, `scan_attempts`
-- [ ] `services/qr_token.py`: HMAC üretim/doğrulama, 10 sn periyot, 2 sn tolerans
-- [ ] `services/schedule_match.py`: şu anki zamana göre şube tespiti (15 dk önce → bitiş)
-- [ ] `GET /admin/sessions/suggest`, `POST /admin/sessions` (süre, `session_secret`, `server_time`)
-- [ ] `POST /admin/sessions/{id}/close` + kapanışta "Gelmedi" doldurma
-- [ ] Arka plan görevi: süresi dolan oturumları otomatik kapatma
-- [ ] `POST /attendance/scan` (6 adımlı kontrol zinciri, idempotent)
-- [ ] `WS /ws/sessions/{id}` canlı sayaç/katılımcı yayını
-- [ ] `GET /me/active-session`
-- [ ] Rate limit (scan + login)
-- [ ] Testler: süresi geçmiş QR, tolerans sınırı, kayıtsız öğrenci, tekrar okutma, kapalı oturum, yanlış cihaz
-- [ ] Flutter (öğretmen): "Yoklama Al" → otomatik ders kartı → süre seçimi
-- [ ] Flutter (öğretmen): **QR ekranı** — yerel TOTP üretimi, `AnimatedSwitcher` yumuşak geçiş, geri sayım halkası, "22/40", kalan süre, canlı liste, [Bitir]
-- [ ] Flutter (web): Projeksiyon / tam ekran modu
-- [ ] Flutter (öğrenci): "Yoklamaya Katıl" aktif/pasif durumu
-- [ ] Flutter (öğrenci): `mobile_scanner` tarayıcı ekranı, kamera izni akışı
-- [ ] Flutter (öğrenci): Başarı/hata overlay'i (Lottie + haptik + ses + sebep metni)
-- [ ] Saat senkronizasyonu (`server_time` offset)
+- [x] Model + migration: `attendance_sessions`, `attendance_records`, `attendance_audit`, `scan_attempts`
+- [x] `services/qr_token.py`: HMAC üretim/doğrulama, 10 sn periyot, 2 sn tolerans
+- [x] `services/schedule_match.py`: şu anki zamana göre şube tespiti (15 dk önce → bitiş)
+- [x] `GET /admin/sessions/suggest`, `POST /admin/sessions` (süre, `session_secret`, `server_time`)
+- [x] `POST /admin/sessions/{id}/close` + kapanışta "Gelmedi" doldurma
+- [x] Arka plan görevi: süresi dolan oturumları otomatik kapatma
+- [x] `POST /attendance/scan` (6 adımlı kontrol zinciri, idempotent)
+- [x] `WS /ws/sessions/{id}` canlı sayaç/katılımcı yayını
+- [x] `GET /me/active-session`
+- [x] Rate limit (scan + login)
+- [x] Testler: süresi geçmiş QR, tolerans sınırı, kayıtsız öğrenci, tekrar okutma, kapalı oturum, yanlış cihaz
+- [x] Flutter (öğretmen): "Yoklama Al" → otomatik ders kartı → süre seçimi
+- [x] Flutter (öğretmen): **QR ekranı** — yerel TOTP üretimi, `AnimatedSwitcher` yumuşak geçiş, geri sayım halkası, "22/40", kalan süre, canlı liste, [Bitir]
+- [x] Flutter (web): Projeksiyon / tam ekran modu
+- [x] Flutter (öğrenci): "Yoklamaya Katıl" aktif/pasif durumu
+- [x] Flutter (öğrenci): `mobile_scanner` tarayıcı ekranı, kamera izni akışı
+- [x] Flutter (öğrenci): Başarı/hata overlay'i (Lottie + haptik + ses + sebep metni)
+- [x] Saat senkronizasyonu (`server_time` offset)
+
+> **Faz 4 notları:**
+> - Okutma hata kodları: `QR_INVALID` (400), `QR_EXPIRED` (400), `SESSION_CLOSED` (409), `NOT_ENROLLED` (403), `ALREADY_MARKED` (409), `RATE_LIMITED` (429, `details.retry_after`). Her deneme `scan_attempts`'a yazılır.
+> - Okutma ile kapanış yarışmaz: kapanış oturum satırını `FOR UPDATE`, okutmalar `FOR SHARE` kilitler. Süresi dolmuş ama henüz kapanmamış oturum okutmada kapalı sayılır; yeni yoklama başlatılırken otomatik kapatılır. Arka plan görevi (`main.lifespan`, 15 sn) kapanış zamanını `ends_at` olarak yazar.
+> - Şube eşleşmesi `Europe/Istanbul` saatine göre (`TIMEZONE` ayarı). Ek uç: `GET /admin/sections/{id}/sessions` (Faz 5 de kullanacak).
+> - WebSocket: tarayıcılar header gönderemediği için access token `?token=` ile; reddedilen bağlantı 4401/4403/4404 ile kapanır. İstemci koparsa detay isteğiyle (token da yenilenir) yeniden bağlanır.
+> - **Tek süreç sınırı:** canlı yayın merkezi ve rate limit süreç belleğinde. Birden fazla API worker'ı çalıştırılacaksa Redis'e taşınmalı (Faz 8 dağıtım).
+> - Lottie dosyası olmadığı için başarı/hata animasyonları yerleşik Flutter animasyonu; sesler `assets/sounds/*.wav` (üretilmiş kısa tonlar). Öğretmen QR ekranı açıkken ekran kapanmaz (`wakelock_plus`). QR her temada beyaz zemin üzerinde siyah.
+> - Giriş rate limit'i yalnızca **başarısız** denemeleri sayar (kimlik başına 10, IP başına 200 / 5 dk); kampüs ağı veya ters proxy arkasında aynı IP'yi paylaşan öğrencilerin normal girişleri birbirini kilitlemez. Gerçek IP `X-Forwarded-For`'dan okunur: `FORWARDED_ALLOW_IPS` yalnızca proxy'nin adresi olmalı.
+> - Android'de yedekleme kapalı (`allowBackup=false` + `data_extraction_rules.xml`): yeniden kurulum yeni cihaz sayılır (FR-13), Keystore'a bağlı güvenli depo başka cihaza taşınmaz.
+> - FR-55 (yoklama başladı bildirimi) ve FR-64 (ana ekran kısayolu) Faz 7'de.
 
 ### Faz 5 — Devam Takibi & Düzenleme
 - [ ] Devamsızlık hesaplama servisi (planlanan oturum sayısı × sınır %)

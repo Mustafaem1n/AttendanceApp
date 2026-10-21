@@ -22,7 +22,7 @@ class TeacherHomeScreen extends ConsumerWidget {
       primary: PrimaryHomeButton(
         icon: Icons.qr_code_2_rounded,
         label: l10n.takeAttendance,
-        caption: l10n.comingSoon, // Faz 4
+        onPressed: () => context.push('/teacher/attendance'),
       ),
       actions: [
         QuickAction(

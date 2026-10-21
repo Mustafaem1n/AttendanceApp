@@ -3,13 +3,13 @@
 from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime
 
-from sqlalchemy import Select, func, select, update
+from sqlalchemy import Select, exists, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.errors import AppError
-from app.models import Course, Enrollment, ScheduleSlot, Section, User
+from app.models import AttendanceSession, Course, Enrollment, ScheduleSlot, Section, User
 from app.schemas.courses import (
     CourseCreate,
     CourseOut,
@@ -280,13 +280,10 @@ async def update_section(
 
 
 async def _has_history(db: AsyncSession, section_id: int) -> bool:
-    """Kayıt geçmişi olan şube silinmez (yoklama kaydı ancak kayıtlı öğrenciyle oluşur).
-
-    TODO(Faz 4): attendance_sessions da kontrol edilecek (öğrencisiz oturum ihtimali).
-    """
-    return bool(
-        await db.scalar(select(Enrollment.id).where(Enrollment.section_id == section_id).limit(1))
-    )
+    """Kayıt veya yoklama geçmişi olan şube silinmez, arşivlenir (FR-24)."""
+    enrollment = select(Enrollment.id).where(Enrollment.section_id == section_id)
+    session = select(AttendanceSession.id).where(AttendanceSession.section_id == section_id)
+    return bool(await db.scalar(select(exists(enrollment) | exists(session))))
 
 
 async def _delete_or_archive(db: AsyncSession, section: Section) -> str:
