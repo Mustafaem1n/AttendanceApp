@@ -1820,6 +1820,78 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu talebi yalnızca sistem yöneticisi onaylayabilir.'**
   String get errorSuperAdminOnly;
+
+  /// No description provided for @exportTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktar'**
+  String get exportTitle;
+
+  /// No description provided for @exportScope.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapsam'**
+  String get exportScope;
+
+  /// No description provided for @allSections.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm şubeler'**
+  String get allSections;
+
+  /// No description provided for @dateRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih aralığı'**
+  String get dateRange;
+
+  /// No description provided for @wholeTerm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm dönem'**
+  String get wholeTerm;
+
+  /// No description provided for @formatLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Biçim'**
+  String get formatLabel;
+
+  /// No description provided for @formatXlsx.
+  ///
+  /// In tr, this message translates to:
+  /// **'Excel (XLSX)'**
+  String get formatXlsx;
+
+  /// No description provided for @formatCsv.
+  ///
+  /// In tr, this message translates to:
+  /// **'CSV'**
+  String get formatCsv;
+
+  /// No description provided for @exportAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktar'**
+  String get exportAction;
+
+  /// No description provided for @exportReady.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya hazır: {name}'**
+  String exportReady(String name);
+
+  /// No description provided for @exportInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenciler satırlarda, kapanmış yoklamalar sütunlarda: + geldi, − gelmedi. Excel\'de hücreler yeşil/kırmızı renklendirilir.'**
+  String get exportInfo;
+
+  /// No description provided for @errorInvalidDateRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç tarihi bitişten sonra olamaz.'**
+  String get errorInvalidDateRange;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

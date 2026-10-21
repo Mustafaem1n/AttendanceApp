@@ -962,4 +962,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorSuperAdminOnly => 'Only the system administrator can decide on this request.';
+
+  @override
+  String get exportTitle => 'Export';
+
+  @override
+  String get exportScope => 'Scope';
+
+  @override
+  String get allSections => 'All sections';
+
+  @override
+  String get dateRange => 'Date range';
+
+  @override
+  String get wholeTerm => 'Whole term';
+
+  @override
+  String get formatLabel => 'Format';
+
+  @override
+  String get formatXlsx => 'Excel (XLSX)';
+
+  @override
+  String get formatCsv => 'CSV';
+
+  @override
+  String get exportAction => 'Export';
+
+  @override
+  String exportReady(String name) {
+    return 'File ready: $name';
+  }
+
+  @override
+  String get exportInfo =>
+      'Students in rows, closed attendances in columns: + present, − absent. Cells are colored green/red in Excel.';
+
+  @override
+  String get errorInvalidDateRange => 'Start date cannot be after the end date.';
 }

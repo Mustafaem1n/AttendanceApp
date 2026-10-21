@@ -1,6 +1,6 @@
 # 📋 Yoklama — QR Tabanlı Üniversite Yoklama Uygulaması
 
-> **Durum:** Faz 0–5 tamamlandı · Sıradaki: Faz 6
+> **Durum:** Faz 0–6 tamamlandı · Sıradaki: Faz 7
 > **Son güncelleme:** 2026-10-20
 > **İşaretleme:** `- [ ]` yapılmadı · `- [x]` tamamlandı · `- [~]` devam ediyor / kısmen
 
@@ -655,11 +655,18 @@ yoklama/
 > - Cihaz başına tek oturum: bir cihazdan yeniden giriş, o cihazın önceki (çıkış yapılmamış) oturumlarını kapatır; böylece "eski cihazdan çıkış yap" koşulu uygulama silinmiş cihazlarda kilitlenmez.
 
 ### Faz 6 — Export
-- [ ] `services/export.py`: matris oluşturma (ders veya şube, tarih aralığı)
-- [ ] CSV (UTF-8 BOM, `;` ayraç)
-- [ ] XLSX (`openpyxl`, başlık stili, yeşil/kırmızı hücreler, sütun genişlikleri, dondurulmuş başlık)
-- [ ] Testler (Türkçe karakter, boş aralık, şubesiz ders)
-- [ ] Flutter: Export ekranı (ders/şube, tarih aralığı, format) — mobilde paylaş, web'de indir
+- [x] `services/export.py`: matris oluşturma (ders veya şube, tarih aralığı)
+- [x] CSV (UTF-8 BOM, `;` ayraç)
+- [x] XLSX (`openpyxl`, başlık stili, yeşil/kırmızı hücreler, sütun genişlikleri, dondurulmuş başlık)
+- [x] Testler (Türkçe karakter, boş aralık, şubesiz ders)
+- [x] Flutter: Export ekranı (ders/şube, tarih aralığı, format) — mobilde paylaş, web'de indir
+
+> **Faz 6 notları:**
+> - `GET /admin/export?course_id=&section_id=&date_from=&date_to=&format=csv|xlsx` (planla aynı; tarih parametreleri `date_from`/`date_to`). Aralık verilmezse dönemin tamamı; ters aralık `INVALID_DATE_RANGE` (422). Yalnızca **kapanmış** oturumlar sütun olur; aynı güne iki oturum düşerse sütunda saat de yazar.
+> - Satırlar: kapsamdaki şubelerin şu anki öğrencileri + aralıkta kaydı olanlar (dersten ayrılmış öğrenciler de görünür). Öğrencinin o oturumda kaydı yoksa (o şubede/derste değildi) hücre boş. Devamsızlık % = gelmedi / (geldi + gelmedi).
+> - Formül enjeksiyonu: öğrencinin girdiği ad `=`, `+`, `-`, `@` ile başlarsa CSV'de `'` öneki eklenir, XLSX'te hücre metin olarak yazılır.
+> - Dosya adı Türkçe karakterli olabilir (`Content-Disposition` hem ASCII hem `filename*=UTF-8''`).
+> - Flutter: ders detayındaki ⬇ simgesi → Export ekranı. Mobilde paylaşım menüsü (`share_plus`), web'de doğrudan indirme. İstemci, bayt yanıtlarındaki hata gövdesini de çözer (süresi dolan token export sırasında da yenilenir).
 
 ### Faz 7 — Bildirimler & Mobil Detaylar
 - [ ] Firebase projesi, Android `google-services.json`, iOS `GoogleService-Info.plist` + APNs anahtarı

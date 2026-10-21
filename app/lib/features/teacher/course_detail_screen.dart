@@ -47,6 +47,12 @@ class CourseDetailScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(value?.code ?? ''),
         actions: [
+          if (value != null)
+            IconButton(
+              icon: const Icon(Icons.download_outlined),
+              tooltip: l10n.exportTitle,
+              onPressed: () => context.push('/teacher/courses/$courseId/export'),
+            ),
           if (value != null && !value.isArchived) ...[
             IconButton(
               icon: const Icon(Icons.edit_outlined),

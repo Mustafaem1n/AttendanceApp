@@ -94,6 +94,22 @@ void main() {
     expect(expired, isFalse);
   });
 
+  test('Bayt yanıtında (export) de TOKEN_EXPIRED yakalanıp token yenilenir', () async {
+    final (dio, api, refresh) = build(
+      (o) => o.headers['Authorization'] == 'Bearer new-access'
+          ? ResponseBody.fromBytes([1, 2, 3], 200)
+          : _error(401, 'TOKEN_EXPIRED'),
+      (_) => _json(200, {'access_token': 'new-access', 'refresh_token': 'new-refresh'}),
+    );
+    final res = await dio.get<List<int>>(
+      '/admin/export',
+      options: Options(responseType: ResponseType.bytes),
+    );
+    expect(res.data, [1, 2, 3]);
+    expect(refresh.requests, hasLength(1));
+    expect(api.requests, hasLength(2));
+  });
+
   test('Refresh reddedilirse oturum kapanır', () async {
     final (dio, _, _) = build(
       (_) => _error(401, 'TOKEN_EXPIRED'),

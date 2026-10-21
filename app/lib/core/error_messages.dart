@@ -30,6 +30,7 @@ extension ApiErrorL10n on AppLocalizations {
     'WRONG_PASSWORD' => errorWrongPassword,
     'TRANSFER_ALREADY_APPROVED' => errorTransferAlreadyApproved,
     'SUPER_ADMIN_ONLY' => errorSuperAdminOnly,
+    'INVALID_DATE_RANGE' => errorInvalidDateRange,
     'EMAIL_TAKEN' => errorEmailTaken,
     'STUDENT_NO_TAKEN' => errorStudentNoTaken,
     'PLATFORM_NOT_ALLOWED' => errorPlatformNotAllowed,

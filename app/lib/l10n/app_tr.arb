@@ -484,5 +484,24 @@
   "errorWrongPassword": "Mevcut şifre hatalı.",
   "errorTransferAlreadyApproved": "Onaylanmış ve henüz kullanmadığın bir iznin var.",
   "superAdminDecides": "Bu talebi sistem yöneticisi onaylar; sen yalnızca görüntüleyebilirsin.",
-  "errorSuperAdminOnly": "Bu talebi yalnızca sistem yöneticisi onaylayabilir."
+  "errorSuperAdminOnly": "Bu talebi yalnızca sistem yöneticisi onaylayabilir.",
+  "exportTitle": "Dışa aktar",
+  "exportScope": "Kapsam",
+  "allSections": "Tüm şubeler",
+  "dateRange": "Tarih aralığı",
+  "wholeTerm": "Tüm dönem",
+  "formatLabel": "Biçim",
+  "formatXlsx": "Excel (XLSX)",
+  "formatCsv": "CSV",
+  "exportAction": "Dışa aktar",
+  "exportReady": "Dosya hazır: {name}",
+  "@exportReady": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportInfo": "Öğrenciler satırlarda, kapanmış yoklamalar sütunlarda: + geldi, − gelmedi. Excel'de hücreler yeşil/kırmızı renklendirilir.",
+  "errorInvalidDateRange": "Başlangıç tarihi bitişten sonra olamaz."
 }

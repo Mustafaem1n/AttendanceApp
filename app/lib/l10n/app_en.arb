@@ -484,5 +484,24 @@
   "errorWrongPassword": "Current password is incorrect.",
   "errorTransferAlreadyApproved": "You already have an approved permission you haven't used yet.",
   "superAdminDecides": "The system administrator decides on this request; you can only view it.",
-  "errorSuperAdminOnly": "Only the system administrator can decide on this request."
+  "errorSuperAdminOnly": "Only the system administrator can decide on this request.",
+  "exportTitle": "Export",
+  "exportScope": "Scope",
+  "allSections": "All sections",
+  "dateRange": "Date range",
+  "wholeTerm": "Whole term",
+  "formatLabel": "Format",
+  "formatXlsx": "Excel (XLSX)",
+  "formatCsv": "CSV",
+  "exportAction": "Export",
+  "exportReady": "File ready: {name}",
+  "@exportReady": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exportInfo": "Students in rows, closed attendances in columns: + present, − absent. Cells are colored green/red in Excel.",
+  "errorInvalidDateRange": "Start date cannot be after the end date."
 }

@@ -955,4 +955,43 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorSuperAdminOnly => 'Bu talebi yalnızca sistem yöneticisi onaylayabilir.';
+
+  @override
+  String get exportTitle => 'Dışa aktar';
+
+  @override
+  String get exportScope => 'Kapsam';
+
+  @override
+  String get allSections => 'Tüm şubeler';
+
+  @override
+  String get dateRange => 'Tarih aralığı';
+
+  @override
+  String get wholeTerm => 'Tüm dönem';
+
+  @override
+  String get formatLabel => 'Biçim';
+
+  @override
+  String get formatXlsx => 'Excel (XLSX)';
+
+  @override
+  String get formatCsv => 'CSV';
+
+  @override
+  String get exportAction => 'Dışa aktar';
+
+  @override
+  String exportReady(String name) {
+    return 'Dosya hazır: $name';
+  }
+
+  @override
+  String get exportInfo =>
+      'Öğrenciler satırlarda, kapanmış yoklamalar sütunlarda: + geldi, − gelmedi. Excel\'de hücreler yeşil/kırmızı renklendirilir.';
+
+  @override
+  String get errorInvalidDateRange => 'Başlangıç tarihi bitişten sonra olamaz.';
 }

@@ -11,6 +11,7 @@ import '../features/auth/register_screen.dart';
 import '../features/auth/splash_screen.dart';
 import '../features/auth/user.dart';
 import '../features/device_request/device_request_screen.dart';
+import '../features/export/export_screen.dart';
 import '../features/profile/device_transfer_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -54,6 +55,10 @@ final _courseRoutes = GoRoute(
       path: ':courseId',
       builder: (_, state) => CourseDetailScreen(courseId: _id(state, 'courseId')),
       routes: [
+        GoRoute(
+          path: 'export',
+          builder: (_, state) => ExportScreen(courseId: _id(state, 'courseId')),
+        ),
         GoRoute(
           path: 'sections/new',
           builder: (_, state) => CourseFormScreen(courseId: _id(state, 'courseId')),

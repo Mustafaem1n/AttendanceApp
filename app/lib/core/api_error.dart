@@ -1,4 +1,19 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
+
+/// Hata gövdesi; bayt olarak istenen yanıtlarda (ör. export) JSON baytlardan çözülür.
+Map<String, dynamic>? _errorBody(Object? data) {
+  if (data is List<int>) {
+    try {
+      data = jsonDecode(utf8.decode(data));
+    } on FormatException {
+      return null;
+    }
+  }
+  if (data is Map && data['error'] is Map) return (data['error'] as Map).cast<String, dynamic>();
+  return null;
+}
 
 /// Sunucunun `{"error": {"code", "message", "details"}}` gövdesi.
 class ApiException implements Exception {
@@ -14,9 +29,8 @@ class ApiException implements Exception {
   final Map<String, dynamic> details;
 
   factory ApiException.fromDio(DioException e) {
-    final data = e.response?.data;
-    if (data is Map && data['error'] is Map) {
-      final error = data['error'] as Map;
+    final error = _errorBody(e.response?.data);
+    if (error != null) {
       final details = error['details'];
       return ApiException(
         error['code'] as String? ?? unknown,
@@ -43,9 +57,5 @@ Future<T> guardApi<T>(Future<T> Function() request) async {
 }
 
 extension DioErrorCode on DioException {
-  String? get apiCode {
-    final data = response?.data;
-    if (data is Map && data['error'] is Map) return (data['error'] as Map)['code'] as String?;
-    return null;
-  }
+  String? get apiCode => _errorBody(response?.data)?['code'] as String?;
 }
