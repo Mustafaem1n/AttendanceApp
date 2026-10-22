@@ -9,7 +9,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
+from app.core.config import get_settings
 from app.core.errors import AppError, forbidden
+from app.core.rate_limit import limiter
 from app.core.security import (
     DEVICE_REQUEST_STATUS_LIFETIME,
     create_device_request_token,
@@ -86,10 +88,21 @@ def _my_request(req: DeviceChangeRequest) -> MyDeviceRequest:
     )
 
 
+def _limit_requests(user_id: int) -> None:
+    """Her talep yeniden bildirim gönderir: öğrenci başına sınırlı."""
+    settings = get_settings()
+    limiter.hit(
+        f"device-request:{user_id}",
+        settings.device_request_limit_per_user,
+        settings.rate_limit_window_seconds,
+    )
+
+
 async def create_or_update(
     db: AsyncSession, token: str, install_id: str | None, body: CreateDeviceRequest
 ) -> MyDeviceRequestResponse:
     user_id, device = authorize_request_token(token, install_id)
+    _limit_requests(user_id)
     user = await db.get(User, user_id)
     if user is None or not user.is_active or not user.is_student:
         raise forbidden()
@@ -209,6 +222,7 @@ async def _latest_transfer(db: AsyncSession, user_id: int) -> DeviceChangeReques
 
 async def create_transfer(db: AsyncSession, student: User, message: str) -> MyDeviceRequest:
     """Öğrenci, giriş yaptığı (bağlı) cihazdan cihaz değiştirmek için izin ister."""
+    _limit_requests(student.id)
     pending = await db.scalar(
         select(DeviceChangeRequest)
         .where(

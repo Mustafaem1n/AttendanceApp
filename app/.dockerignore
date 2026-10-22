@@ -1,0 +1,7 @@
+# Yalnızca web derlemesi için gerekenler imaja girer
+build
+.dart_tool
+android
+ios
+test
+*.iml

@@ -1,0 +1,57 @@
+# Üretim ters proxy'si (PLAN.md §5, §9.3): otomatik HTTPS (Let's Encrypt), Flutter Web
+# admin panelini statik sunar, /api ve WebSocket isteklerini FastAPI'ye iletir.
+#
+# DOMAIN: .env içinde (ör. yoklama.universite.edu.tr). DNS kaydı sunucuyu göstermeli,
+# 80 ve 443 portları açık olmalı. ACME_EMAIL sertifika bildirimleri içindir.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	# İstek gövdesi sınırı: en büyük istek bile birkaç KB (QR, formlar).
+	request_body {
+		max_size 1MB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(self), geolocation=(), microphone=()"
+		-Server
+	}
+
+	# REST + WebSocket (/api/v1/ws/...): Caddy WebSocket yükseltmesini kendiliğinden iletir.
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+
+	# Flutter Web: bilinmeyen yollar uygulamaya düşer (istemci tarafı yönlendirme).
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+
+		# index.html ve service worker önbelleğe alınmaz → yeni sürüm hemen yüklenir.
+		@fresh path / /index.html /flutter_service_worker.js /flutter_bootstrap.js /version.json
+		header @fresh Cache-Control "no-cache"
+	}
+
+	# Erişim günlüğü: WebSocket access token'ı URL'de (?token=) taşınır → günlükte gizlenir.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					replace token REDACTED
+				}
+				request>headers>Authorization delete
+				request>headers>Cookie delete
+			}
+		}
+	}
+}

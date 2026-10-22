@@ -1,0 +1,9 @@
+# Kopyala: cp key.properties.example key.properties  (key.properties git dışında)
+# Anahtar oluşturma (bir kez; dosyayı ve şifreleri güvenli yerde yedekleyin — kaybedilirse
+# uygulama mağazada güncellenemez):
+#   keytool -genkey -v -keystore ~/yoklama-upload.jks -keyalg RSA -keysize 2048 \
+#     -validity 10000 -alias upload
+storePassword=
+keyPassword=
+keyAlias=upload
+storeFile=/Users/KULLANICI/yoklama-upload.jks

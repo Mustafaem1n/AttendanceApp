@@ -22,8 +22,19 @@ from app.services.users import create_user
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
+def _client_ip(request: Request) -> str:
+    # Ters proxy arkasında X-Forwarded-For'dan gelir (uvicorn: FORWARDED_ALLOW_IPS).
+    return request.client.host if request.client else "unknown"
+
+
 @router.post("/register", status_code=status.HTTP_201_CREATED)
-async def register(body: RegisterRequest, db: DbSession) -> UserOut:
+async def register(body: RegisterRequest, db: DbSession, request: Request) -> UserOut:
+    settings = get_settings()
+    limiter.hit(
+        f"register:ip:{_client_ip(request)}",
+        settings.register_limit_per_ip,
+        settings.rate_limit_window_seconds,
+    )
     user = await create_user(db, role=UserRole.STUDENT, **body.model_dump())
     return UserOut.model_validate(user, from_attributes=True)
 
@@ -32,10 +43,9 @@ async def register(body: RegisterRequest, db: DbSession) -> UserOut:
 async def login(body: LoginRequest, db: DbSession, request: Request) -> LoginResponse:
     # Yalnızca başarısız girişler sayılır: aynı IP'yi paylaşan (kampüs ağı, ters proxy)
     # yüzlerce öğrencinin normal girişleri birbirini kilitlemez.
-    # IP, ters proxy arkasında X-Forwarded-For'dan gelir (uvicorn: FORWARDED_ALLOW_IPS).
     settings = get_settings()
     window = settings.rate_limit_window_seconds
-    ip = request.client.host if request.client else "unknown"
+    ip = _client_ip(request)
     keys = {
         f"login:ip:{ip}": settings.login_limit_per_ip,
         f"login:id:{body.identifier.lower()}": settings.login_limit_per_identifier,

@@ -56,8 +56,38 @@ class FakeTermsRepository extends TermsRepository {
   @override
   Future<Term?> active() async => activeTerm;
 
+  /// Boşsa yalnızca aktif dönem listelenir.
+  List<Term> terms = [];
+  ApiException? failWith;
+  final saved = <String>[];
+
   @override
-  Future<List<Term>> list() async => [?activeTerm];
+  Future<List<Term>> list() async => terms.isEmpty ? [?activeTerm] : terms;
+
+  @override
+  Future<Term> create(String name, DateTime start, DateTime end, {required bool active}) async {
+    if (failWith != null) throw failWith!;
+    saved.add('create:$name:${_day(start)}:${_day(end)}:$active');
+    final term = Term(id: 99, name: name, startDate: start, endDate: end, isActive: active);
+    terms = [...await list(), term];
+    return term;
+  }
+
+  @override
+  Future<Term> update(
+    int id,
+    String name,
+    DateTime start,
+    DateTime end, {
+    required bool active,
+  }) async {
+    saved.add('update:$id:$name:${_day(start)}:${_day(end)}:$active');
+    final term = Term(id: id, name: name, startDate: start, endDate: end, isActive: active);
+    terms = [for (final t in await list()) t.id == id ? term : t];
+    return term;
+  }
+
+  static String _day(DateTime d) => '${d.year}-${d.month}-${d.day}';
 }
 
 class FakeCoursesRepository extends CoursesRepository {

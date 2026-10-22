@@ -1,7 +1,7 @@
 # 📋 Yoklama — QR Tabanlı Üniversite Yoklama Uygulaması
 
-> **Durum:** Faz 0–7 tamamlandı (Firebase projesi kurulumu hariç) · Sıradaki: Faz 8
-> **Son güncelleme:** 2026-10-20
+> **Durum:** Faz 0–8 tamamlandı (Firebase, mağaza imzalama ve sunucu kurulumu kullanıcı hesaplarıyla yapılacak)
+> **Son güncelleme:** 2026-10-22
 > **İşaretleme:** `- [ ]` yapılmadı · `- [x]` tamamlandı · `- [~]` devam ediyor / kısmen
 
 ---
@@ -694,15 +694,29 @@ yoklama/
 > - Çeviri denetimi: TR/EN 300 anahtar birebir; kodda çevrilmemiş görünür metin yok; sunucunun tüm hata kodlarının istemcide karşılığı var (iç savunma kodu `REQUEST_INCOMPLETE` genel mesaja düşer). Koyu tema ekran görüntüleriyle kontrol edildi (QR her temada beyaz zemin üzerinde siyah).
 
 ### Faz 8 — Kalite, Dağıtım
-- [ ] Backend uçtan uca test: kayıt → derse katıl → yoklama → okut → kapat → export
-- [ ] Flutter widget testleri (form, bar, QR ekranı)
-- [ ] Yük testi: 300 eşzamanlı okutma (`locust`)
-- [ ] Güvenlik kontrolü: yetki sınırları (öğretmen başka öğretmenin dersini göremez), rate limit, input validasyonu
-- [ ] `Caddyfile` + production `docker-compose` + Flutter Web build'inin sunulması
-- [ ] CLI: `seed-demo` (demo öğretmen, ders, öğrenciler)
-- [ ] GitHub Actions CI
-- [ ] Android release build (imzalama) + iOS build (Xcode, signing)
-- [ ] README: kurulum, çalıştırma, dağıtım talimatları
+- [x] Backend uçtan uca test: kayıt → derse katıl → yoklama → okut → kapat → export
+- [x] Flutter widget testleri (form, bar, QR ekranı)
+- [x] Yük testi: 300 eşzamanlı okutma (`locust`)
+- [x] Güvenlik kontrolü: yetki sınırları (öğretmen başka öğretmenin dersini göremez), rate limit, input validasyonu
+- [x] `Caddyfile` + production `docker-compose` + Flutter Web build'inin sunulması
+- [x] CLI: `seed-demo` (demo öğretmen, ders, öğrenciler)
+- [x] GitHub Actions CI
+- [x] Android release build (imzalama) + iOS build (Xcode, signing)
+- [x] README: kurulum, çalıştırma, dağıtım talimatları
+
+> **Faz 8 notları:**
+> - Uçtan uca test (`tests/test_e2e.py`) yalnızca HTTP API'si üzerinden: super admin dönem + öğretmen açar → öğretmen ders açar → öğrenciler kayıt olur, ders kodu ile bulup katılır → ders saatinde şube önerilir → yoklama → QR okutma (eski QR reddedilir) → kapanış ("Gelmedi") → devamsızlık özeti → CSV/XLSX export.
+> - Form, bar ve QR ekranı testleri önceki fazlarda yazılmıştı; eksik kalan super admin ekranları (dönem ekleme/düzenleme, öğretmen oluşturma) eklendi.
+> - **Güvenlik kontrolü** (`tests/test_security.py`): uç listesi OpenAPI şemasından alınır → her korumalı uç token'sız/sahte token'la 401; rol sınırları (öğrenci → öğretmen/super uçları 403, öğretmen → super ve öğrenci uçları 403); başka öğretmenin ders/şube/oturum/kayıt/export/WS'si 404 (varlığı sızmaz, hiçbir şey değişmez); öğrenci başkasının kaydını silemez; çalınan token başka cihazdan kullanılamaz; girdi doğrulaması. Bulunan ve düzeltilen açıklar: **kayıt ucunda rate limit yoktu** (IP başına eklendi), **cihaz talepleri her gönderimde yeniden bildirim yolluyordu** (öğrenci başına sınır), üretimde `/docs` ve `/openapi.json` kapatıldı.
+> - **Yük testi** (`loadtest/locustfile.py`, `uv run --group load locust …`): ilk koşuda 300 eşzamanlı girişin 75'i 500 verdi — Argon2 olay döngüsünü bloke ediyor ve hash süresince veritabanı bağlantısı tutuluyordu, havuz (5+10) tükendi. Düzeltme: hash/doğrulama thread'de (`asyncio.to_thread`), girişte hash öncesi bağlantı havuza bırakılır, havuz boyutu ayarlanabilir (`DB_POOL_SIZE`=10, `DB_MAX_OVERFLOW`=20). Sonuç (Apple M4, tek uvicorn süreci): **300/300 okutma başarılı, medyan 560 ms, en yavaş 914 ms**; 300 eşzamanlı giriş medyan ~8 sn (cihaz başına bir kez).
+> - **Dağıtım:** `docker-compose.prod.yml` (db + api + web), `deploy/web.Dockerfile` (Flutter Web derlemesi + Caddy), `Caddyfile` (otomatik HTTPS, `/api` → FastAPI, SPA yönlendirmesi, güvenlik başlıkları, 1 MB istek sınırı, günlükte `?token=` ve `Authorization` gizlenir). Yalnızca Caddy dışarıya açık; API tek süreç (canlı akış + rate limit süreç belleğinde → çok worker için Redis). Caddyfile gerçek Caddy 2.11 ile doğrulandı ve yerelde denendi; Docker bu makinede kurulu olmadığı için imajlar ilk kez CI'da derlenecek.
+> - `seed-demo`: aktif dönem yoksa açar, `ogretmen@demo.edu.tr`, her gün 08:00–22:00 programlı `DEMO101`, `--students N` öğrenci (şifre `demo1234`); tekrar çalıştırılabilir, üretimde `--force` ister.
+> - CI (`.github/workflows/ci.yml`): backend (ruff, mypy, pytest + PostgreSQL servisi), app (analyze, format, test, web build), Docker imajları + Caddyfile + compose doğrulaması.
+> - **Android:** `key.properties` (git dışında, örneği `android/key.properties.example`) varsa release imzası, yoksa debug imzası. Gradle JDK 17/21 ister (JDK 25 desteklenmiyor). Release derlemesi JDK 17 ile doğrulandı (`app-release.apk`). `permission_handler_android` 14.x AGP 9 + compileSdk 37 istediği için `dependency_overrides` ile 13.0.1'de tutuldu (AGP 9'a geçilince kaldırılabilir). Bu makinede `flutter build apk`, Android Studio araması (Spotlight/`mdfind`) takıldığı için `android/` içinde `./gradlew assembleRelease` ile derlendi.
+> - **iOS:** `flutter build ios --release --no-codesign` başarılı (Xcode 27.1). Mağaza için imzalama (Team, Bundle ID, Push yeteneği) Apple Developer hesabıyla yapılır; adımlar README'de.
+> - **Kullanıcıya kalan (hesap gerektirir):** Play Console yükleme anahtarı, Apple Developer hesabı + Xcode imzalama/Push yeteneği, Firebase projesi (Faz 7), sunucu + alan adı.
+> - **Plan dışı, karar bekleyen:** veritabanı yedeği (öneri: günlük `pg_dump` + sunucu dışı kopya + geri yükleme denemesi); iOS Firebase'in CocoaPods'tan Swift Package Manager'a taşınması.
+> - Not: §9'daki `slowapi`, `apscheduler`, `testcontainers` yerine süreç içi rate limiter, lifespan arka plan görevi ve geçici PostgreSQL kümesi (CI'da servis konteyneri) kullanıldı.
 
 ---
 

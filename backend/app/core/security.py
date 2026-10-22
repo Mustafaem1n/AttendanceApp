@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -22,16 +23,24 @@ _password_hash = PasswordHash.recommended()  # Argon2id
 _DUMMY_HASH = _password_hash.hash("yoklama-dummy-password")
 
 
-def hash_password(password: str) -> str:
-    return _password_hash.hash(password)
+# Argon2 bilinçli olarak yavaş ve CPU yoğun: olay döngüsünü bloke etmesin diye thread'de
+# çalışır (argon2-cffi GIL'i bırakır → eşzamanlı girişler çekirdeklere yayılır).
 
 
-def verify_password(password: str, password_hash: str | None) -> tuple[bool, str | None]:
-    """(doğru mu, gerekiyorsa yeni hash) döner."""
+async def hash_password(password: str) -> str:
+    return await asyncio.to_thread(_password_hash.hash, password)
+
+
+def _verify(password: str, password_hash: str | None) -> tuple[bool, str | None]:
     if password_hash is None:
         _password_hash.verify(password, _DUMMY_HASH)
         return False, None
     return _password_hash.verify_and_update(password, password_hash)
+
+
+async def verify_password(password: str, password_hash: str | None) -> tuple[bool, str | None]:
+    """(doğru mu, gerekiyorsa yeni hash) döner."""
+    return await asyncio.to_thread(_verify, password, password_hash)
 
 
 @dataclass(frozen=True, slots=True)

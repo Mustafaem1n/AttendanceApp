@@ -32,7 +32,7 @@ async def create_user(
         last_name=last_name,
         email=email,
         student_no=student_no,
-        password_hash=hash_password(password),
+        password_hash=await hash_password(password),
     )
     db.add(user)
     try:

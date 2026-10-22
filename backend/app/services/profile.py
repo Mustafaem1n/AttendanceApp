@@ -15,12 +15,12 @@ from app.schemas.auth import TokenPair
 from app.services.auth import issue_tokens
 
 
-def _check_current_password(user: User, password: str) -> None:
+async def _check_current_password(user: User, password: str) -> None:
     """Yanlış şifre 400 döner (401 oturumu düşürürdü); denemeler sınırlıdır."""
     settings = get_settings()
     key = f"pwd:{user.id}"
     limiter.check(key, settings.login_limit_per_identifier, settings.rate_limit_window_seconds)
-    ok, _ = verify_password(password, user.password_hash)
+    ok, _ = await verify_password(password, user.password_hash)
     if not ok:
         limiter.record(key)
         raise AppError(400, "WRONG_PASSWORD", "Mevcut şifre hatalı")
@@ -30,8 +30,8 @@ async def change_password(
     db: AsyncSession, user: User, device: Device | None, current: str, new: str
 ) -> TokenPair:
     """Şifre değişince diğer tüm oturumlar kapanır; bu cihaz için yeni token'lar döner."""
-    _check_current_password(user, current)
-    user.password_hash = hash_password(new)
+    await _check_current_password(user, current)
+    user.password_hash = await hash_password(new)
     user.token_version += 1
     await db.execute(
         update(RefreshToken)
@@ -42,7 +42,7 @@ async def change_password(
 
 
 async def change_email(db: AsyncSession, user: User, current: str, email: str) -> User:
-    _check_current_password(user, current)
+    await _check_current_password(user, current)
     if email != user.email and await db.scalar(select(User.id).where(User.email == email)):
         raise AppError(409, "EMAIL_TAKEN")
     user.email = email

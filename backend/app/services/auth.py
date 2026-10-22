@@ -31,7 +31,9 @@ async def login(db: AsyncSession, body: LoginRequest) -> tuple[User, TokenPair]:
     user = await db.scalar(
         select(User).where(or_(User.email == identifier, User.student_no == identifier))
     )
-    ok, new_hash = verify_password(body.password, user.password_hash if user else None)
+    # Hash süresince veritabanı bağlantısı havuza dönsün (kalabalık girişte havuz tükenmesin).
+    await db.commit()
+    ok, new_hash = await verify_password(body.password, user.password_hash if user else None)
     if user is None or not ok:
         raise unauthorized("INVALID_CREDENTIALS", "E-posta/öğrenci no veya şifre hatalı")
     if not user.is_active:

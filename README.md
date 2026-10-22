@@ -42,7 +42,9 @@ flutter run -d chrome --web-port 8080         # admin web paneli
 flutter run --dart-define=API_BASE_URL=http://192.168.1.10:8000/api/v1   # gerçek cihazdan yerel API
 ```
 
-## Kod kalitesi
+## Testler ve kod kalitesi
+
+Her push ve PR'da [GitHub Actions](.github/workflows/ci.yml) aşağıdakilerin tamamını çalıştırır; ayrıca Docker imajlarını derler, Caddyfile ve compose dosyalarını doğrular.
 
 ```bash
 # backend
@@ -66,7 +68,29 @@ cd backend
 uv run python -m app.cli create-superadmin --email admin@uni.edu.tr --first-name Ad --last-name Soyad
 ```
 
-Super admin, `POST /api/v1/super/teachers` ile öğretmen hesaplarını oluşturur. Öğrenciler uygulamadan kayıt olur.
+Super admin, web panelinden (veya `POST /api/v1/super/teachers`) öğretmen hesaplarını oluşturur. Öğrenciler uygulamadan kayıt olur.
+
+### Demo verisi
+
+```bash
+uv run python -m app.cli seed-demo --students 30
+```
+
+Aktif dönem yoksa açar; `ogretmen@demo.edu.tr` öğretmeni, haftanın her günü 08:00–22:00 arası programlı `DEMO101` dersi ve ona kayıtlı `ogrenci001@demo.edu.tr …` (öğrenci no `DEMO0001 …`) öğrencilerini oluşturur. Şifre: `demo1234` (`--password` ile değiştirilebilir). Tekrar çalıştırılabilir; üretim ortamında (`ENVIRONMENT=production`) `--force` olmadan çalışmaz.
+
+Öne çıkan testler: `tests/test_e2e.py` (kayıt → derse katılma → yoklama → okutma → kapatma → export, yalnızca HTTP üzerinden), `tests/test_security.py` (her uç için kimlik doğrulama, rol ve sahiplik sınırları, rate limit, girdi doğrulaması).
+
+### Yük testi (300 eşzamanlı okutma)
+
+```bash
+cd backend
+uv run python -m app.cli seed-demo --students 300
+uv run uvicorn app.main:app --port 8000          # ayrı terminalde
+uv run --group load locust -f loadtest/locustfile.py --host http://localhost:8000 \
+    --headless --users 300 --spawn-rate 300 --run-time 60s
+```
+
+Betik demo öğretmeni adına yoklama açar; 300 öğrenci giriş yapar ve QR'ı aynı anda okutur. Referans ölçüm (Apple M4, tek uvicorn süreci, yerel PostgreSQL 17): 300/300 okutma başarılı, medyan 560 ms, en yavaş 914 ms. Girişler (Argon2, cihaz başına bir kez) aynı anda 300 kişide medyan ~8 sn sürer.
 
 ## Migration
 
@@ -93,3 +117,54 @@ Firebase yapılandırılana kadar bildirimler kapalıdır: uygulama ve sunucu no
    ```
 
 Gönderilen bildirimler (PLAN.md §3.11): yoklama başladı (şubedeki öğrenciler), devamsızlık hakkı 1 kaldı / sınır aşıldı, cihaz talebi geldi (öğretmen veya super admin), talep onaylandı/reddedildi (öğrenci). Bildirim metni, cihazın uygulama diline (TR/EN) göre gönderilir.
+
+## Üretime dağıtım
+
+Tek sunucu, Docker Compose: PostgreSQL + API + Caddy (otomatik HTTPS, Flutter Web admin paneli). Dışarıya yalnızca 80/443 açılır.
+
+1. Alan adının DNS kaydını sunucuya yönlendir; 80 ve 443 portlarını aç.
+2. Ortam dosyası:
+   ```bash
+   cp .env.example .env
+   ```
+   `.env` içinde: `ENVIRONMENT=production`, güçlü `JWT_SECRET` (`python -c "import secrets; print(secrets.token_urlsafe(48))"`), güçlü `POSTGRES_PASSWORD`, `DOMAIN`, `ACME_EMAIL`. Push için `FIREBASE_CREDENTIALS_FILE` (servis hesabı JSON'unun sunucudaki yolu).
+3. Başlat:
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d --build
+   docker compose -f docker-compose.prod.yml exec api python -m app.cli create-superadmin \
+       --email admin@universite.edu.tr --first-name Ad --last-name Soyad
+   ```
+4. Web paneli: `https://DOMAIN` · API: `https://DOMAIN/api/v1` · Mobil uygulama bu adresle derlenir:
+   `--dart-define=API_BASE_URL=https://DOMAIN/api/v1`.
+
+Notlar:
+- Migration'lar API konteyneri her başladığında uygulanır (`alembic upgrade head`).
+- Üretimde `/docs` ve `/openapi.json` kapalıdır.
+- [Caddyfile](Caddyfile): güvenlik başlıkları, 1 MB istek sınırı, erişim günlüğünde WebSocket token'ı (`?token=`) ve `Authorization` başlığı gizlenir.
+- API **tek süreç** çalışır: canlı yoklama akışı ve rate limit süreç belleğindedir. Birden fazla worker/sunucu gerekirse önce Redis'e taşınmalıdır.
+- Güncelleme: `git pull && docker compose -f docker-compose.prod.yml up -d --build`.
+
+## Mobil sürüm derleme
+
+### Android
+
+1. Yükleme anahtarı oluştur ve `app/android/key.properties` dosyasını [örneğinden](app/android/key.properties.example) doldur (ikisi de git dışında; anahtarı ve şifreleri yedekle, kaybedilirse Play Store'da güncelleme yapılamaz).
+2. Derle:
+   ```bash
+   cd app
+   flutter build appbundle --release --dart-define=API_BASE_URL=https://DOMAIN/api/v1
+   # build/app/outputs/bundle/release/app-release.aab → Google Play Console
+   ```
+   `key.properties` yoksa derleme debug anahtarıyla imzalanır (yalnızca deneme içindir).
+3. Android Gradle, JDK 17 veya 21 ister (JDK 25 desteklenmiyor). Birden fazla JDK varsa:
+   `flutter config --jdk-dir /Library/Java/JavaVirtualMachines/temurin-17.jdk/Contents/Home`.
+
+### iOS
+
+1. Apple Developer hesabı gerekir. Xcode'da `app/ios/Runner.xcworkspace` → Runner → *Signing & Capabilities*: Team seç, Bundle Identifier'ı hesabına göre ayarla, **Push Notifications** yeteneğini ekle.
+2. Derle ve yükle:
+   ```bash
+   cd app
+   flutter build ipa --release --dart-define=API_BASE_URL=https://DOMAIN/api/v1
+   # build/ios/ipa/*.ipa → Transporter veya Xcode Organizer ile App Store Connect
+   ```
