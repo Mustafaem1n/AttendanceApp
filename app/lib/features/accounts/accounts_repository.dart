@@ -6,7 +6,7 @@ import '../../core/api_error.dart';
 import '../auth/user.dart';
 
 /// Hesap yönetimi: şifre sıfırlama (öğretmen: kendi öğrencileri, super admin: herkes),
-/// kullanıcı arama ve hesabı devre dışı bırakma (super admin).
+/// kullanıcı arama, hesabı devre dışı bırakma ve öğrenci silme (super admin).
 class AccountsRepository {
   AccountsRepository(this._dio);
 
@@ -25,6 +25,10 @@ class AccountsRepository {
     );
     return [for (final u in res.data!) AppUser.fromJson(u as Map<String, dynamic>)];
   });
+
+  /// Öğrenciyi ve tüm verisini kalıcı olarak siler.
+  Future<void> deleteStudent(int userId) =>
+      guardApi(() => _dio.delete<void>('/super/users/$userId'));
 
   Future<AppUser> setActive(int userId, {required bool active}) => guardApi(() async {
     final res = await _dio.put<Map<String, dynamic>>(

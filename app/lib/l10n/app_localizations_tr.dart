@@ -1058,4 +1058,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorCannotManageSelf => 'Kendi hesabın için Profil\'i kullan.';
+
+  @override
+  String get deleteStudent => 'Öğrenciyi sil';
+
+  @override
+  String deleteStudentConfirm(String name) {
+    return '$name kalıcı olarak silinsin mi?';
+  }
+
+  @override
+  String get deleteStudentBody =>
+      'Öğrencinin hesabı, tüm yoklama kayıtları, ders kayıtları, cihazları ve talepleri silinir. Bu işlem geri alınamaz; yalnızca hesabı kapatmak için \"Hesabı devre dışı bırak\"ı kullan.';
+
+  @override
+  String get studentDeleted => 'Öğrenci silindi';
+
+  @override
+  String get errorOnlyStudentsDeletable => 'Öğretmen hesapları silinmez, devre dışı bırakılır.';
 }

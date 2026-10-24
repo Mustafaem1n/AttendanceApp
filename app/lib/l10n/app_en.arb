@@ -522,5 +522,10 @@
   "disableAccountConfirm": "{name} will not be able to sign in and open sessions will be closed. Courses and attendance history are kept; the account can be enabled again.",
   "accountDisabledDone": "Account disabled",
   "accountEnabledDone": "Account enabled",
-  "errorCannotManageSelf": "Use Profile for your own account."
+  "errorCannotManageSelf": "Use Profile for your own account.",
+  "deleteStudent": "Delete student",
+  "deleteStudentConfirm": "Permanently delete {name}?",
+  "deleteStudentBody": "The student's account, all attendance records, enrollments, devices and requests are deleted. This cannot be undone; to only close the account, use \"Disable account\".",
+  "studentDeleted": "Student deleted",
+  "errorOnlyStudentsDeletable": "Teacher accounts are not deleted; disable them instead."
 }

@@ -135,6 +135,25 @@ class _UserTile extends ConsumerWidget {
     }
   }
 
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirmDialog(
+      context,
+      title: l10n.deleteStudentConfirm(user.fullName),
+      body: l10n.deleteStudentBody,
+      confirmLabel: l10n.deleteStudent,
+      destructive: true,
+    );
+    if (!ok || !context.mounted) return;
+    try {
+      await ref.read(accountsRepositoryProvider).deleteStudent(user.id);
+      ref.invalidate(usersSearchProvider(query));
+      if (context.mounted) showSnack(context, l10n.studentDeleted);
+    } on ApiException catch (e) {
+      if (context.mounted) showSnack(context, l10n.apiError(e));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -173,6 +192,7 @@ class _UserTile extends ConsumerWidget {
       trailing: PopupMenuButton<String>(
         onSelected: (action) => switch (action) {
           'reset' => resetPasswordFlow(context, ref, userId: user.id, name: user.fullName),
+          'delete' => _delete(context, ref),
           _ => _setActive(context, ref, disabled),
         },
         itemBuilder: (_) => [
@@ -190,6 +210,15 @@ class _UserTile extends ConsumerWidget {
               title: Text(disabled ? l10n.enableAccount : l10n.disableAccount),
             ),
           ),
+          // Yalnızca öğrenciler silinir; öğretmenler devre dışı bırakılır.
+          if (user.role == UserRole.student)
+            PopupMenuItem(
+              value: 'delete',
+              child: ListTile(
+                leading: Icon(Icons.delete_forever_outlined, color: theme.colorScheme.error),
+                title: Text(l10n.deleteStudent, style: TextStyle(color: theme.colorScheme.error)),
+              ),
+            ),
         ],
       ),
     );

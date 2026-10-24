@@ -37,6 +37,15 @@ class FakeAccountsRepository extends AccountsRepository {
   }
 
   @override
+  Future<void> deleteStudent(int userId) async {
+    calls.add('delete:$userId');
+    users = [
+      for (final u in users)
+        if (u.id != userId) u,
+    ];
+  }
+
+  @override
   Future<AppUser> setActive(int userId, {required bool active}) async {
     calls.add('active:$userId:$active');
     users = [
@@ -220,6 +229,33 @@ void main() {
       await tester.pumpAndSettle();
       await expectTemporaryPasswordShown(tester, 'Mehmet Hoca');
       expect(accounts.calls, contains('reset:2'));
+
+      // Öğretmenin menüsünde silme yok; öğrencininkinde var (onaylı)
+      await tester.tap(menuOf('Mehmet Hoca'));
+      await tester.pumpAndSettle();
+      expect(find.text('Öğrenciyi sil'), findsNothing);
+      await tester.tapAt(Offset.zero); // menüyü kapat
+      await tester.pumpAndSettle();
+
+      await tester.tap(menuOf('Ece Kapalı'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Öğrenciyi sil'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ece Kapalı kalıcı olarak silinsin mi?'), findsOneWidget);
+      // Vazgeçilirse silinmez
+      await tester.tap(find.widgetWithText(TextButton, 'Vazgeç'));
+      await tester.pumpAndSettle();
+      expect(accounts.calls.where((c) => c.startsWith('delete')), isEmpty);
+
+      await tester.tap(menuOf('Ece Kapalı'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Öğrenciyi sil'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Öğrenciyi sil'));
+      await tester.pumpAndSettle();
+      expect(accounts.calls, contains('delete:4'));
+      expect(find.text('Öğrenci silindi'), findsOneWidget);
+      expect(find.text('Ece Kapalı'), findsNothing);
 
       // Kendi hesabı: sunucu hatası gösterilir
       accounts.failWith = const ApiException('CANNOT_MANAGE_SELF', statusCode: 400);

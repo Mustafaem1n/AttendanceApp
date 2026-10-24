@@ -1,8 +1,11 @@
-"""Hesap yönetimi: şifre sıfırlama ve hesabı devre dışı bırakma (PLAN.md §13 madde 4).
+"""Hesap yönetimi: şifre sıfırlama, hesabı devre dışı bırakma, öğrenci silme (PLAN.md §13).
 
 E-posta altyapısı olmadığından şifre, öğretmen (yalnızca kendi öğrencileri) veya super admin
 tarafından sıfırlanır: sunucu geçici bir şifre üretir, bir kez gösterilir; kullanıcı
 giriş yaptıktan sonra Profil'den değiştirir.
+
+Veri saklama: öğrenci verisi süresiz tutulur; yalnızca super admin öğrenciyi (ve tüm
+verisini) kalıcı olarak silebilir. Öğretmen/super admin hesapları silinmez, devre dışı bırakılır.
 """
 
 import logging
@@ -14,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError
 from app.core.security import hash_password
-from app.models import PushToken, RefreshToken, User, UserRole
+from app.models import PushToken, RefreshToken, ScanAttempt, User, UserRole
 from app.services.device_requests import visible_students
 
 log = logging.getLogger(__name__)
@@ -84,6 +87,25 @@ async def set_active(db: AsyncSession, actor: User, user_id: int, active: bool) 
             actor.id,
         )
     return user
+
+
+async def delete_student(db: AsyncSession, actor: User, user_id: int) -> None:
+    """Öğrenciyi ve tüm verisini kalıcı olarak siler (geri alınamaz).
+
+    Veritabanı CASCADE ile birlikte silinenler: yoklama kayıtları (ve düzeltme geçmişi),
+    ders kayıtları, cihazlar, cihaz talepleri, oturum token'ları, push token'ları, bildirim
+    kayıtları. Yabancı anahtarı olmayan okutma denemeleri burada silinir.
+    """
+    user = await _managed_user(db, actor, user_id)
+    if not user.is_student:
+        raise AppError(
+            409, "ONLY_STUDENTS_DELETABLE", "Öğretmen hesapları silinmez, devre dışı bırakılır"
+        )
+    await db.execute(delete(ScanAttempt).where(ScanAttempt.student_id == user.id))
+    # ORM delete ilişkileri yükleyip NULL'lamaya çalışır; CASCADE'i veritabanı yapsın.
+    await db.execute(delete(User).where(User.id == user.id))
+    await db.commit()
+    log.info("Öğrenci silindi: kullanıcı %s, işlem yapan %s", user_id, actor.id)
 
 
 async def search(

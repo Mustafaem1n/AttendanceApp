@@ -374,6 +374,7 @@ device_change_requests ek: partial UNIQUE (user_id) WHERE status='pending'
 | POST | `/super/teachers` | Öğretmen hesabı oluştur |
 | GET | `/super/users?q=&role=` | Kullanıcı arama (super admin) |
 | PUT | `/super/users/{id}/active` | Hesabı devre dışı bırak / etkinleştir (super admin) |
+| DELETE | `/super/users/{id}` | Öğrenciyi ve tüm verisini kalıcı sil (yalnızca super admin, yalnızca öğrenci) |
 | POST | `/admin/users/{id}/reset-password` | Geçici şifre üret (öğretmen: kendi öğrencileri, super admin: herkes) |
 
 ### Öğrenci
@@ -405,7 +406,7 @@ device_change_requests ek: partial UNIQUE (user_id) WHERE status='pending'
 | GET | `/admin/export?course_id=&section_id=&from=&to=&format=csv\|xlsx` | Matris export |
 
 ### Hata Kodları (istemcide TR/EN çevrilir)
-`VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `TOKEN_EXPIRED`, `TOKEN_INVALID`, `TOKEN_REVOKED`, `EMAIL_TAKEN`, `STUDENT_NO_TAKEN`, `ACCOUNT_DISABLED`, `PLATFORM_NOT_ALLOWED`, `INVALID_CREDENTIALS`, `DEVICE_MISMATCH`, `DEVICE_TAKEN`, `DEVICE_REQUEST_PENDING`, `REQUEST_ALREADY_DECIDED`, `NOT_FOUND`, `QR_EXPIRED`, `QR_INVALID`, `SESSION_CLOSED`, `NOT_ENROLLED`, `ALREADY_MARKED`, `SESSION_ALREADY_OPEN`, `SCHEDULE_CONFLICT`, `NO_ACTIVE_TERM`, `SECTION_NAME_TAKEN`, `COURSE_CODE_TAKEN`, `ALREADY_ENROLLED`, `TERM_CLOSED`, `TERM_NAME_TAKEN`, `SECTION_ARCHIVED`, `RATE_LIMITED`, `CANNOT_MANAGE_SELF`
+`VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `TOKEN_EXPIRED`, `TOKEN_INVALID`, `TOKEN_REVOKED`, `EMAIL_TAKEN`, `STUDENT_NO_TAKEN`, `ACCOUNT_DISABLED`, `PLATFORM_NOT_ALLOWED`, `INVALID_CREDENTIALS`, `DEVICE_MISMATCH`, `DEVICE_TAKEN`, `DEVICE_REQUEST_PENDING`, `REQUEST_ALREADY_DECIDED`, `NOT_FOUND`, `QR_EXPIRED`, `QR_INVALID`, `SESSION_CLOSED`, `NOT_ENROLLED`, `ALREADY_MARKED`, `SESSION_ALREADY_OPEN`, `SCHEDULE_CONFLICT`, `NO_ACTIVE_TERM`, `SECTION_NAME_TAKEN`, `COURSE_CODE_TAKEN`, `ALREADY_ENROLLED`, `TERM_CLOSED`, `TERM_NAME_TAKEN`, `SECTION_ARCHIVED`, `RATE_LIMITED`, `CANNOT_MANAGE_SELF`, `ONLY_STUDENTS_DELETABLE`
 
 ---
 
@@ -728,7 +729,7 @@ yoklama/
 >   - **Veritabanı yedeği:** prod compose'a `backup` servisi (`deploy/backup.sh`: günlük `pg_dump -Fc`, 14 gün saklama, yarım yedek görünmez), `deploy/restore.sh`. Yedek → boş veritabanına geri yükleme yerelde denendi (satır sayıları ve migration sürümü aynı). Sunucu dışı kopya README'de (rsync/rclone örneği).
 >   - Kullanıcılar ekranında devre dışı rozeti `ListTile` sağında satırı aşırı uzatıyordu (testte yakalandı), başlığa taşındı. Bildirimler (snackbar) artık kuyrukta beklemez, yenisi eskisinin yerine geçer.
 >   - **Veritabanı bütünlüğü ve bakım:** API'nin uyguladığı kurallar CHECK kısıtı olarak veritabanına taşındı (e-posta küçük harf, öğrenci ⇔ öğrenci no, dil `tr`/`en`, oturum bitişi başlangıçtan sonra). Migration önce var olan veriyi düzeltir (e-posta küçük harfe, öğretmenlerdeki öğrenci no silinir, geçersiz dil → `tr`); düzeltilemeyen ihlalde (öğrenci no'suz öğrenci, harf farkıyla tekrar eden e-posta) açık hatayla durur. **Günlük temizlik** (lifespan görevi, `services/maintenance.py`): süresi dolan refresh token'lar (iptal edilmiş ama süresi dolmamışlar tekrar kullanım tespiti için kalır), `LOG_RETENTION_DAYS` (400) günden eski okutma denemeleri ve bildirim kayıtları silinir; yoklama kayıtları, denetim izi ve cihaz geçmişi silinmez. `alembic check` sapma yok; sıfırdan kurulum ve tam geri alma/yeniden kurma denendi.
->   - **Karar bekleyen:** KVKK saklama süresi — mezun/ayrılan öğrencilerin kişisel verisinin ne kadar tutulacağı üniversitece belirlenmeli; süre belirlenince silme/anonimleştirme görevi eklenir.
+>   - **Veri saklama (karar, 2026-10-24):** öğrenci verisi süresiz saklanır; **yalnızca super admin öğrenciyi silebilir**, silinmedikçe kalır. Silme kalıcıdır: hesap, yoklama kayıtları (ve düzeltme geçmişi), ders kayıtları, cihazlar, talepler, token'lar, bildirim kayıtları ve okutma denemeleri birlikte silinir. Öğretmen silemez; öğretmen/super admin hesapları silinmez, devre dışı bırakılır. (Günlük temizlik yalnızca teknik kayıtları — süresi dolan token, eski okutma denemesi ve bildirim günlüğü — siler.)
 > - **Kullanıcıya kalan (hesap gerektirir):** Play Console yükleme anahtarı, Apple Developer hesabı + Xcode imzalama/Push yeteneği, Firebase projesi (Faz 7), sunucu + alan adı.
 > - **Plan dışı, karar bekleyen:** iOS Firebase'in CocoaPods'tan Swift Package Manager'a taşınması.
 > - Not: §9'daki `slowapi`, `apscheduler`, `testcontainers` yerine süreç içi rate limiter, lifespan arka plan görevi ve geçici PostgreSQL kümesi (CI'da servis konteyneri) kullanıldı.

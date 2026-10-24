@@ -1065,4 +1065,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorCannotManageSelf => 'Use Profile for your own account.';
+
+  @override
+  String get deleteStudent => 'Delete student';
+
+  @override
+  String deleteStudentConfirm(String name) {
+    return 'Permanently delete $name?';
+  }
+
+  @override
+  String get deleteStudentBody =>
+      'The student\'s account, all attendance records, enrollments, devices and requests are deleted. This cannot be undone; to only close the account, use \"Disable account\".';
+
+  @override
+  String get studentDeleted => 'Student deleted';
+
+  @override
+  String get errorOnlyStudentsDeletable =>
+      'Teacher accounts are not deleted; disable them instead.';
 }

@@ -2006,6 +2006,36 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kendi hesabın için Profil\'i kullan.'**
   String get errorCannotManageSelf;
+
+  /// No description provided for @deleteStudent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenciyi sil'**
+  String get deleteStudent;
+
+  /// No description provided for @deleteStudentConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} kalıcı olarak silinsin mi?'**
+  String deleteStudentConfirm(String name);
+
+  /// No description provided for @deleteStudentBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrencinin hesabı, tüm yoklama kayıtları, ders kayıtları, cihazları ve talepleri silinir. Bu işlem geri alınamaz; yalnızca hesabı kapatmak için \"Hesabı devre dışı bırak\"ı kullan.'**
+  String get deleteStudentBody;
+
+  /// No description provided for @studentDeleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenci silindi'**
+  String get studentDeleted;
+
+  /// No description provided for @errorOnlyStudentsDeletable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğretmen hesapları silinmez, devre dışı bırakılır.'**
+  String get errorOnlyStudentsDeletable;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -38,6 +38,12 @@ async def search_users(
     return [AdminUserOut.model_validate(u, from_attributes=True) for u in users]
 
 
+@router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_student(user_id: int, db: DbSession, actor: SuperAdmin) -> None:
+    """Öğrenciyi ve tüm verisini kalıcı olarak siler (yalnızca super admin, yalnızca öğrenci)."""
+    await accounts.delete_student(db, actor, user_id)
+
+
 @router.put("/users/{user_id}/active")
 async def set_user_active(
     user_id: int, body: SetActiveRequest, db: DbSession, actor: SuperAdmin

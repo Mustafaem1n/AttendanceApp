@@ -36,6 +36,7 @@ extension ApiErrorL10n on AppLocalizations {
     'PLATFORM_NOT_ALLOWED' => errorPlatformNotAllowed,
     'ACCOUNT_DISABLED' => errorAccountDisabled,
     'CANNOT_MANAGE_SELF' => errorCannotManageSelf,
+    'ONLY_STUDENTS_DELETABLE' => errorOnlyStudentsDeletable,
     'TOKEN_EXPIRED' || 'TOKEN_REVOKED' || 'TOKEN_INVALID' || 'UNAUTHORIZED' => errorSessionExpired,
     'VALIDATION_ERROR' => errorValidation,
     ApiException.network => errorNetwork,

@@ -543,5 +543,17 @@
   },
   "accountDisabledDone": "Hesap devre dışı bırakıldı",
   "accountEnabledDone": "Hesap etkinleştirildi",
-  "errorCannotManageSelf": "Kendi hesabın için Profil'i kullan."
+  "errorCannotManageSelf": "Kendi hesabın için Profil'i kullan.",
+  "deleteStudent": "Öğrenciyi sil",
+  "deleteStudentConfirm": "{name} kalıcı olarak silinsin mi?",
+  "@deleteStudentConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteStudentBody": "Öğrencinin hesabı, tüm yoklama kayıtları, ders kayıtları, cihazları ve talepleri silinir. Bu işlem geri alınamaz; yalnızca hesabı kapatmak için \"Hesabı devre dışı bırak\"ı kullan.",
+  "studentDeleted": "Öğrenci silindi",
+  "errorOnlyStudentsDeletable": "Öğretmen hesapları silinmez, devre dışı bırakılır."
 }

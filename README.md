@@ -76,6 +76,7 @@ E-posta altyapısı olmadığından şifreler uygulama içinden sıfırlanır: s
 
 - **Öğretmen:** Ders → şube → Öğrenciler → ⋮ → *Şifreyi sıfırla* (yalnızca aktif dönemde dersine kayıtlı öğrenciler).
 - **Super admin:** Ana sayfa → *Kullanıcılar*: ad, e-posta veya öğrenci no ile arama; herkesin şifresini sıfırlama; hesabı **devre dışı bırakma / yeniden etkinleştirme** (devre dışı hesap giriş yapamaz, oturumları kapanır, bildirim almaz; ders ve yoklama geçmişi korunur).
+- **Öğrenci silme (yalnızca super admin):** Kullanıcılar → öğrenci → ⋮ → *Öğrenciyi sil*. Öğrenci ve tüm verisi (yoklama kayıtları, ders kayıtları, cihazlar, talepler) kalıcı olarak silinir, geri alınamaz. Öğrenci verisi silinmediği sürece saklanır. Öğretmen hesapları silinmez, devre dışı bırakılır.
 - Kendi hesabı için herkes Profil'i kullanır.
 
 ### Demo verisi
