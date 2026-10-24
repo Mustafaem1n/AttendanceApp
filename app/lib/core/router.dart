@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/accounts/users_screen.dart';
 import '../features/attendance/qr_screen.dart';
 import '../features/attendance/scan_screen.dart';
 import '../features/attendance/start_session_screen.dart';
@@ -179,6 +180,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(path: 'terms', builder: (_, _) => const TermsScreen()),
           GoRoute(path: 'teachers', builder: (_, _) => const TeachersScreen()),
+          GoRoute(path: 'users', builder: (_, _) => const UsersScreen()),
           GoRoute(path: 'device-requests', builder: (_, _) => const DeviceRequestsScreen()),
         ],
       ),

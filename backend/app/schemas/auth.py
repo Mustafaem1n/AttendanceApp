@@ -68,6 +68,22 @@ class UserOut(BaseModel):
     locale: str
 
 
+class AdminUserOut(UserOut):
+    """Yönetim listelerinde: hesabın durumu da görünür."""
+
+    is_active: bool
+
+
+class SetActiveRequest(BaseModel):
+    is_active: bool
+
+
+class TemporaryPassword(BaseModel):
+    """Bir kez gösterilir; kullanıcı giriş yapınca Profil'den değiştirmeli."""
+
+    temporary_password: str
+
+
 class LoginResponse(TokenPair):
     user: UserOut
 

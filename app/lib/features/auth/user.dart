@@ -25,6 +25,7 @@ class AppUser {
     required this.email,
     this.studentNo,
     this.locale = 'tr',
+    this.isActive = true,
   });
 
   final int id;
@@ -34,6 +35,9 @@ class AppUser {
   final String email;
   final String? studentNo;
   final String locale;
+
+  /// Yalnızca yönetim listelerinde gelir (super admin).
+  final bool isActive;
 
   String get fullName => '$firstName $lastName';
 
@@ -45,6 +49,7 @@ class AppUser {
     email: json['email'] as String,
     studentNo: json['student_no'] as String?,
     locale: json['locale'] as String? ?? 'tr',
+    isActive: json['is_active'] as bool? ?? true,
   );
 
   Map<String, dynamic> toJson() => {

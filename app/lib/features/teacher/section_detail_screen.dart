@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../accounts/reset_password.dart';
 import '../../shared/async_view.dart';
 import '../../shared/attendance_bar.dart';
 import '../../shared/schedule/format.dart';
@@ -76,6 +77,22 @@ class _StudentsTab extends ConsumerWidget {
                   return ListTile(
                     leading: CircleAvatar(child: Text(s.firstName.characters.first)),
                     title: Text(s.fullName),
+                    trailing: PopupMenuButton<void>(
+                      itemBuilder: (_) => [
+                        PopupMenuItem(
+                          onTap: () => resetPasswordFlow(
+                            context,
+                            ref,
+                            userId: s.studentId,
+                            name: s.fullName,
+                          ),
+                          child: ListTile(
+                            leading: const Icon(Icons.key_outlined),
+                            title: Text(l10n.resetPassword),
+                          ),
+                        ),
+                      ],
+                    ),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

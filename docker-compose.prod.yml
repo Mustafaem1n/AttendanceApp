@@ -4,6 +4,7 @@
 #   docker compose -f docker-compose.prod.yml up -d --build
 #
 # Yalnızca Caddy dışarıya açılır (80/443). Veritabanı ve API iç ağda kalır.
+# Veritabanı her gün ./backups klasörüne yedeklenir (backup servisi).
 
 services:
   db:
@@ -44,6 +45,27 @@ services:
       timeout: 3s
       retries: 5
     # Tek süreç: canlı yayın merkezi ve rate limit süreç belleğinde (çok worker → Redis gerekir).
+
+  # Günlük yedek → ./backups (sunucu dışına kopyalayın; bkz. README "Yedekleme").
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    entrypoint: ["/backup.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_USER:-yoklama}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-yoklama}
+      TZ: Europe/Istanbul
+      BACKUP_HOUR: ${BACKUP_HOUR:-3}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./backups:/backups
+      - ./deploy/backup.sh:/backup.sh:ro
+      - ./deploy/restore.sh:/restore.sh:ro
+    depends_on:
+      db:
+        condition: service_healthy
 
   web:
     build:

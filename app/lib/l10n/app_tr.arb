@@ -503,5 +503,45 @@
     }
   },
   "exportInfo": "Öğrenciler satırlarda, kapanmış yoklamalar sütunlarda: + geldi, − gelmedi. Excel'de hücreler yeşil/kırmızı renklendirilir.",
-  "errorInvalidDateRange": "Başlangıç tarihi bitişten sonra olamaz."
+  "errorInvalidDateRange": "Başlangıç tarihi bitişten sonra olamaz.",
+  "usersTitle": "Kullanıcılar",
+  "usersSearchHint": "Ad, e-posta veya öğrenci no",
+  "usersNoResults": "Eşleşen kullanıcı yok.",
+  "filterAll": "Tümü",
+  "accountDisabledBadge": "Devre dışı",
+  "resetPassword": "Şifreyi sıfırla",
+  "resetPasswordConfirm": "{name} için geçici şifre oluşturulsun mu?",
+  "@resetPasswordConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "resetPasswordBody": "Mevcut şifre geçersiz olur ve tüm cihazlardaki oturumlar kapanır. Cihaz bağlantısı değişmez.",
+  "tempPasswordTitle": "Geçici şifre",
+  "tempPasswordInfo": "Bu şifre yalnızca şimdi gösterilir. {name} ile paylaş; giriş yaptıktan sonra Profil'den kendi şifresini belirlemeli.",
+  "@tempPasswordInfo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "copy": "Kopyala",
+  "copied": "Kopyalandı",
+  "done": "Tamam",
+  "disableAccount": "Hesabı devre dışı bırak",
+  "enableAccount": "Hesabı etkinleştir",
+  "disableAccountConfirm": "{name} giriş yapamayacak ve açık oturumları kapanacak. Dersleri ve yoklama geçmişi korunur; hesap yeniden etkinleştirilebilir.",
+  "@disableAccountConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountDisabledDone": "Hesap devre dışı bırakıldı",
+  "accountEnabledDone": "Hesap etkinleştirildi",
+  "errorCannotManageSelf": "Kendi hesabın için Profil'i kullan."
 }

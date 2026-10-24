@@ -1001,4 +1001,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorInvalidDateRange => 'Start date cannot be after the end date.';
+
+  @override
+  String get usersTitle => 'Users';
+
+  @override
+  String get usersSearchHint => 'Name, email or student number';
+
+  @override
+  String get usersNoResults => 'No matching users.';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get accountDisabledBadge => 'Disabled';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String resetPasswordConfirm(String name) {
+    return 'Create a temporary password for $name?';
+  }
+
+  @override
+  String get resetPasswordBody =>
+      'The current password stops working and sessions on all devices are signed out. The device binding does not change.';
+
+  @override
+  String get tempPasswordTitle => 'Temporary password';
+
+  @override
+  String tempPasswordInfo(String name) {
+    return 'This password is shown only now. Share it with $name; after signing in they should set their own password in Profile.';
+  }
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get disableAccount => 'Disable account';
+
+  @override
+  String get enableAccount => 'Enable account';
+
+  @override
+  String disableAccountConfirm(String name) {
+    return '$name will not be able to sign in and open sessions will be closed. Courses and attendance history are kept; the account can be enabled again.';
+  }
+
+  @override
+  String get accountDisabledDone => 'Account disabled';
+
+  @override
+  String get accountEnabledDone => 'Account enabled';
+
+  @override
+  String get errorCannotManageSelf => 'Use Profile for your own account.';
 }

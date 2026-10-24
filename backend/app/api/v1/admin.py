@@ -2,8 +2,9 @@ from fastapi import APIRouter, status
 
 from app.core.deps import DbSession, Teacher
 from app.models import DeviceRequestStatus
+from app.schemas.auth import TemporaryPassword
 from app.schemas.devices import AdminDeviceRequest, DeviceHistoryItem
-from app.services import device_requests
+from app.services import accounts, device_requests
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -31,3 +32,10 @@ async def student_devices(
 ) -> list[DeviceHistoryItem]:
     devices = await device_requests.device_history(db, actor, student_id)
     return [DeviceHistoryItem.model_validate(d, from_attributes=True) for d in devices]
+
+
+@router.post("/users/{user_id}/reset-password")
+async def reset_password(user_id: int, db: DbSession, actor: Teacher) -> TemporaryPassword:
+    """Geçici şifre üretir; kullanıcının tüm oturumları kapanır.
+    Öğretmen yalnızca dersine kayıtlı öğrencilerin, super admin herkesin şifresini sıfırlar."""
+    return TemporaryPassword(temporary_password=await accounts.reset_password(db, actor, user_id))

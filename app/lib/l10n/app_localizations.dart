@@ -1892,6 +1892,120 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Başlangıç tarihi bitişten sonra olamaz.'**
   String get errorInvalidDateRange;
+
+  /// No description provided for @usersTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kullanıcılar'**
+  String get usersTitle;
+
+  /// No description provided for @usersSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad, e-posta veya öğrenci no'**
+  String get usersSearchHint;
+
+  /// No description provided for @usersNoResults.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşen kullanıcı yok.'**
+  String get usersNoResults;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get filterAll;
+
+  /// No description provided for @accountDisabledBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devre dışı'**
+  String get accountDisabledBadge;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreyi sıfırla'**
+  String get resetPassword;
+
+  /// No description provided for @resetPasswordConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} için geçici şifre oluşturulsun mu?'**
+  String resetPasswordConfirm(String name);
+
+  /// No description provided for @resetPasswordBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut şifre geçersiz olur ve tüm cihazlardaki oturumlar kapanır. Cihaz bağlantısı değişmez.'**
+  String get resetPasswordBody;
+
+  /// No description provided for @tempPasswordTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçici şifre'**
+  String get tempPasswordTitle;
+
+  /// No description provided for @tempPasswordInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu şifre yalnızca şimdi gösterilir. {name} ile paylaş; giriş yaptıktan sonra Profil\'den kendi şifresini belirlemeli.'**
+  String tempPasswordInfo(String name);
+
+  /// No description provided for @copy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kopyala'**
+  String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kopyalandı'**
+  String get copied;
+
+  /// No description provided for @done.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get done;
+
+  /// No description provided for @disableAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabı devre dışı bırak'**
+  String get disableAccount;
+
+  /// No description provided for @enableAccount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesabı etkinleştir'**
+  String get enableAccount;
+
+  /// No description provided for @disableAccountConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} giriş yapamayacak ve açık oturumları kapanacak. Dersleri ve yoklama geçmişi korunur; hesap yeniden etkinleştirilebilir.'**
+  String disableAccountConfirm(String name);
+
+  /// No description provided for @accountDisabledDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap devre dışı bırakıldı'**
+  String get accountDisabledDone;
+
+  /// No description provided for @accountEnabledDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hesap etkinleştirildi'**
+  String get accountEnabledDone;
+
+  /// No description provided for @errorCannotManageSelf.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kendi hesabın için Profil\'i kullan.'**
+  String get errorCannotManageSelf;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

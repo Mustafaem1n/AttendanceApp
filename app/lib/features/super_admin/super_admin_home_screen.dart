@@ -23,6 +23,11 @@ class SuperAdminHomeScreen extends StatelessWidget {
           label: l10n.teachersTitle,
           onTap: () => context.push('/super/teachers'),
         ),
+        QuickAction(
+          icon: Icons.manage_accounts_outlined,
+          label: l10n.usersTitle,
+          onTap: () => context.push('/super/users'),
+        ),
         const DeviceRequestsTile(),
         // Super admin de ders verebilir
         QuickAction(

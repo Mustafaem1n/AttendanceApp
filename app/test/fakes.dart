@@ -95,11 +95,15 @@ class FakeCoursesRepository extends CoursesRepository {
 
   List<ScheduleEntry> scheduleEntries = [];
   List<Course> courses = [];
+  List<SectionStudent> sectionStudents = [];
   ApiException? failWith;
   final created = <Map<String, dynamic>>[];
 
   @override
   Future<List<ScheduleEntry>> schedule() async => scheduleEntries;
+
+  @override
+  Future<List<SectionStudent>> students(int sectionId) async => sectionStudents;
 
   @override
   Future<List<Course>> list({int? termId, bool includeArchived = false}) async => courses;

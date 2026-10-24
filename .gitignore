@@ -30,3 +30,6 @@ GoogleService-Info.plist
 # Firebase servis hesabı anahtarları (FIREBASE_CREDENTIALS) asla commit edilmez
 *firebase-adminsdk*.json
 firebase-servis-hesabi*.json
+
+# Veritabanı yedekleri (docker-compose.prod.yml → ./backups)
+backups/

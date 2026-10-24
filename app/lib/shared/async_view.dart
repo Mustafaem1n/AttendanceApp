@@ -98,5 +98,7 @@ Future<bool> confirmDialog(
   return result ?? false;
 }
 
-void showSnack(BuildContext context, String message) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+/// Yeni mesaj, ekrandakinin yerine geçer (art arda işlemlerde kuyrukta beklemez).
+void showSnack(BuildContext context, String message) => ScaffoldMessenger.of(context)
+  ..hideCurrentSnackBar()
+  ..showSnackBar(SnackBar(content: Text(message)));

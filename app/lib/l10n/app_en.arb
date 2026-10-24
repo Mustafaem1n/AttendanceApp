@@ -503,5 +503,24 @@
     }
   },
   "exportInfo": "Students in rows, closed attendances in columns: + present, − absent. Cells are colored green/red in Excel.",
-  "errorInvalidDateRange": "Start date cannot be after the end date."
+  "errorInvalidDateRange": "Start date cannot be after the end date.",
+  "usersTitle": "Users",
+  "usersSearchHint": "Name, email or student number",
+  "usersNoResults": "No matching users.",
+  "filterAll": "All",
+  "accountDisabledBadge": "Disabled",
+  "resetPassword": "Reset password",
+  "resetPasswordConfirm": "Create a temporary password for {name}?",
+  "resetPasswordBody": "The current password stops working and sessions on all devices are signed out. The device binding does not change.",
+  "tempPasswordTitle": "Temporary password",
+  "tempPasswordInfo": "This password is shown only now. Share it with {name}; after signing in they should set their own password in Profile.",
+  "copy": "Copy",
+  "copied": "Copied",
+  "done": "Done",
+  "disableAccount": "Disable account",
+  "enableAccount": "Enable account",
+  "disableAccountConfirm": "{name} will not be able to sign in and open sessions will be closed. Courses and attendance history are kept; the account can be enabled again.",
+  "accountDisabledDone": "Account disabled",
+  "accountEnabledDone": "Account enabled",
+  "errorCannotManageSelf": "Use Profile for your own account."
 }

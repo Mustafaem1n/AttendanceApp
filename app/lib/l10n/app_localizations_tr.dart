@@ -994,4 +994,68 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorInvalidDateRange => 'Başlangıç tarihi bitişten sonra olamaz.';
+
+  @override
+  String get usersTitle => 'Kullanıcılar';
+
+  @override
+  String get usersSearchHint => 'Ad, e-posta veya öğrenci no';
+
+  @override
+  String get usersNoResults => 'Eşleşen kullanıcı yok.';
+
+  @override
+  String get filterAll => 'Tümü';
+
+  @override
+  String get accountDisabledBadge => 'Devre dışı';
+
+  @override
+  String get resetPassword => 'Şifreyi sıfırla';
+
+  @override
+  String resetPasswordConfirm(String name) {
+    return '$name için geçici şifre oluşturulsun mu?';
+  }
+
+  @override
+  String get resetPasswordBody =>
+      'Mevcut şifre geçersiz olur ve tüm cihazlardaki oturumlar kapanır. Cihaz bağlantısı değişmez.';
+
+  @override
+  String get tempPasswordTitle => 'Geçici şifre';
+
+  @override
+  String tempPasswordInfo(String name) {
+    return 'Bu şifre yalnızca şimdi gösterilir. $name ile paylaş; giriş yaptıktan sonra Profil\'den kendi şifresini belirlemeli.';
+  }
+
+  @override
+  String get copy => 'Kopyala';
+
+  @override
+  String get copied => 'Kopyalandı';
+
+  @override
+  String get done => 'Tamam';
+
+  @override
+  String get disableAccount => 'Hesabı devre dışı bırak';
+
+  @override
+  String get enableAccount => 'Hesabı etkinleştir';
+
+  @override
+  String disableAccountConfirm(String name) {
+    return '$name giriş yapamayacak ve açık oturumları kapanacak. Dersleri ve yoklama geçmişi korunur; hesap yeniden etkinleştirilebilir.';
+  }
+
+  @override
+  String get accountDisabledDone => 'Hesap devre dışı bırakıldı';
+
+  @override
+  String get accountEnabledDone => 'Hesap etkinleştirildi';
+
+  @override
+  String get errorCannotManageSelf => 'Kendi hesabın için Profil\'i kullan.';
 }
