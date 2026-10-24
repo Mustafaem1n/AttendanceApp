@@ -1,8 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Flutter INTERNET iznini yalnızca debug/profile derlemelerine ekler; release'te şart. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Yedekleme kapalı: yeniden kurulan uygulama yeni cihaz sayılmalı (FR-13) ve
          güvenli depodaki (Keystore'a bağlı) veriler başka cihaza taşınamaz. -->
     <application
         android:label="Attendance"
+        android:usesCleartextTraffic="${usesCleartextTraffic}"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

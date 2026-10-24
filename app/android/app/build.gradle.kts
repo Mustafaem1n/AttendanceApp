@@ -36,6 +36,10 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Şifresiz HTTP yalnızca yerel ağ testinde açılır: -PallowHttp=true
+        // (flutter build apk --android-project-arg allowHttp=true). Mağaza sürümü HTTPS'tir.
+        manifestPlaceholders["usesCleartextTraffic"] =
+            (project.findProperty("allowHttp") == "true").toString()
     }
 
     signingConfigs {
