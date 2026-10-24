@@ -2,7 +2,17 @@ import enum
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import BigInteger, Boolean, DateTime, Enum, Identity, Integer, String, func
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Enum,
+    Identity,
+    Integer,
+    String,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
@@ -19,6 +29,12 @@ class UserRole(enum.StrEnum):
 
 class User(Base):
     __tablename__ = "users"
+    __table_args__ = (
+        # API'nin uyguladığı kurallar veritabanında da garanti (elle SQL, ileride hata).
+        CheckConstraint("email = lower(email)", name="email_lowercase"),
+        CheckConstraint("(role = 'student') = (student_no IS NOT NULL)", name="student_no_role"),
+        CheckConstraint("locale IN ('tr', 'en')", name="locale"),
+    )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     role: Mapped[UserRole] = mapped_column(

@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     # Süresi dolan yoklama oturumlarını kapatan arka plan görevinin aralığı (sn).
     session_sweep_seconds: int = 15
 
+    # Günlük temizlik: okutma denemeleri ve bildirim kayıtları bu süreden sonra silinir
+    # (bir akademik yıl + pay). Yoklama kayıtları silinmez.
+    log_retention_days: int = Field(default=400, ge=30)
+    cleanup_interval_hours: float = 24
+
     # Rate limit (NFR-06). Girişte yalnızca başarısız denemeler sayılır.
     rate_limit_window_seconds: int = 300
     login_limit_per_identifier: int = 10

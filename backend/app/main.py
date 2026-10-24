@@ -11,7 +11,7 @@ from app.core.clock import utcnow
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.db.session import SessionLocal
-from app.services import notify
+from app.services import maintenance, notify
 from app.services.attendance import close_expired
 
 log = logging.getLogger(__name__)
@@ -29,13 +29,29 @@ async def _sweep_expired_sessions(interval: float) -> None:
         await asyncio.sleep(interval)
 
 
+async def _daily_cleanup(interval: float) -> None:
+    """Zamanla şişen kayıtları temizler (services/maintenance.py)."""
+    while True:
+        try:
+            await maintenance.cleanup(SessionLocal, utcnow())
+        except Exception:
+            log.exception("Veritabanı temizliği başarısız")
+        await asyncio.sleep(interval)
+
+
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    task = asyncio.create_task(_sweep_expired_sessions(get_settings().session_sweep_seconds))
+    settings = get_settings()
+    tasks = [
+        asyncio.create_task(_sweep_expired_sessions(settings.session_sweep_seconds)),
+        asyncio.create_task(_daily_cleanup(settings.cleanup_interval_hours * 3600)),
+    ]
     yield
-    task.cancel()
-    with contextlib.suppress(asyncio.CancelledError):
-        await task
+    for task in tasks:
+        task.cancel()
+    for task in tasks:
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
     await notify.drain()  # kuyruktaki push bildirimleri gönderilsin
 
 

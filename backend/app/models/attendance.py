@@ -3,6 +3,7 @@ from datetime import datetime
 
 from sqlalchemy import (
     BigInteger,
+    CheckConstraint,
     DateTime,
     Enum,
     ForeignKey,
@@ -56,6 +57,7 @@ class AttendanceSession(Base):
             "ends_at",
             postgresql_where=text("status = 'open'"),
         ),
+        CheckConstraint("started_at < ends_at", name="times"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
@@ -122,6 +124,8 @@ class ScanAttempt(Base):
     """Her okutma denemesi (başarılı/başarısız): şüpheli deneme analizi için."""
 
     __tablename__ = "scan_attempts"
+    # Günlük temizlik saklama süresinden eskileri siler.
+    __table_args__ = (Index("ix_scan_attempts_created_at", "created_at"),)
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     session_id: Mapped[int | None] = mapped_column(BigInteger, index=True)  # QR bozuksa yok

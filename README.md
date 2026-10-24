@@ -70,6 +70,14 @@ uv run python -m app.cli create-superadmin --email admin@uni.edu.tr --first-name
 
 Super admin, web panelinden (veya `POST /api/v1/super/teachers`) öğretmen hesaplarını oluşturur. Öğrenciler uygulamadan kayıt olur.
 
+### Şifre sıfırlama ve hesap yönetimi
+
+E-posta altyapısı olmadığından şifreler uygulama içinden sıfırlanır: sunucu geçici bir şifre üretir, yalnızca bir kez gösterilir ve kullanıcının tüm oturumları kapanır (cihaz bağlantısı değişmez). Kullanıcı giriş yaptıktan sonra Profil'den kendi şifresini belirler.
+
+- **Öğretmen:** Ders → şube → Öğrenciler → ⋮ → *Şifreyi sıfırla* (yalnızca aktif dönemde dersine kayıtlı öğrenciler).
+- **Super admin:** Ana sayfa → *Kullanıcılar*: ad, e-posta veya öğrenci no ile arama; herkesin şifresini sıfırlama; hesabı **devre dışı bırakma / yeniden etkinleştirme** (devre dışı hesap giriş yapamaz, oturumları kapanır, bildirim almaz; ders ve yoklama geçmişi korunur).
+- Kendi hesabı için herkes Profil'i kullanır.
+
 ### Demo verisi
 
 ```bash
@@ -136,6 +144,28 @@ Tek sunucu, Docker Compose: PostgreSQL + API + Caddy (otomatik HTTPS, Flutter We
    ```
 4. Web paneli: `https://DOMAIN` · API: `https://DOMAIN/api/v1` · Mobil uygulama bu adresle derlenir:
    `--dart-define=API_BASE_URL=https://DOMAIN/api/v1`.
+
+### Yedekleme
+
+`backup` servisi her gün saat `BACKUP_HOUR`'dan (varsayılan 03:00, İstanbul) sonra veritabanını `./backups/yoklama-YYYYmmdd-HHMMSS.dump` olarak yedekler (`pg_dump` özel biçim) ve `BACKUP_KEEP_DAYS` günden (varsayılan 14) eski yedekleri siler.
+
+- **Elle yedek:** `docker compose -f docker-compose.prod.yml run --rm -e BACKUP_ONCE=1 backup`
+- **Sunucu dışına kopya (şart):** yedekler aynı diskte durdukça sunucu kaybında işe yaramaz. Örnek (sunucuda `crontab -e`):
+  ```cron
+  30 4 * * * rsync -a --delete /srv/yoklama/backups/ yedek@baska-sunucu:/yedekler/yoklama/
+  ```
+  (veya `rclone sync` ile bir nesne depolamaya).
+- **Geri yükleme** (mevcut tablolar yedektekiyle değiştirilir):
+  ```bash
+  docker compose -f docker-compose.prod.yml stop api
+  docker compose -f docker-compose.prod.yml run --rm --entrypoint /restore.sh backup /backups/yoklama-YYYYmmdd-HHMMSS.dump
+  docker compose -f docker-compose.prod.yml start api
+  ```
+- **Geri yükleme denemesi:** ayda bir, yedeği ayrı bir makinede/veritabanında geri yükleyip açılıp açılmadığını kontrol edin; denenmemiş yedek, yedek sayılmaz.
+
+### Veritabanı bakımı
+
+API her gün kendiliğinden temizlik yapar: süresi dolan oturum token'larını ve `LOG_RETENTION_DAYS` (varsayılan 400) günden eski okutma denemesi ile bildirim kayıtlarını siler. Yoklama kayıtları, düzeltme geçmişi ve cihaz geçmişi silinmez.
 
 Notlar:
 - Migration'lar API konteyneri her başladığında uygulanır (`alembic upgrade head`).

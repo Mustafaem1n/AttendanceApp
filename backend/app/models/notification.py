@@ -2,7 +2,18 @@ import enum
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import BigInteger, DateTime, Enum, ForeignKey, Identity, String, Text, func
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Identity,
+    Index,
+    String,
+    Text,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -18,6 +29,7 @@ class PushToken(Base):
     """
 
     __tablename__ = "push_tokens"
+    __table_args__ = (CheckConstraint("locale IN ('tr', 'en')", name="locale"),)
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     token: Mapped[str] = mapped_column(Text, unique=True)
@@ -47,6 +59,8 @@ class NotificationStatus(enum.StrEnum):
 
 class NotificationLog(Base):
     __tablename__ = "notifications_log"
+    # Günlük temizlik saklama süresinden eskileri siler.
+    __table_args__ = (Index("ix_notifications_log_sent_at", "sent_at"),)
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)

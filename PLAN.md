@@ -330,6 +330,11 @@ refresh_tokens   (jti UUID PK, user_id FK, device_id FK NULL, expires_at, revoke
                   -- gelirse token_version artırılır (tüm oturumlar düşer)
 
 device_change_requests ek: partial UNIQUE (user_id) WHERE status='pending'
+
+-- Bütünlük (CHECK, 2026-10-24): users.email = lower(email); öğrenci ⇔ student_no dolu;
+-- users/push_tokens.locale IN ('tr','en'); attendance_sessions.started_at < ends_at.
+-- Temizlik indeksleri: refresh_tokens(expires_at), scan_attempts(created_at),
+-- notifications_log(sent_at).
 ```
 
 ---
@@ -367,6 +372,9 @@ device_change_requests ek: partial UNIQUE (user_id) WHERE status='pending'
 | GET | `/admin/sections/{id}/students` | Kayıtlı öğrenciler + devamsızlık özeti |
 | GET | `/admin/schedule` | Öğretmenin haftalık programı |
 | POST | `/super/teachers` | Öğretmen hesabı oluştur |
+| GET | `/super/users?q=&role=` | Kullanıcı arama (super admin) |
+| PUT | `/super/users/{id}/active` | Hesabı devre dışı bırak / etkinleştir (super admin) |
+| POST | `/admin/users/{id}/reset-password` | Geçici şifre üret (öğretmen: kendi öğrencileri, super admin: herkes) |
 
 ### Öğrenci
 | Metot | Yol | Açıklama |
@@ -397,7 +405,7 @@ device_change_requests ek: partial UNIQUE (user_id) WHERE status='pending'
 | GET | `/admin/export?course_id=&section_id=&from=&to=&format=csv\|xlsx` | Matris export |
 
 ### Hata Kodları (istemcide TR/EN çevrilir)
-`VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `TOKEN_EXPIRED`, `TOKEN_INVALID`, `TOKEN_REVOKED`, `EMAIL_TAKEN`, `STUDENT_NO_TAKEN`, `ACCOUNT_DISABLED`, `PLATFORM_NOT_ALLOWED`, `INVALID_CREDENTIALS`, `DEVICE_MISMATCH`, `DEVICE_TAKEN`, `DEVICE_REQUEST_PENDING`, `REQUEST_ALREADY_DECIDED`, `NOT_FOUND`, `QR_EXPIRED`, `QR_INVALID`, `SESSION_CLOSED`, `NOT_ENROLLED`, `ALREADY_MARKED`, `SESSION_ALREADY_OPEN`, `SCHEDULE_CONFLICT`, `NO_ACTIVE_TERM`, `SECTION_NAME_TAKEN`, `COURSE_CODE_TAKEN`, `ALREADY_ENROLLED`, `TERM_CLOSED`, `TERM_NAME_TAKEN`, `SECTION_ARCHIVED`, `RATE_LIMITED`
+`VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `TOKEN_EXPIRED`, `TOKEN_INVALID`, `TOKEN_REVOKED`, `EMAIL_TAKEN`, `STUDENT_NO_TAKEN`, `ACCOUNT_DISABLED`, `PLATFORM_NOT_ALLOWED`, `INVALID_CREDENTIALS`, `DEVICE_MISMATCH`, `DEVICE_TAKEN`, `DEVICE_REQUEST_PENDING`, `REQUEST_ALREADY_DECIDED`, `NOT_FOUND`, `QR_EXPIRED`, `QR_INVALID`, `SESSION_CLOSED`, `NOT_ENROLLED`, `ALREADY_MARKED`, `SESSION_ALREADY_OPEN`, `SCHEDULE_CONFLICT`, `NO_ACTIVE_TERM`, `SECTION_NAME_TAKEN`, `COURSE_CODE_TAKEN`, `ALREADY_ENROLLED`, `TERM_CLOSED`, `TERM_NAME_TAKEN`, `SECTION_ARCHIVED`, `RATE_LIMITED`, `CANNOT_MANAGE_SELF`
 
 ---
 
@@ -714,8 +722,15 @@ yoklama/
 > - CI (`.github/workflows/ci.yml`): backend (ruff, mypy, pytest + PostgreSQL servisi), app (analyze, format, test, web build), Docker imajları + Caddyfile + compose doğrulaması.
 > - **Android:** `key.properties` (git dışında, örneği `android/key.properties.example`) varsa release imzası, yoksa debug imzası. Gradle JDK 17/21 ister (JDK 25 desteklenmiyor). Release derlemesi JDK 17 ile doğrulandı (`app-release.apk`). `permission_handler_android` 14.x AGP 9 + compileSdk 37 istediği için `dependency_overrides` ile 13.0.1'de tutuldu (AGP 9'a geçilince kaldırılabilir). Bu makinede `flutter build apk`, Android Studio araması (Spotlight/`mdfind`) takıldığı için `android/` içinde `./gradlew assembleRelease` ile derlendi.
 > - **iOS:** `flutter build ios --release --no-codesign` başarılı (Xcode 27.1). Mağaza için imzalama (Team, Bundle ID, Push yeteneği) Apple Developer hesabıyla yapılır; adımlar README'de.
+> - **Faz 8 sonrası eklenenler (eksik kapatma):**
+>   - **Şifre sıfırlama** (§13 madde 4 hiç kodlanmamıştı): `POST /admin/users/{id}/reset-password` → geçici şifre (12 karakter, karışan harfler yok), tüm oturumlar kapanır. Öğretmen yalnızca aktif dönemde dersine kayıtlı öğrencileri, super admin herkesi (kendisi hariç) sıfırlar; yetkisiz hedef 404. Uygulamada öğretmen için şube öğrenci listesinde ⋮ menüsü, super admin için yeni **Kullanıcılar** ekranı.
+>   - **Hesabı devre dışı bırakma:** `PUT /super/users/{id}/active` — girişte `ACCOUNT_DISABLED`, oturumlar kapanır, push token'ları silinir; geçmiş korunur, yeniden etkinleştirilebilir. `GET /super/users?q=&role=` arama (ad soyad, e-posta, öğrenci no; LIKE jokerleri kaçışlı).
+>   - **Veritabanı yedeği:** prod compose'a `backup` servisi (`deploy/backup.sh`: günlük `pg_dump -Fc`, 14 gün saklama, yarım yedek görünmez), `deploy/restore.sh`. Yedek → boş veritabanına geri yükleme yerelde denendi (satır sayıları ve migration sürümü aynı). Sunucu dışı kopya README'de (rsync/rclone örneği).
+>   - Kullanıcılar ekranında devre dışı rozeti `ListTile` sağında satırı aşırı uzatıyordu (testte yakalandı), başlığa taşındı. Bildirimler (snackbar) artık kuyrukta beklemez, yenisi eskisinin yerine geçer.
+>   - **Veritabanı bütünlüğü ve bakım:** API'nin uyguladığı kurallar CHECK kısıtı olarak veritabanına taşındı (e-posta küçük harf, öğrenci ⇔ öğrenci no, dil `tr`/`en`, oturum bitişi başlangıçtan sonra). Migration önce var olan veriyi düzeltir (e-posta küçük harfe, öğretmenlerdeki öğrenci no silinir, geçersiz dil → `tr`); düzeltilemeyen ihlalde (öğrenci no'suz öğrenci, harf farkıyla tekrar eden e-posta) açık hatayla durur. **Günlük temizlik** (lifespan görevi, `services/maintenance.py`): süresi dolan refresh token'lar (iptal edilmiş ama süresi dolmamışlar tekrar kullanım tespiti için kalır), `LOG_RETENTION_DAYS` (400) günden eski okutma denemeleri ve bildirim kayıtları silinir; yoklama kayıtları, denetim izi ve cihaz geçmişi silinmez. `alembic check` sapma yok; sıfırdan kurulum ve tam geri alma/yeniden kurma denendi.
+>   - **Karar bekleyen:** KVKK saklama süresi — mezun/ayrılan öğrencilerin kişisel verisinin ne kadar tutulacağı üniversitece belirlenmeli; süre belirlenince silme/anonimleştirme görevi eklenir.
 > - **Kullanıcıya kalan (hesap gerektirir):** Play Console yükleme anahtarı, Apple Developer hesabı + Xcode imzalama/Push yeteneği, Firebase projesi (Faz 7), sunucu + alan adı.
-> - **Plan dışı, karar bekleyen:** veritabanı yedeği (öneri: günlük `pg_dump` + sunucu dışı kopya + geri yükleme denemesi); iOS Firebase'in CocoaPods'tan Swift Package Manager'a taşınması.
+> - **Plan dışı, karar bekleyen:** iOS Firebase'in CocoaPods'tan Swift Package Manager'a taşınması.
 > - Not: §9'daki `slowapi`, `apscheduler`, `testcontainers` yerine süreç içi rate limiter, lifespan arka plan görevi ve geçici PostgreSQL kümesi (CI'da servis konteyneri) kullanıldı.
 
 ---
