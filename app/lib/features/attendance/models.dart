@@ -88,10 +88,14 @@ class SessionSummary {
     required this.totalCount,
     this.sectionName,
     this.closedAt,
+    this.courseId,
   });
 
   final int id;
   final int sectionId;
+
+  /// Oturum detayına gitmek için (sunucu her zaman gönderir; eski testler vermeyebilir).
+  final int? courseId;
   final String courseCode;
   final String courseName;
   final String? sectionName;
@@ -105,6 +109,7 @@ class SessionSummary {
   factory SessionSummary.fromJson(Map<String, dynamic> json) => SessionSummary(
     id: json['id'] as int,
     sectionId: json['section_id'] as int,
+    courseId: json['course_id'] as int?,
     courseCode: json['course_code'] as String,
     courseName: json['course_name'] as String,
     sectionName: json['section_name'] as String?,

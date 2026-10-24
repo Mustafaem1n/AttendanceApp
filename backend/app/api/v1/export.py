@@ -7,7 +7,10 @@ from urllib.parse import quote
 from fastapi import APIRouter, Response
 
 from app.core.deps import DbSession, Teacher
+from app.models import AttendanceStatus
+from app.schemas.export import AttendanceMatrix, MatrixCell, MatrixColumn, MatrixRow
 from app.services import export
+from app.services.absence import summarize
 
 router = APIRouter(prefix="/admin", tags=["export"])
 
@@ -52,4 +55,41 @@ async def export_attendance(
         body,
         media_type=_MEDIA[format],
         headers={"Content-Disposition": _content_disposition(filename)},
+    )
+
+
+_STATUS = {export.PRESENT: AttendanceStatus.PRESENT, export.ABSENT: AttendanceStatus.ABSENT}
+
+
+@router.get("/attendance-matrix")
+async def attendance_matrix(
+    course_id: int,
+    db: DbSession,
+    teacher: Teacher,
+    section_id: int | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
+) -> AttendanceMatrix:
+    """Dışa aktarmayla aynı matris, JSON olarak (web panelinde tablo)."""
+    matrix = await export.build_matrix(db, teacher, course_id, section_id, date_from, date_to)
+    return AttendanceMatrix(
+        title=matrix.title,
+        columns=[
+            MatrixColumn(session_id=sid, label=label)
+            for sid, label in zip(matrix.session_ids, matrix.columns, strict=True)
+        ],
+        rows=[
+            MatrixRow(
+                student_id=r.student_id,
+                student_no=r.student_no,
+                name=r.name,
+                section=r.section,
+                cells=[
+                    MatrixCell(record_id=rid, status=_STATUS.get(cell))
+                    for rid, cell in zip(r.record_ids, r.cells, strict=True)
+                ],
+                summary=summarize(matrix.absence_limit, r.present, r.absent),
+            )
+            for r in matrix.rows
+        ],
     )

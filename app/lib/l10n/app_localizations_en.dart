@@ -1084,4 +1084,255 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorOnlyStudentsDeletable =>
       'Teacher accounts are not deleted; disable them instead.';
+
+  @override
+  String get navOverview => 'Overview';
+
+  @override
+  String get dashboardOpenSessions => 'Open sessions';
+
+  @override
+  String get dashboardToday => 'Today\'s classes';
+
+  @override
+  String get dashboardNoClassesToday => 'No classes on your schedule today.';
+
+  @override
+  String get dashboardNow => 'Now';
+
+  @override
+  String get dashboardNext => 'Next';
+
+  @override
+  String get dashboardDone => 'Done';
+
+  @override
+  String get dashboardAtRisk => 'Absence risk';
+
+  @override
+  String get dashboardNoAtRisk => 'No students are running out of absences.';
+
+  @override
+  String get dashboardRecent => 'Recent sessions';
+
+  @override
+  String get dashboardNoRecent =>
+      'No closed sessions yet. Attendance appears here after your first session.';
+
+  @override
+  String get dashboardParticipation => 'Attendance rate';
+
+  @override
+  String get statsActiveTerm => 'Active term';
+
+  @override
+  String get statsTeachers => 'Teachers';
+
+  @override
+  String get statsStudents => 'Students';
+
+  @override
+  String get statsCourses => 'Courses (this term)';
+
+  @override
+  String get statsSessionsToday => 'Sessions today';
+
+  @override
+  String get statsOpenSessions => 'Open sessions';
+
+  @override
+  String get statsPendingRequests => 'Pending requests';
+
+  @override
+  String get statsDisabled => 'Disabled accounts';
+
+  @override
+  String get systemOverview => 'System overview';
+
+  @override
+  String get viewAll => 'View all';
+
+  @override
+  String get createTerm => 'Create term';
+
+  @override
+  String get termNoneHintTeacher =>
+      'The system administrator needs to activate a term before you can add courses.';
+
+  @override
+  String get studentsSearchHint => 'Search by name or number';
+
+  @override
+  String get onlyAtRisk => 'At risk only';
+
+  @override
+  String get colStudent => 'Student';
+
+  @override
+  String get colStudentNo => 'Number';
+
+  @override
+  String get colEmail => 'Email';
+
+  @override
+  String get colRole => 'Role';
+
+  @override
+  String get colStatus => 'Status';
+
+  @override
+  String get attendanceTable => 'Attendance table';
+
+  @override
+  String get matrixEmpty => 'No closed sessions yet. The table fills in after the first session.';
+
+  @override
+  String get matrixHint =>
+      'Click a cell to switch Present ↔ Absent. Changes are saved and can be undone.';
+
+  @override
+  String get matrixNotInSection => 'Not in the section for this session';
+
+  @override
+  String noStudentsHint(String code) {
+    return 'Students join this section by searching for $code in the app.';
+  }
+
+  @override
+  String get noMatchingStudents => 'No students match the filter.';
+
+  @override
+  String selectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String bulkDisableConfirm(int count) {
+    return 'Disable $count accounts?';
+  }
+
+  @override
+  String bulkDone(int count) {
+    return '$count accounts updated';
+  }
+
+  @override
+  String get previousPage => 'Previous page';
+
+  @override
+  String get nextPage => 'Next page';
+
+  @override
+  String pageLabel(int page) {
+    return 'Page $page';
+  }
+
+  @override
+  String get extendTime => 'Extend time';
+
+  @override
+  String extendBy(int minutes) {
+    return '+$minutes min';
+  }
+
+  @override
+  String sessionExtended(int minutes) {
+    return 'Extended by $minutes minutes';
+  }
+
+  @override
+  String get notScannedYet => 'Not yet present';
+
+  @override
+  String get markPresent => 'Mark present';
+
+  @override
+  String get everyonePresent => 'Everyone is present.';
+
+  @override
+  String get shortcutsHint => 'Shortcuts: F full screen · + extend 5 min · Esc exit full screen';
+
+  @override
+  String get errorSessionTooLong => 'A session can last at most 4 hours.';
+
+  @override
+  String get emptyRequestsHint =>
+      'When students want to sign in from a new phone, their requests appear here.';
+
+  @override
+  String get noSessionsHint =>
+      'Take the first attendance for this section; sessions and attendance are listed here.';
+
+  @override
+  String get noTeachersHint =>
+      'Teachers cannot sign up themselves; create their accounts here and share the sign-in details.';
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String get allCoursesTitle => 'All courses';
+
+  @override
+  String get colTeacher => 'Teacher';
+
+  @override
+  String get colCourse => 'Course';
+
+  @override
+  String get colSections => 'Sections';
+
+  @override
+  String get allTeachers => 'All teachers';
+
+  @override
+  String get searchCoursesHint => 'Course code or name';
+
+  @override
+  String get noCoursesInTerm => 'No courses in this term.';
+
+  @override
+  String get transferCourse => 'Transfer';
+
+  @override
+  String transferCourseTitle(String code) {
+    return 'Transfer $code';
+  }
+
+  @override
+  String get transferCourseBody =>
+      'The course moves to the selected teacher with its sections, students and attendance history. The previous teacher will no longer see it.';
+
+  @override
+  String get selectTeacher => 'New teacher';
+
+  @override
+  String courseTransferred(String code, String name) {
+    return '$code was transferred to $name';
+  }
+
+  @override
+  String get errorTeacherNotFound => 'Teacher not found or the account is disabled.';
+
+  @override
+  String get studentCoursesTitle => 'Courses this term';
+
+  @override
+  String get studentNoCourses => 'Not enrolled in any course you can see this term.';
+
+  @override
+  String get devicesTitle => 'Devices';
+
+  @override
+  String deviceBoundAt(String date) {
+    return 'Bound: $date';
+  }
+
+  @override
+  String deviceRevokedAt(String date) {
+    return 'Released: $date';
+  }
+
+  @override
+  String get openStudent => 'Open student';
 }

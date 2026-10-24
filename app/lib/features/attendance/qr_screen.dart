@@ -14,6 +14,8 @@ import '../../core/error_messages.dart';
 import '../../core/fullscreen/fullscreen.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/async_view.dart';
+import '../../shared/layout.dart';
+import '../absence/models.dart';
 import '../../shared/schedule/format.dart';
 import 'attendance_repository.dart';
 import 'models.dart';
@@ -38,6 +40,10 @@ class _QrScreenState extends ConsumerState<QrScreen> {
   Object? _loadError;
   Uint8List? _secret;
   List<Participant> _participants = const [];
+
+  /// Şubedeki öğrenciler (Katılmayanlar sekmesi ve elle "Geldi" için).
+  List<RosterEntry> _roster = const [];
+  final _marking = <int>{};
   int _present = 0;
   int _total = 0;
   bool _open = true;
@@ -92,6 +98,7 @@ class _QrScreenState extends ConsumerState<QrScreen> {
         _onTick();
         _connect();
         unawaited(_setAwake(true));
+        unawaited(_loadRoster());
       }
     } on ApiException catch (e) {
       if (mounted) setState(() => _loadError = e);
@@ -109,6 +116,56 @@ class _QrScreenState extends ConsumerState<QrScreen> {
       _total = d.summary.totalCount;
       _open = d.summary.isOpen && d.secret != null;
     });
+  }
+
+  Future<void> _loadRoster() async {
+    try {
+      final roster = await _repo.records(widget.sessionId);
+      if (mounted) setState(() => _roster = roster);
+    } on ApiException {
+      // Katılmayanlar listesi isteğe bağlı; QR çalışmaya devam eder.
+    }
+  }
+
+  /// Henüz katılmamış (okutmamış ve elle işaretlenmemiş) öğrenciler.
+  List<RosterEntry> get _pending {
+    final present = {for (final p in _participants) p.studentId};
+    return [
+      for (final r in _roster)
+        if (!present.contains(r.studentId) && r.present != true) r,
+    ];
+  }
+
+  Future<void> _extend(int minutes) async {
+    if (!_open) return;
+    final l10n = AppLocalizations.of(context);
+    try {
+      _apply(await _repo.extend(widget.sessionId, minutes));
+      if (mounted) showSnack(context, l10n.sessionExtended(minutes));
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, l10n.apiError(e));
+    }
+  }
+
+  Future<void> _markPresent(RosterEntry entry) async {
+    if (_marking.contains(entry.studentId)) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _marking.add(entry.studentId));
+    try {
+      final p = await _repo.markPresent(widget.sessionId, entry.studentId);
+      if (!mounted) return;
+      setState(() {
+        if (_participants.every((e) => e.studentId != p.studentId)) {
+          _participants = [p, ..._participants];
+          _present += 1;
+        }
+      });
+      showSnack(context, l10n.markedPresent(entry.fullName));
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, l10n.apiError(e));
+    } finally {
+      if (mounted) setState(() => _marking.remove(entry.studentId));
+    }
   }
 
   DateTime _serverNow() => _clock().add(_offset);
@@ -149,6 +206,9 @@ class _QrScreenState extends ConsumerState<QrScreen> {
           }
         case 'closed':
           _finished();
+        case 'extended':
+          // Başka bir sekmeden/cihazdan uzatıldı: yeni bitiş saatini al
+          unawaited(_repo.get(widget.sessionId).then(_apply, onError: (_) {}));
       }
     });
   }
@@ -238,7 +298,10 @@ class _QrScreenState extends ConsumerState<QrScreen> {
 
     if (_projection) {
       return CallbackShortcuts(
-        bindings: {const SingleActivator(LogicalKeyboardKey.escape): _toggleProjection},
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape): _toggleProjection,
+          ..._shortcuts,
+        },
         child: Focus(
           autofocus: true,
           child: Scaffold(
@@ -263,42 +326,60 @@ class _QrScreenState extends ConsumerState<QrScreen> {
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(title),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.fullscreen),
-            tooltip: l10n.projection,
-            onPressed: _toggleProjection,
+    return CallbackShortcuts(
+      bindings: _shortcuts,
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(title),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.fullscreen),
+                tooltip: l10n.projection,
+                onPressed: _toggleProjection,
+              ),
+            ],
           ),
-        ],
-      ),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final list = _ParticipantList(participants: _participants);
-            if (constraints.maxWidth >= QrScreen.wideBreakpoint) {
-              return Row(
-                children: [
-                  Expanded(child: _qrPanel(context, l10n, d)),
-                  const VerticalDivider(width: 1),
-                  SizedBox(width: 340, child: list),
-                ],
-              );
-            }
-            return Column(
-              children: [
-                _qrPanel(context, l10n, d),
-                const Divider(height: 1),
-                Expanded(child: list),
-              ],
-            );
-          },
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final list = _ParticipantsPanel(
+                  participants: _participants,
+                  pending: _pending,
+                  marking: _marking,
+                  onMark: _markPresent,
+                );
+                if (constraints.maxWidth >= QrScreen.wideBreakpoint) {
+                  return Row(
+                    children: [
+                      Expanded(child: _qrPanel(context, l10n, d)),
+                      const VerticalDivider(width: 1),
+                      SizedBox(width: 340, child: list),
+                    ],
+                  );
+                }
+                return Column(
+                  children: [
+                    _qrPanel(context, l10n, d),
+                    const Divider(height: 1),
+                    Expanded(child: list),
+                  ],
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
   }
+
+  /// F: tam ekran (projeksiyon), +: 5 dakika uzat.
+  Map<ShortcutActivator, VoidCallback> get _shortcuts => {
+    const SingleActivator(LogicalKeyboardKey.keyF): _toggleProjection,
+    const CharacterActivator('+'): () => _extend(5),
+    const SingleActivator(LogicalKeyboardKey.numpadAdd): () => _extend(5),
+  };
 
   Widget _qrPanel(
     BuildContext context,
@@ -345,18 +426,66 @@ class _QrScreenState extends ConsumerState<QrScreen> {
             ),
             ValueListenableBuilder(
               valueListenable: _now,
-              builder: (context, now, _) => Text(
-                l10n.remaining(_formatRemaining(d.summary.endsAt.difference(now))),
-                style: theme.textTheme.titleMedium,
-              ),
+              builder: (context, now, _) {
+                final total = d.summary.endsAt.difference(d.summary.startedAt).inSeconds;
+                final left = d.summary.endsAt.difference(now).inSeconds;
+                final fraction = total <= 0 ? 0.0 : (left / total).clamp(0.0, 1.0);
+                return Column(
+                  children: [
+                    Text(
+                      l10n.remaining(_formatRemaining(d.summary.endsAt.difference(now))),
+                      style: projection
+                          ? theme.textTheme.headlineSmall
+                          : theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: side,
+                      child: LinearProgressIndicator(
+                        value: fraction,
+                        minHeight: projection ? 10 : 6,
+                        borderRadius: BorderRadius.circular(8),
+                        color: fraction < 0.15 ? theme.colorScheme.error : null,
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
             if (!projection) ...[
               const SizedBox(height: 12),
-              FilledButton.tonalIcon(
-                onPressed: _closing ? null : _confirmFinish,
-                icon: const Icon(Icons.stop_circle_outlined),
-                label: Text(l10n.finish),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  FilledButton.tonalIcon(
+                    onPressed: _closing ? null : _confirmFinish,
+                    icon: const Icon(Icons.stop_circle_outlined),
+                    label: Text(l10n.finish),
+                  ),
+                  PopupMenuButton<int>(
+                    tooltip: l10n.extendTime,
+                    onSelected: _extend,
+                    itemBuilder: (_) => [
+                      for (final m in const [5, 10, 15])
+                        PopupMenuItem(value: m, child: Text(l10n.extendBy(m))),
+                    ],
+                    child: IgnorePointer(
+                      child: OutlinedButton.icon(
+                        onPressed: () {},
+                        icon: const Icon(Icons.more_time),
+                        label: Text(l10n.extendTime),
+                      ),
+                    ),
+                  ),
+                ],
               ),
+              if (isWideLayout(context))
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(l10n.shortcutsHint, style: theme.textTheme.bodySmall),
+                ),
               const SizedBox(height: 12),
             ],
           ],
@@ -379,7 +508,7 @@ class _QrScreenState extends ConsumerState<QrScreen> {
   }
 }
 
-/// 10 sn'de bir değişen QR + periyodun kalanını gösteren halka.
+/// 5 sn'de bir değişen QR + periyodun kalanını gösteren halka.
 class _RotatingQr extends StatelessWidget {
   const _RotatingQr({
     required this.secret,
@@ -475,45 +604,86 @@ class QrPayloadView extends StatelessWidget {
   }
 }
 
-class _ParticipantList extends StatelessWidget {
-  const _ParticipantList({required this.participants});
+/// Katılanlar / Katılmayanlar sekmeleri. Katılmayanlar elle "Geldi" işaretlenebilir
+/// (ör. telefonu yanında olmayan öğrenci).
+class _ParticipantsPanel extends StatelessWidget {
+  const _ParticipantsPanel({
+    required this.participants,
+    required this.pending,
+    required this.marking,
+    required this.onMark,
+  });
 
   final List<Participant> participants;
+  final List<RosterEntry> pending;
+  final Set<int> marking;
+  final ValueChanged<RosterEntry> onMark;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final time = DateFormat.Hms(l10n.localeName);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: Text(
-            '${l10n.participantsTitle} (${participants.length})',
-            style: Theme.of(context).textTheme.titleMedium,
+    return DefaultTabController(
+      length: 2,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TabBar(
+            tabs: [
+              Tab(text: '${l10n.participantsTitle} (${participants.length})'),
+              Tab(text: '${l10n.notScannedYet} (${pending.length})'),
+            ],
           ),
-        ),
-        Expanded(
-          child: participants.isEmpty
-              ? Center(child: Text(l10n.noParticipantsYet))
-              : ListView.builder(
-                  itemCount: participants.length,
-                  itemBuilder: (context, i) {
-                    final p = participants[i];
-                    return ListTile(
-                      dense: true,
-                      leading: CircleAvatar(child: Text(p.firstName.characters.first)),
-                      title: Text(p.fullName),
-                      subtitle: p.studentNo == null ? null : Text(p.studentNo!),
-                      trailing: p.scannedAt == null
-                          ? null
-                          : Text(time.format(p.scannedAt!.toLocal())),
-                    );
-                  },
-                ),
-        ),
-      ],
+          Expanded(
+            child: TabBarView(
+              children: [
+                participants.isEmpty
+                    ? Center(child: Text(l10n.noParticipantsYet))
+                    : ListView.builder(
+                        itemCount: participants.length,
+                        itemBuilder: (context, i) {
+                          final p = participants[i];
+                          return ListTile(
+                            dense: true,
+                            leading: CircleAvatar(child: Text(p.firstName.characters.first)),
+                            title: Text(p.fullName),
+                            subtitle: p.studentNo == null ? null : Text(p.studentNo!),
+                            trailing: p.scannedAt == null
+                                ? null
+                                : Text(time.format(p.scannedAt!.toLocal())),
+                          );
+                        },
+                      ),
+                pending.isEmpty
+                    ? Center(child: Text(l10n.everyonePresent))
+                    : ListView.builder(
+                        itemCount: pending.length,
+                        itemBuilder: (context, i) {
+                          final r = pending[i];
+                          final busy = marking.contains(r.studentId);
+                          return ListTile(
+                            dense: true,
+                            leading: CircleAvatar(child: Text(r.firstName.characters.first)),
+                            title: Text(r.fullName),
+                            subtitle: r.studentNo == null ? null : Text(r.studentNo!),
+                            trailing: busy
+                                ? const SizedBox.square(
+                                    dimension: 20,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  )
+                                : TextButton.icon(
+                                    onPressed: () => onMark(r),
+                                    icon: const Icon(Icons.check),
+                                    label: Text(l10n.markPresent),
+                                  ),
+                          );
+                        },
+                      ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -8,10 +8,14 @@ import '../../l10n/app_localizations.dart';
 import '../accounts/reset_password.dart';
 import '../../shared/async_view.dart';
 import '../../shared/attendance_bar.dart';
+import '../../shared/layout.dart';
+import '../absence/models.dart';
+import '../courses/models.dart';
 import '../../shared/schedule/format.dart';
 import '../attendance/attendance_repository.dart';
 import '../attendance/models.dart';
 import 'courses_repository.dart';
+import 'student_detail_screen.dart';
 
 /// Şube detayı: öğrenciler + devamsızlık barları, oturum geçmişi + katılım grafiği (FR-43).
 class SectionDetailScreen extends ConsumerWidget {
@@ -32,6 +36,13 @@ class SectionDetailScreen extends ConsumerWidget {
           title: Text(
             course == null ? '' : '${course.code} · ${sectionLabel(l10n, section?.name)}',
           ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.grid_on_outlined),
+              tooltip: l10n.attendanceTable,
+              onPressed: () => context.push('/teacher/courses/$courseId/matrix?section=$sectionId'),
+            ),
+          ],
           bottom: TabBar(
             tabs: [
               Tab(text: l10n.students),
@@ -41,7 +52,7 @@ class SectionDetailScreen extends ConsumerWidget {
         ),
         body: TabBarView(
           children: [
-            _StudentsTab(sectionId: sectionId),
+            _StudentsTab(sectionId: sectionId, courseCode: course?.code),
             _SessionsTab(courseId: courseId, sectionId: sectionId),
           ],
         ),
@@ -51,14 +62,16 @@ class SectionDetailScreen extends ConsumerWidget {
 }
 
 class _StudentsTab extends ConsumerWidget {
-  const _StudentsTab({required this.sectionId});
+  const _StudentsTab({required this.sectionId, this.courseCode});
 
   final int sectionId;
+  final String? courseCode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final students = ref.watch(sectionStudentsProvider(sectionId));
+    final wide = isWideLayout(context);
     return RefreshIndicator(
       onRefresh: () => ref.refresh(sectionStudentsProvider(sectionId).future),
       child: AsyncView(
@@ -66,8 +79,16 @@ class _StudentsTab extends ConsumerWidget {
         onRetry: () => ref.invalidate(sectionStudentsProvider(sectionId)),
         data: (list) => list.isEmpty
             ? ListView(
-                children: [EmptyState(icon: Icons.people_outline, message: l10n.noStudents)],
+                children: [
+                  EmptyState(
+                    icon: Icons.people_outline,
+                    message: l10n.noStudents,
+                    hint: courseCode == null ? null : l10n.noStudentsHint(courseCode!),
+                  ),
+                ],
               )
+            : wide
+            ? _StudentsTable(students: list)
             : ListView.separated(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 itemCount: list.length,
@@ -76,23 +97,9 @@ class _StudentsTab extends ConsumerWidget {
                   final s = list[i];
                   return ListTile(
                     leading: CircleAvatar(child: Text(s.firstName.characters.first)),
+                    onTap: () => openStudent(context, s.studentId),
                     title: Text(s.fullName),
-                    trailing: PopupMenuButton<void>(
-                      itemBuilder: (_) => [
-                        PopupMenuItem(
-                          onTap: () => resetPasswordFlow(
-                            context,
-                            ref,
-                            userId: s.studentId,
-                            name: s.fullName,
-                          ),
-                          child: ListTile(
-                            leading: const Icon(Icons.key_outlined),
-                            title: Text(l10n.resetPassword),
-                          ),
-                        ),
-                      ],
-                    ),
+                    trailing: _ResetMenu(student: s),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -105,6 +112,151 @@ class _StudentsTab extends ConsumerWidget {
                 },
               ),
       ),
+    );
+  }
+}
+
+class _ResetMenu extends ConsumerWidget {
+  const _ResetMenu({required this.student});
+
+  final SectionStudent student;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return PopupMenuButton<void>(
+      itemBuilder: (_) => [
+        PopupMenuItem(
+          onTap: () =>
+              resetPasswordFlow(context, ref, userId: student.studentId, name: student.fullName),
+          child: ListTile(leading: const Icon(Icons.key_outlined), title: Text(l10n.resetPassword)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Geniş ekranda öğrenciler tablosu: arama, "yalnızca riskli" filtresi, sütuna göre sıralama.
+class _StudentsTable extends StatefulWidget {
+  const _StudentsTable({required this.students});
+
+  final List<SectionStudent> students;
+
+  @override
+  State<_StudentsTable> createState() => _StudentsTableState();
+}
+
+class _StudentsTableState extends State<_StudentsTable> {
+  String _query = '';
+  bool _onlyAtRisk = false;
+  int _sortColumn = 0;
+  bool _ascending = true;
+
+  static bool _atRisk(AbsenceSummary s) => s.absent > 0 && s.remaining != null && s.remaining! <= 1;
+
+  List<SectionStudent> get _rows {
+    final q = _query.trim().toLowerCase();
+    final rows = widget.students.where((s) {
+      if (_onlyAtRisk && !_atRisk(s.attendance)) return false;
+      if (q.isEmpty) return true;
+      return '${s.fullName} ${s.studentNo ?? ''} ${s.email}'.toLowerCase().contains(q);
+    }).toList();
+    int compare(SectionStudent a, SectionStudent b) => switch (_sortColumn) {
+      1 => (a.studentNo ?? '').compareTo(b.studentNo ?? ''),
+      2 => a.attendance.present.compareTo(b.attendance.present),
+      3 => a.attendance.absent.compareTo(b.attendance.absent),
+      4 => (a.attendance.remaining ?? 1 << 20).compareTo(b.attendance.remaining ?? 1 << 20),
+      _ => '${a.lastName} ${a.firstName}'.compareTo('${b.lastName} ${b.firstName}'),
+    };
+    rows.sort((a, b) => _ascending ? compare(a, b) : compare(b, a));
+    return rows;
+  }
+
+  void _sort(int column, bool ascending) => setState(() {
+    _sortColumn = column;
+    _ascending = ascending;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final rows = _rows;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Row(
+          children: [
+            SizedBox(
+              width: 320,
+              child: TextField(
+                onChanged: (v) => setState(() => _query = v),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search),
+                  hintText: l10n.studentsSearchHint,
+                  isDense: true,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            FilterChip(
+              label: Text(l10n.onlyAtRisk),
+              avatar: const Icon(Icons.warning_amber_rounded, size: 18),
+              selected: _onlyAtRisk,
+              onSelected: (v) => setState(() => _onlyAtRisk = v),
+            ),
+            const Spacer(),
+            Text(l10n.studentCount(rows.length), style: theme.textTheme.bodySmall),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (rows.isEmpty)
+          EmptyState(icon: Icons.filter_alt_off_outlined, message: l10n.noMatchingStudents)
+        else
+          Card.outlined(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: _ScrollableTable(
+              child: DataTable(
+                sortColumnIndex: _sortColumn,
+                sortAscending: _ascending,
+                headingRowColor: WidgetStatePropertyAll(theme.colorScheme.surfaceContainerHigh),
+                columns: [
+                  DataColumn(label: Text(l10n.colStudent), onSort: _sort),
+                  DataColumn(label: Text(l10n.colStudentNo), onSort: _sort),
+                  DataColumn(label: Text(l10n.statPresent), numeric: true, onSort: _sort),
+                  DataColumn(label: Text(l10n.statAbsent), numeric: true, onSort: _sort),
+                  DataColumn(label: Text(l10n.statRemaining), onSort: _sort),
+                  const DataColumn(label: SizedBox.shrink()),
+                ],
+                rows: [
+                  for (final s in rows)
+                    DataRow(
+                      cells: [
+                        DataCell(
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(s.fullName, style: TextStyle(color: theme.colorScheme.primary)),
+                              Text(s.email, style: theme.textTheme.bodySmall),
+                            ],
+                          ),
+                          onTap: () => openStudent(context, s.studentId),
+                        ),
+                        DataCell(Text(s.studentNo ?? '')),
+                        DataCell(Text('${s.attendance.present}')),
+                        DataCell(Text('${s.attendance.absent}')),
+                        DataCell(CompactAttendanceBar(summary: s.attendance)),
+                        DataCell(_ResetMenu(student: s)),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -129,7 +281,18 @@ class _SessionsTab extends ConsumerWidget {
         data: (list) {
           if (list.isEmpty) {
             return ListView(
-              children: [EmptyState(icon: Icons.history, message: l10n.noSessionsYet)],
+              children: [
+                EmptyState(
+                  icon: Icons.history,
+                  message: l10n.noSessionsYet,
+                  hint: l10n.noSessionsHint,
+                  action: EmptyState.button(
+                    icon: Icons.qr_code_2_rounded,
+                    label: l10n.takeAttendance,
+                    onPressed: () => context.push('/teacher/attendance'),
+                  ),
+                ),
+              ],
             );
           }
           final closed = list.where((s) => !s.isOpen).toList().reversed.toList();
@@ -228,4 +391,22 @@ class ParticipationChart extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Tablo geniş ekranı doldurur; sığmazsa yatay kaydırılır (sütunlar sıkışmaz).
+class _ScrollableTable extends StatelessWidget {
+  const _ScrollableTable({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: constraints.maxWidth),
+        child: child,
+      ),
+    ),
+  );
 }

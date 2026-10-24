@@ -10,6 +10,9 @@ import 'package:yoklama/core/push/push_service.dart';
 import 'package:yoklama/core/shortcuts.dart';
 import 'package:yoklama/core/feedback.dart';
 import 'package:yoklama/features/absence/models.dart';
+import 'package:yoklama/features/accounts/accounts_repository.dart';
+import 'package:yoklama/features/dashboard/dashboard_repository.dart';
+import 'package:yoklama/features/teacher/attendance_matrix_repository.dart';
 import 'package:yoklama/features/attendance/attendance_repository.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:yoklama/core/token_store.dart';
@@ -21,6 +24,9 @@ import 'package:yoklama/features/courses/models.dart';
 import 'package:yoklama/features/courses/terms_repository.dart';
 import 'package:yoklama/features/student/student_repository.dart';
 import 'package:yoklama/features/teacher/courses_repository.dart';
+import 'package:yoklama/features/super_admin/all_courses_screen.dart';
+import 'package:yoklama/features/super_admin/teachers_screen.dart';
+import 'package:yoklama/features/teacher/student_detail_screen.dart';
 
 final testTerm = Term(
   id: 1,
@@ -352,6 +358,46 @@ class FakeAttendanceRepository extends AttendanceRepository {
   @override
   Future<List<RosterEntry>> records(int sessionId) async => roster;
 
+  final extended = <(int, int)>[];
+  final marked = <int>[];
+
+  @override
+  Future<SessionDetail> extend(int id, int minutes) async {
+    extended.add((id, minutes));
+    final d = detail!;
+    detail = SessionDetail(
+      summary: SessionSummary(
+        id: d.summary.id,
+        sectionId: d.summary.sectionId,
+        courseCode: d.summary.courseCode,
+        courseName: d.summary.courseName,
+        sectionName: d.summary.sectionName,
+        isOpen: d.summary.isOpen,
+        startedAt: d.summary.startedAt,
+        endsAt: d.summary.endsAt.add(Duration(minutes: minutes)),
+        presentCount: d.summary.presentCount,
+        totalCount: d.summary.totalCount,
+      ),
+      participants: d.participants,
+      serverTime: d.serverTime,
+      secret: d.secret,
+    );
+    return detail!;
+  }
+
+  @override
+  Future<Participant> markPresent(int sessionId, int studentId) async {
+    marked.add(studentId);
+    final r = roster.firstWhere((e) => e.studentId == studentId);
+    return Participant(
+      studentId: r.studentId,
+      firstName: r.firstName,
+      lastName: r.lastName,
+      studentNo: r.studentNo,
+      scannedAt: DateTime.utc(2026),
+    );
+  }
+
   @override
   Future<RosterEntry> setPresent(int recordId, {required bool present}) async {
     edits.add((recordId, present));
@@ -486,3 +532,170 @@ const testIdentityForFakes = DeviceIdentity(
   platform: 'android',
   model: 'Test Phone',
 );
+
+// --- Hesap yönetimi / web paneli ----------------------------------------------------
+
+class FakeAccountsRepository extends AccountsRepository {
+  FakeAccountsRepository() : super(Dio());
+
+  List<AppUser> users = [];
+  final calls = <String>[];
+  ApiException? failWith;
+
+  @override
+  Future<String> resetPassword(int userId) async {
+    if (failWith != null) throw failWith!;
+    calls.add('reset:$userId');
+    return 'k7mp-2xqa-9wtc';
+  }
+
+  @override
+  Future<List<AppUser>> search(
+    String query, {
+    UserRole? role,
+    int offset = 0,
+    int limit = 50,
+  }) async {
+    calls.add('search:$query:${role?.value}');
+    final q = query.toLowerCase();
+    return [
+      for (final u in users)
+        if ((role == null || u.role == role) &&
+            ('${u.fullName} ${u.email} ${u.studentNo}'.toLowerCase().contains(q)))
+          u,
+    ];
+  }
+
+  @override
+  Future<void> deleteStudent(int userId) async {
+    calls.add('delete:$userId');
+    users = [
+      for (final u in users)
+        if (u.id != userId) u,
+    ];
+  }
+
+  @override
+  Future<AppUser> setActive(int userId, {required bool active}) async {
+    calls.add('active:$userId:$active');
+    users = [
+      for (final u in users)
+        u.id == userId
+            ? AppUser(
+                id: u.id,
+                role: u.role,
+                firstName: u.firstName,
+                lastName: u.lastName,
+                email: u.email,
+                studentNo: u.studentNo,
+                isActive: active,
+              )
+            : u,
+    ];
+    return users.firstWhere((u) => u.id == userId);
+  }
+}
+
+AppUser user(int id, String first, String last, UserRole role, {bool active = true}) => AppUser(
+  id: id,
+  role: role,
+  firstName: first,
+  lastName: last,
+  email: '${first.toLowerCase()}@uni.edu.tr',
+  studentNo: role == UserRole.student ? '2026000$id' : null,
+  isActive: active,
+);
+
+class FakeDashboardRepository extends DashboardRepository {
+  FakeDashboardRepository({this.dashboard = const TeacherDashboard(), this.systemStats})
+    : super(Dio());
+
+  TeacherDashboard dashboard;
+  SystemStats? systemStats;
+
+  @override
+  Future<TeacherDashboard> teacher() async => dashboard;
+
+  @override
+  Future<SystemStats> stats() async => systemStats!;
+}
+
+class FakeAttendanceMatrixRepository extends AttendanceMatrixRepository {
+  FakeAttendanceMatrixRepository(this.matrix) : super(Dio());
+
+  AttendanceMatrix matrix;
+  final requests = <(int, int?)>[];
+
+  @override
+  Future<AttendanceMatrix> get(int courseId, {int? sectionId}) async {
+    requests.add((courseId, sectionId));
+    return matrix;
+  }
+}
+
+class FakeTeachersRepository extends TeachersRepository {
+  FakeTeachersRepository() : super(Dio());
+
+  final teachers = <AppUser>[];
+  ApiException? failWith;
+
+  @override
+  Future<List<AppUser>> list() async => List.of(teachers);
+
+  @override
+  Future<AppUser> create({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+  }) async {
+    if (failWith != null) throw failWith!;
+    final user = AppUser(
+      id: teachers.length + 10,
+      role: UserRole.admin,
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+    );
+    teachers.add(user);
+    return user;
+  }
+}
+
+class FakeAdminCoursesRepository extends AdminCoursesRepository {
+  FakeAdminCoursesRepository(this.courses) : super(Dio());
+
+  List<AdminCourse> courses;
+  final transfers = <(int, int)>[];
+
+  @override
+  Future<List<AdminCourse>> list({String query = '', int? teacherId}) async => [
+    for (final c in courses)
+      if ((teacherId == null || c.teacherId == teacherId) &&
+          '${c.course.code} ${c.course.name}'.toLowerCase().contains(query.toLowerCase()))
+        c,
+  ];
+
+  @override
+  Future<AdminCourse> transfer(int courseId, int teacherId) async {
+    transfers.add((courseId, teacherId));
+    final old = courses.firstWhere((c) => c.course.id == courseId);
+    final moved = AdminCourse(
+      course: old.course,
+      teacherId: teacherId,
+      teacherName: 'Yeni Hoca',
+      teacherEmail: 'yeni@uni.edu.tr',
+    );
+    courses = [for (final c in courses) c.course.id == courseId ? moved : c];
+    return moved;
+  }
+}
+
+class FakeStudentDetailRepository extends StudentDetailRepository {
+  FakeStudentDetailRepository(this.detail) : super(Dio());
+
+  StudentDetail detail;
+
+  @override
+  Future<StudentDetail> get(int studentId) async => detail;
+}

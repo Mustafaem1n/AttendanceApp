@@ -42,6 +42,14 @@ class SuggestResponse(BaseModel):
     open_sessions: list[SessionSummary]
 
 
+class ExtendSessionRequest(BaseModel):
+    minutes: Annotated[int, Field(ge=1, le=60)]
+
+
+class MarkPresentRequest(BaseModel):
+    student_id: int
+
+
 class StartSessionRequest(BaseModel):
     section_id: int
     duration_min: Annotated[int, Field(ge=1, le=180)]

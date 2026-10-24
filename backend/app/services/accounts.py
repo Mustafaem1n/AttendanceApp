@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import AppError
 from app.core.security import hash_password
+from app.core.sql import LIKE_ESCAPE, contains_pattern
 from app.models import PushToken, RefreshToken, ScanAttempt, User, UserRole
 from app.services.device_requests import visible_students
 
@@ -109,23 +110,26 @@ async def delete_student(db: AsyncSession, actor: User, user_id: int) -> None:
 
 
 async def search(
-    db: AsyncSession, query: str | None, role: UserRole | None, limit: int = 50
+    db: AsyncSession,
+    query: str | None,
+    role: UserRole | None,
+    *,
+    offset: int = 0,
+    limit: int = 50,
 ) -> list[User]:
     """Ad, soyad, e-posta veya öğrenci numarasına göre (büyük/küçük harf duyarsız)."""
     stmt = select(User)
     if role is not None:
         stmt = stmt.where(User.role == role)
     if query:
-        # LIKE joker karakterleri aranan metinde düz karakter sayılır.
-        escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        pattern = f"%{escaped}%"
+        pattern = contains_pattern(query)
         full_name = func.concat(User.first_name, " ", User.last_name)
         stmt = stmt.where(
             or_(
-                full_name.ilike(pattern, escape="\\"),
-                User.email.ilike(pattern, escape="\\"),
-                User.student_no.ilike(pattern, escape="\\"),
+                full_name.ilike(pattern, escape=LIKE_ESCAPE),
+                User.email.ilike(pattern, escape=LIKE_ESCAPE),
+                User.student_no.ilike(pattern, escape=LIKE_ESCAPE),
             )
         )
-    stmt = stmt.order_by(User.last_name, User.first_name, User.id).limit(limit)
+    stmt = stmt.order_by(User.last_name, User.first_name, User.id).offset(offset).limit(limit)
     return list(await db.scalars(stmt))

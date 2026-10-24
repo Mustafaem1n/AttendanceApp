@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../core/api_error.dart';
 import '../../core/error_messages.dart';
 import '../../l10n/app_localizations.dart';
+import '../../shared/async_view.dart';
 import '../device_request/models.dart';
 import 'device_requests_repository.dart';
 
@@ -105,20 +106,12 @@ class _DeviceRequestsScreenState extends ConsumerState<DeviceRequestsScreen> {
               child: switch (requests) {
                 AsyncData(:final value) when value.isEmpty => ListView(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.all(48),
-                      child: Column(
-                        children: [
-                          const Icon(Icons.inbox_outlined, size: 56),
-                          const SizedBox(height: 12),
-                          Text(
-                            _filter == null
-                                ? l10n.deviceRequestsEmptyAll
-                                : l10n.deviceRequestsEmpty,
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
+                    EmptyState(
+                      icon: Icons.inbox_outlined,
+                      message: _filter == null
+                          ? l10n.deviceRequestsEmptyAll
+                          : l10n.deviceRequestsEmpty,
+                      hint: l10n.emptyRequestsHint,
                     ),
                   ],
                 ),

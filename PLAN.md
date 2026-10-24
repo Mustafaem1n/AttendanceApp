@@ -8,9 +8,9 @@
 
 ## 1. Proje Özeti
 
-Öğretmenlerin (Admin) ders açıp, ders saatinde tek tuşla **10 saniyede bir yenilenen QR kod** ile yoklama aldığı; öğrencilerin (User) uygulama içinden kamerayı açıp QR okutarak derse katıldığı bir mobil + web uygulaması.
+Öğretmenlerin (Admin) ders açıp, ders saatinde tek tuşla **5 saniyede bir yenilenen QR kod** ile yoklama aldığı; öğrencilerin (User) uygulama içinden kamerayı açıp QR okutarak derse katıldığı bir mobil + web uygulaması.
 
-**Ana güvenlik fikri:** Bir öğrenci hesabı **yalnızca tek bir cihaza** bağlıdır; bir cihaz da yalnızca tek bir öğrenci hesabına bağlıdır. Cihaz değişikliği yalnızca dersin öğretmeninin onayıyla yapılır. QR'ın 10 saniyede bir değişmesi fotoğrafla paylaşımı engeller.
+**Ana güvenlik fikri:** Bir öğrenci hesabı **yalnızca tek bir cihaza** bağlıdır; bir cihaz da yalnızca tek bir öğrenci hesabına bağlıdır. Cihaz değişikliği yalnızca dersin öğretmeninin onayıyla yapılır. QR'ın 5 saniyede bir değişmesi fotoğrafla paylaşımı engeller.
 
 ### Teknoloji kararı
 | Katman | Teknoloji | Neden |
@@ -95,9 +95,9 @@
 - **FR-51** Başlatmadan önce **"Yoklama kaç dakika açık kalsın?"** sorulur (hazır seçenekler: 5 / 10 / 15 / 20 dk + özel). Süre bitince **otomatik kapanır**.
 - **FR-52** Öğretmen yoklamayı **istediği an elle kapatabilir**.
 - **FR-53** QR ekranı:
-  - QR kod **10 saniyede bir** yenilenir.
+  - QR kod **5 saniyede bir** yenilenir (2026-10-24'te 10 sn'den indirildi).
   - Geçiş **yumuşak** (crossfade + hafif scale animasyonu, ~400 ms).
-  - QR etrafında 10 saniyelik **dairesel geri sayım halkası**.
+  - QR etrafında 5 saniyelik **dairesel geri sayım halkası**.
   - Canlı sayaç: **"22 / 40 katıldı"** (WebSocket ile anlık).
   - Kalan süre göstergesi (örn. "07:32 kaldı").
   - Katılan öğrencilerin canlı listesi (yana kaydırılabilir panel).
@@ -110,7 +110,7 @@
 - **FR-61** QR okununca sunucuya gönderilir; kontroller sırasıyla:
   1. JWT geçerli mi?
   2. İstek, hesaba **bağlı cihazdan** mı geliyor?
-  3. QR imzası geçerli mi ve **süresi dolmamış** mı? (mevcut periyot + 2 sn tolerans)
+  3. QR imzası geçerli mi ve **süresi dolmamış** mı? (mevcut periyot + 1 sn tolerans)
   4. Yoklama oturumu **açık** mı?
   5. Öğrenci bu oturumun **şubesine kayıtlı** mı?
   6. Daha önce bu oturumda katılmış mı? (tekrar → "Zaten katıldınız")
@@ -212,18 +212,18 @@
 
 ### 5.1 QR Token Mekanizması (TOTP benzeri)
 
-Amaç: QR her 10 sn değişsin, ağ gecikmesi geçişi bozmasın, fotoğrafla paylaşım işe yaramasın.
+Amaç: QR her 5 sn değişsin, ağ gecikmesi geçişi bozmasın, fotoğrafla paylaşım işe yaramasın.
 
 1. Öğretmen yoklamayı başlatır → sunucu oturum için rastgele **`session_secret`** (32 byte) üretir ve **yalnızca öğretmen istemcisine** döner.
 2. Öğretmen cihazı QR içeriğini **yerelde** hesaplar (ağa bağımlı olmadan, tam zamanında, yumuşak geçiş):
    ```
-   period  = floor(unix_time / 10)
+   period  = floor(unix_time / 5)
    sig     = HMAC_SHA256(session_secret, f"{session_id}:{period}")[:16]
    QR      = "YKL1|{session_id}|{period}|{base64url(sig)}"
    ```
 3. Öğrenci QR'ı okuyunca payload sunucuya gider; sunucu aynı HMAC'i hesaplar ve şunu kabul eder:
    - `period == current_period`, **veya**
-   - `period == current_period - 1` **ve** yeni periyodun ilk 2 saniyesi içindeyiz (geçiş toleransı).
+   - `period == current_period - 1` **ve** yeni periyodun ilk 1 saniyesi içindeyiz (geçiş toleransı).
 4. Saat sapmasına karşı: oturum başlarken sunucu, öğretmen cihazına `server_time` gönderir; istemci `offset = server_time - local_time` uygular.
 
 ### 5.2 Cihaz Kilidi Mekanizması
@@ -613,7 +613,7 @@ yoklama/
 
 ### Faz 4 — Yoklama Çekirdeği (QR)
 - [x] Model + migration: `attendance_sessions`, `attendance_records`, `attendance_audit`, `scan_attempts`
-- [x] `services/qr_token.py`: HMAC üretim/doğrulama, 10 sn periyot, 2 sn tolerans
+- [x] `services/qr_token.py`: HMAC üretim/doğrulama, 5 sn periyot, 1 sn tolerans (ilk sürümde 10 sn / 2 sn)
 - [x] `services/schedule_match.py`: şu anki zamana göre şube tespiti (15 dk önce → bitiş)
 - [x] `GET /admin/sessions/suggest`, `POST /admin/sessions` (süre, `session_secret`, `server_time`)
 - [x] `POST /admin/sessions/{id}/close` + kapanışta "Gelmedi" doldurma
@@ -730,6 +730,16 @@ yoklama/
 >   - Kullanıcılar ekranında devre dışı rozeti `ListTile` sağında satırı aşırı uzatıyordu (testte yakalandı), başlığa taşındı. Bildirimler (snackbar) artık kuyrukta beklemez, yenisi eskisinin yerine geçer.
 >   - **Veritabanı bütünlüğü ve bakım:** API'nin uyguladığı kurallar CHECK kısıtı olarak veritabanına taşındı (e-posta küçük harf, öğrenci ⇔ öğrenci no, dil `tr`/`en`, oturum bitişi başlangıçtan sonra). Migration önce var olan veriyi düzeltir (e-posta küçük harfe, öğretmenlerdeki öğrenci no silinir, geçersiz dil → `tr`); düzeltilemeyen ihlalde (öğrenci no'suz öğrenci, harf farkıyla tekrar eden e-posta) açık hatayla durur. **Günlük temizlik** (lifespan görevi, `services/maintenance.py`): süresi dolan refresh token'lar (iptal edilmiş ama süresi dolmamışlar tekrar kullanım tespiti için kalır), `LOG_RETENTION_DAYS` (400) günden eski okutma denemeleri ve bildirim kayıtları silinir; yoklama kayıtları, denetim izi ve cihaz geçmişi silinmez. `alembic check` sapma yok; sıfırdan kurulum ve tam geri alma/yeniden kurma denendi.
 >   - **Veri saklama (karar, 2026-10-24):** öğrenci verisi süresiz saklanır; **yalnızca super admin öğrenciyi silebilir**, silinmedikçe kalır. Silme kalıcıdır: hesap, yoklama kayıtları (ve düzeltme geçmişi), ders kayıtları, cihazlar, talepler, token'lar, bildirim kayıtları ve okutma denemeleri birlikte silinir. Öğretmen silemez; öğretmen/super admin hesapları silinmez, devre dışı bırakılır. (Günlük temizlik yalnızca teknik kayıtları — süresi dolan token, eski okutma denemesi ve bildirim günlüğü — siler.)
+> - **Web paneli (öğretmen + super admin, 2026-10-24):** 900 px üstünde masaüstü düzeni; telefonda her şey eskisi gibi (alt bar).
+>   - **Gezinme:** sol menü (Genel bakış, Derslerim, Ders programım, Talepler + super admin için Kullanıcılar, Öğretmenler, Dönemler, Profil). Ders sayfalarında solda ders/şube ağacı, sağda detay.
+>   - **Gösterge paneli:** bugünkü dersler (şu anki derste tek tıkla Yoklama Al), açık yoklamalar, son 10 yoklamanın katılım grafiği, devamsızlık riski olan öğrenciler, bekleyen talepler; super admin'e sistem özeti. Yeni uçlar: `GET /admin/dashboard`, `GET /super/stats`.
+>   - **Tablolar:** şube öğrencileri (arama, "yalnızca riskli", sütuna göre sıralama); ekranda devam tablosu (`GET /admin/attendance-matrix`, hücreye tıklayınca Geldi ↔ Gelmedi, geri al); Kullanıcılar tablosu (sayfalama `offset/limit`, çoklu seçimle toplu devre dışı bırakma/etkinleştirme).
+>   - **QR ekranı:** kalan süre çubuğu; süreyi uzat (+5/10/15 dk, toplam en fazla 4 saat; `POST /admin/sessions/{id}/extend`); Katılmayanlar sekmesinden elle "Geldi" (`POST /admin/sessions/{id}/mark-present`, kaynak `manual`, canlı ekrana düşer); kısayollar F (tam ekran), + (5 dk uzat), Esc (tam ekrandan çık). Esc bilerek "Bitir" yapmaz (yanlışlıkla kapanmasın).
+>   - **Yükleme ve boş durumlar:** yüklenirken iskelet; boş durumlar ne yapılacağını söyler ve asıl işe düğmeyle götürür (Ders ekle, Derse katıl, Yoklama Al, Dönem oluştur…).
+> - **Web paneli eklemeleri (2026-10-24):**
+>   - **Tüm dersler ve ders devri (super admin):** `GET /super/courses` (aktif dönem; öğretmene ve kod/ada göre süzme), `POST /super/courses/{id}/transfer` — ders şubeleri, öğrencileri ve yoklama geçmişiyle başka öğretmene geçer. Hedef aktif bir öğretmen olmalı (`TEACHER_NOT_FOUND`), aynı dönemde aynı kodla dersi olmamalı (`COURSE_CODE_TAKEN`), programı çakışmamalı (`SCHEDULE_CONFLICT`). Öğretmen ayrıldığında derslerin sahipsiz kalması sorununu çözer.
+>   - **Öğrenci detayı:** `GET /admin/students/{id}` — aktif dönemdeki dersleri (öğretmen yalnızca kendi derslerini, super admin tümünü görür), ders başına devamsızlık ve oturum geçmişi, cihaz geçmişi. Yetkisiz öğrenci 404. Öğrenci adına tıklanarak açılır: pano (riskli öğrenciler), şube öğrencileri, devam tablosu, Kullanıcılar.
+>   - **Tema:** mor/indigo yerine açık mavi (gök mavisi, ana renk `#0284C7`) ve beyaz; zemin çok açık mavi-gri, kartlar beyaz ve ince kenarlıklı, seçili öğeler açık mavi. Koyu temada lacivert yüzeyler. Uygulama simgesi henüz indigo.
 > - **Kullanıcıya kalan (hesap gerektirir):** Play Console yükleme anahtarı, Apple Developer hesabı + Xcode imzalama/Push yeteneği, Firebase projesi (Faz 7), sunucu + alan adı.
 > - **Plan dışı, karar bekleyen:** iOS Firebase'in CocoaPods'tan Swift Package Manager'a taşınması.
 > - Not: §9'daki `slowapi`, `apscheduler`, `testcontainers` yerine süreç içi rate limiter, lifespan arka plan görevi ve geçici PostgreSQL kümesi (CI'da servis konteyneri) kullanıldı.
@@ -741,8 +751,8 @@ yoklama/
 | Risk | Etki | Önlem |
 |---|---|---|
 | Öğrenci telefonunu sınıftaki arkadaşına verip okutturması | Orta | Cihaz kilidi tek hesap/tek cihaz sağlar; telefonun fiziksel olarak verilmesi engellenemez (ileride biyometrik onay eklenebilir) |
-| Sınıftaki öğrencinin QR'ı canlı görüntülü aramayla dışarıya yayınlaması | Düşük-Orta | 10 sn rotasyon zorlaştırır; ileride Bluetooth yakınlık kontrolü eklenebilir |
-| Cihaz/sunucu saat farkı | Orta | `server_time` offset + 2 sn tolerans |
+| Sınıftaki öğrencinin QR'ı canlı görüntülü aramayla dışarıya yayınlaması | Düşük-Orta | 5 sn rotasyon zorlaştırır; ileride Bluetooth yakınlık kontrolü eklenebilir |
+| Cihaz/sunucu saat farkı | Orta | `server_time` offset + 1 sn tolerans |
 | Root'lu cihazda `install_id` taklidi | Düşük | `hardware_id` ikincil kontrol; ileride Play Integrity / App Attest |
 | iOS Keychain'in uninstall sonrası kalması | Düşük | First-run bayrağı ile temizlik |
 | iOS push için Apple Developer hesabı gerekliliği | Orta | Dağıtım öncesi hesap açılmalı |

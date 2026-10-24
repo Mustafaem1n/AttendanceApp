@@ -48,6 +48,12 @@ class ScheduleTabScreen extends ConsumerWidget {
                     EmptyState(
                       icon: Icons.calendar_month_outlined,
                       message: teacher ? l10n.noCoursesTeacher : l10n.noCoursesStudent,
+                      action: EmptyState.button(
+                        icon: Icons.add,
+                        label: teacher ? l10n.newCourse : l10n.addCourse,
+                        onPressed: () =>
+                            context.push(teacher ? '/teacher/courses/new' : '/student/add-course'),
+                      ),
                     ),
                   ],
                 )

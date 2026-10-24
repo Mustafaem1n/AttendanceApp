@@ -67,7 +67,11 @@ class TeachersScreen extends ConsumerWidget {
         value: teachers,
         onRetry: () => ref.invalidate(teachersProvider),
         data: (list) => list.isEmpty
-            ? EmptyState(icon: Icons.co_present_outlined, message: l10n.noTeachers)
+            ? EmptyState(
+                icon: Icons.co_present_outlined,
+                message: l10n.noTeachers,
+                hint: l10n.noTeachersHint,
+              )
             : ListView.separated(
                 padding: const EdgeInsets.only(bottom: 96),
                 itemCount: list.length,

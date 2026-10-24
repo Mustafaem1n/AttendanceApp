@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,72 +8,6 @@ import 'package:yoklama/features/courses/models.dart';
 
 import '../fakes.dart';
 import '../helpers.dart';
-
-class FakeAccountsRepository extends AccountsRepository {
-  FakeAccountsRepository() : super(Dio());
-
-  List<AppUser> users = [];
-  final calls = <String>[];
-  ApiException? failWith;
-
-  @override
-  Future<String> resetPassword(int userId) async {
-    if (failWith != null) throw failWith!;
-    calls.add('reset:$userId');
-    return 'k7mp-2xqa-9wtc';
-  }
-
-  @override
-  Future<List<AppUser>> search(String query, {UserRole? role}) async {
-    calls.add('search:$query:${role?.value}');
-    final q = query.toLowerCase();
-    return [
-      for (final u in users)
-        if ((role == null || u.role == role) &&
-            ('${u.fullName} ${u.email} ${u.studentNo}'.toLowerCase().contains(q)))
-          u,
-    ];
-  }
-
-  @override
-  Future<void> deleteStudent(int userId) async {
-    calls.add('delete:$userId');
-    users = [
-      for (final u in users)
-        if (u.id != userId) u,
-    ];
-  }
-
-  @override
-  Future<AppUser> setActive(int userId, {required bool active}) async {
-    calls.add('active:$userId:$active');
-    users = [
-      for (final u in users)
-        u.id == userId
-            ? AppUser(
-                id: u.id,
-                role: u.role,
-                firstName: u.firstName,
-                lastName: u.lastName,
-                email: u.email,
-                studentNo: u.studentNo,
-                isActive: active,
-              )
-            : u,
-    ];
-    return users.firstWhere((u) => u.id == userId);
-  }
-}
-
-AppUser user(int id, String first, String last, UserRole role, {bool active = true}) => AppUser(
-  id: id,
-  role: role,
-  firstName: first,
-  lastName: last,
-  email: '${first.toLowerCase()}@uni.edu.tr',
-  studentNo: role == UserRole.student ? '2026000$id' : null,
-  isActive: active,
-);
 
 Future<void> expectTemporaryPasswordShown(WidgetTester tester, String name) async {
   await tester.tap(find.text('Şifreyi sıfırla').last);

@@ -11,7 +11,7 @@ from pydantic import (
 )
 
 from app.schemas.absence import AbsenceSummary
-from app.schemas.common import StudentBrief
+from app.schemas.common import StudentBrief, UserBrief
 
 
 def _normalize_code(value: object) -> object:
@@ -125,6 +125,16 @@ class CourseOut(BaseModel):
     absence_limit: int | None
     is_archived: bool
     sections: list[SectionOut]
+
+
+class AdminCourseOut(CourseOut):
+    """Super admin "Tüm dersler": dersin öğretmeniyle birlikte."""
+
+    teacher: UserBrief
+
+
+class CourseTransfer(BaseModel):
+    teacher_id: int
 
 
 class DeleteResult(BaseModel):

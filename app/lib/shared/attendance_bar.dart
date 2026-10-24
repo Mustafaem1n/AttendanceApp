@@ -77,3 +77,41 @@ class AttendanceBar extends StatelessWidget {
     );
   }
 }
+
+/// Tablo hücresi için tek satırlık bar: renk + "kalan hak" metni (satır yüksekliğine sığar).
+class CompactAttendanceBar extends StatelessWidget {
+  const CompactAttendanceBar({super.key, required this.summary});
+
+  final AbsenceSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final limit = summary.absenceLimit;
+    if (limit == null || summary.level == null) {
+      return Text(l10n.noAbsenceLimit, style: theme.textTheme.bodySmall);
+    }
+    final color = levelColor(context, summary.level!);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: 64,
+          child: LinearProgressIndicator(
+            value: summary.usage,
+            minHeight: 6,
+            color: color,
+            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Tooltip(
+          message: remainingText(l10n, summary),
+          child: Text('${summary.absent}/$limit', style: TextStyle(color: color)),
+        ),
+      ],
+    );
+  }
+}

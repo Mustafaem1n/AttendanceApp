@@ -48,6 +48,9 @@ class Row:
     cells: list[str]
     present: int = 0
     absent: int = 0
+    # Ekranda gösterim/düzeltme için (dosyaya yazılmaz)
+    student_id: int = 0
+    record_ids: list[int | None] = field(default_factory=list)
 
     @property
     def absence_pct(self) -> int:
@@ -60,6 +63,8 @@ class Matrix:
     title: str  # dosya adı / sayfa adı için: "MAT101" veya "MAT101 Şube 1"
     columns: list[str]
     rows: list[Row] = field(default_factory=list)
+    session_ids: list[int] = field(default_factory=list)
+    absence_limit: int | None = None
 
     @property
     def headers(self) -> list[str]:
@@ -163,9 +168,12 @@ async def build_matrix(
             name=f"{user.first_name} {user.last_name}",
             section=student_section.name or "",
             cells=[""] * len(sessions),
+            student_id=sid,
+            record_ids=[None] * len(sessions),
         )
     for rec, _ in records:
         r = rows[rec.student_id]
+        r.record_ids[column[rec.session_id]] = rec.id
         if rec.status is AttendanceStatus.PRESENT:
             r.cells[column[rec.session_id]] = PRESENT
             r.present += 1
@@ -180,6 +188,8 @@ async def build_matrix(
         title=title,
         columns=_column_labels([s.started_at for s in sessions]),
         rows=sorted(rows.values(), key=lambda r: (r.section, r.student_no, r.name)),
+        session_ids=[s.id for s in sessions],
+        absence_limit=course.absence_limit,
     )
 
 

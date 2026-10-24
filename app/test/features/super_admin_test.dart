@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yoklama/core/api_error.dart';
@@ -7,35 +6,6 @@ import 'package:yoklama/features/super_admin/teachers_screen.dart';
 
 import '../fakes.dart';
 import '../helpers.dart';
-
-class FakeTeachersRepository extends TeachersRepository {
-  FakeTeachersRepository() : super(Dio());
-
-  final teachers = <AppUser>[];
-  ApiException? failWith;
-
-  @override
-  Future<List<AppUser>> list() async => List.of(teachers);
-
-  @override
-  Future<AppUser> create({
-    required String firstName,
-    required String lastName,
-    required String email,
-    required String password,
-  }) async {
-    if (failWith != null) throw failWith!;
-    final user = AppUser(
-      id: teachers.length + 10,
-      role: UserRole.admin,
-      firstName: firstName,
-      lastName: lastName,
-      email: email,
-    );
-    teachers.add(user);
-    return user;
-  }
-}
 
 Future<void> openSuperAdminPage(
   WidgetTester tester,

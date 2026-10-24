@@ -2036,6 +2036,450 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Öğretmen hesapları silinmez, devre dışı bırakılır.'**
   String get errorOnlyStudentsDeletable;
+
+  /// No description provided for @navOverview.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel bakış'**
+  String get navOverview;
+
+  /// No description provided for @dashboardOpenSessions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık yoklamalar'**
+  String get dashboardOpenSessions;
+
+  /// No description provided for @dashboardToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü dersler'**
+  String get dashboardToday;
+
+  /// No description provided for @dashboardNoClassesToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün programında ders yok.'**
+  String get dashboardNoClassesToday;
+
+  /// No description provided for @dashboardNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi'**
+  String get dashboardNow;
+
+  /// No description provided for @dashboardNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıradaki'**
+  String get dashboardNext;
+
+  /// No description provided for @dashboardDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitti'**
+  String get dashboardDone;
+
+  /// No description provided for @dashboardAtRisk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devamsızlık riski'**
+  String get dashboardAtRisk;
+
+  /// No description provided for @dashboardNoAtRisk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hakkı azalan öğrenci yok.'**
+  String get dashboardNoAtRisk;
+
+  /// No description provided for @dashboardRecent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son yoklamalar'**
+  String get dashboardRecent;
+
+  /// No description provided for @dashboardNoRecent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kapanmış yoklama yok. İlk yoklamayı aldığında katılım burada görünür.'**
+  String get dashboardNoRecent;
+
+  /// No description provided for @dashboardParticipation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katılım oranı'**
+  String get dashboardParticipation;
+
+  /// No description provided for @statsActiveTerm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif dönem'**
+  String get statsActiveTerm;
+
+  /// No description provided for @statsTeachers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğretmen'**
+  String get statsTeachers;
+
+  /// No description provided for @statsStudents.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenci'**
+  String get statsStudents;
+
+  /// No description provided for @statsCourses.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ders (bu dönem)'**
+  String get statsCourses;
+
+  /// No description provided for @statsSessionsToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü yoklama'**
+  String get statsSessionsToday;
+
+  /// No description provided for @statsOpenSessions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açık yoklama'**
+  String get statsOpenSessions;
+
+  /// No description provided for @statsPendingRequests.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen talep'**
+  String get statsPendingRequests;
+
+  /// No description provided for @statsDisabled.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devre dışı hesap'**
+  String get statsDisabled;
+
+  /// No description provided for @systemOverview.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sistem özeti'**
+  String get systemOverview;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get viewAll;
+
+  /// No description provided for @createTerm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönem oluştur'**
+  String get createTerm;
+
+  /// No description provided for @termNoneHintTeacher.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ders açabilmen için sistem yöneticisinin bir dönemi aktif yapması gerekiyor.'**
+  String get termNoneHintTeacher;
+
+  /// No description provided for @studentsSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad veya numara ara'**
+  String get studentsSearchHint;
+
+  /// No description provided for @onlyAtRisk.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnızca riskli'**
+  String get onlyAtRisk;
+
+  /// No description provided for @colStudent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenci'**
+  String get colStudent;
+
+  /// No description provided for @colStudentNo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Numara'**
+  String get colStudentNo;
+
+  /// No description provided for @colEmail.
+  ///
+  /// In tr, this message translates to:
+  /// **'E-posta'**
+  String get colEmail;
+
+  /// No description provided for @colRole.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rol'**
+  String get colRole;
+
+  /// No description provided for @colStatus.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durum'**
+  String get colStatus;
+
+  /// No description provided for @attendanceTable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam tablosu'**
+  String get attendanceTable;
+
+  /// No description provided for @matrixEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kapanmış yoklama yok. Tablo ilk yoklamadan sonra dolar.'**
+  String get matrixEmpty;
+
+  /// No description provided for @matrixHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hücreye tıklayarak Geldi ↔ Gelmedi değiştir. Değişiklikler kaydedilir ve geri alınabilir.'**
+  String get matrixHint;
+
+  /// No description provided for @matrixNotInSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu oturumda şubede değildi'**
+  String get matrixNotInSection;
+
+  /// No description provided for @noStudentsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenciler uygulamada {code} kodunu aratarak bu şubeye katılır.'**
+  String noStudentsHint(String code);
+
+  /// No description provided for @noMatchingStudents.
+  ///
+  /// In tr, this message translates to:
+  /// **'Filtreye uyan öğrenci yok.'**
+  String get noMatchingStudents;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} seçili'**
+  String selectedCount(int count);
+
+  /// No description provided for @bulkDisableConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} hesap devre dışı bırakılsın mı?'**
+  String bulkDisableConfirm(int count);
+
+  /// No description provided for @bulkDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} hesap güncellendi'**
+  String bulkDone(int count);
+
+  /// No description provided for @previousPage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki sayfa'**
+  String get previousPage;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki sayfa'**
+  String get nextPage;
+
+  /// No description provided for @pageLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayfa {page}'**
+  String pageLabel(int page);
+
+  /// No description provided for @extendTime.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süreyi uzat'**
+  String get extendTime;
+
+  /// No description provided for @extendBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'+{minutes} dk'**
+  String extendBy(int minutes);
+
+  /// No description provided for @sessionExtended.
+  ///
+  /// In tr, this message translates to:
+  /// **'Süre {minutes} dakika uzatıldı'**
+  String sessionExtended(int minutes);
+
+  /// No description provided for @notScannedYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katılmayanlar'**
+  String get notScannedYet;
+
+  /// No description provided for @markPresent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geldi işaretle'**
+  String get markPresent;
+
+  /// No description provided for @everyonePresent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Herkes katıldı.'**
+  String get everyonePresent;
+
+  /// No description provided for @shortcutsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısayollar: F tam ekran · + 5 dk uzat · Esc tam ekrandan çık'**
+  String get shortcutsHint;
+
+  /// No description provided for @errorSessionTooLong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yoklama en fazla 4 saat sürebilir.'**
+  String get errorSessionTooLong;
+
+  /// No description provided for @emptyRequestsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenciler yeni bir telefondan giriş yapmak istediğinde talepleri burada görünür.'**
+  String get emptyRequestsHint;
+
+  /// No description provided for @noSessionsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu şube için ilk yoklamayı al; oturumlar ve katılım burada listelenir.'**
+  String get noSessionsHint;
+
+  /// No description provided for @noTeachersHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğretmenler hesaplarını kendileri açamaz; buradan oluşturup giriş bilgilerini paylaş.'**
+  String get noTeachersHint;
+
+  /// No description provided for @loading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleniyor'**
+  String get loading;
+
+  /// No description provided for @allCoursesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm dersler'**
+  String get allCoursesTitle;
+
+  /// No description provided for @colTeacher.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğretmen'**
+  String get colTeacher;
+
+  /// No description provided for @colCourse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ders'**
+  String get colCourse;
+
+  /// No description provided for @colSections.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şubeler'**
+  String get colSections;
+
+  /// No description provided for @allTeachers.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm öğretmenler'**
+  String get allTeachers;
+
+  /// No description provided for @searchCoursesHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ders kodu veya adı'**
+  String get searchCoursesHint;
+
+  /// No description provided for @noCoursesInTerm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dönemde açılmış ders yok.'**
+  String get noCoursesInTerm;
+
+  /// No description provided for @transferCourse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devret'**
+  String get transferCourse;
+
+  /// No description provided for @transferCourseTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{code} dersini devret'**
+  String transferCourseTitle(String code);
+
+  /// No description provided for @transferCourseBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ders; şubeleri, öğrencileri ve yoklama geçmişiyle seçtiğin öğretmene geçer. Eski öğretmen bu dersi artık göremez.'**
+  String get transferCourseBody;
+
+  /// No description provided for @selectTeacher.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni öğretmen'**
+  String get selectTeacher;
+
+  /// No description provided for @courseTransferred.
+  ///
+  /// In tr, this message translates to:
+  /// **'{code} dersi {name} adlı öğretmene devredildi'**
+  String courseTransferred(String code, String name);
+
+  /// No description provided for @errorTeacherNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğretmen bulunamadı veya hesabı kapalı.'**
+  String get errorTeacherNotFound;
+
+  /// No description provided for @studentCoursesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dönemki dersleri'**
+  String get studentCoursesTitle;
+
+  /// No description provided for @studentNoCourses.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dönem görebildiğin bir derse kayıtlı değil.'**
+  String get studentNoCourses;
+
+  /// No description provided for @devicesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cihazlar'**
+  String get devicesTitle;
+
+  /// No description provided for @deviceBoundAt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlandı: {date}'**
+  String deviceBoundAt(String date);
+
+  /// No description provided for @deviceRevokedAt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bırakıldı: {date}'**
+  String deviceRevokedAt(String date);
+
+  /// No description provided for @openStudent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenciyi aç'**
+  String get openStudent;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

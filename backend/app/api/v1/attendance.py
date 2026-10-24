@@ -11,6 +11,9 @@ from app.core.rate_limit import limiter
 from app.schemas.absence import RecordUpdate, SessionRosterEntry
 from app.schemas.attendance import (
     ActiveSession,
+    ExtendSessionRequest,
+    MarkPresentRequest,
+    Participant,
     ScanRequest,
     ScanResult,
     SessionDetail,
@@ -48,6 +51,22 @@ async def close_session(
     session_id: int, db: DbSession, teacher: Teacher, now: Now
 ) -> SessionDetail:
     return await attendance.close(db, teacher, session_id, now)
+
+
+@router.post("/admin/sessions/{session_id}/extend")
+async def extend_session(
+    session_id: int, body: ExtendSessionRequest, db: DbSession, teacher: Teacher, now: Now
+) -> SessionDetail:
+    """Açık yoklamanın süresini uzatır (toplam en fazla 4 saat)."""
+    return await attendance.extend(db, teacher, session_id, body.minutes, now)
+
+
+@router.post("/admin/sessions/{session_id}/mark-present")
+async def mark_present(
+    session_id: int, body: MarkPresentRequest, db: DbSession, teacher: Teacher, now: Now
+) -> Participant:
+    """Yoklama sürerken öğrenciyi elle "Geldi" işaretle."""
+    return await attendance.mark_present(db, teacher, session_id, body.student_id, now)
 
 
 @router.get("/admin/sessions/{session_id}/records")

@@ -19,15 +19,19 @@ import '../features/settings/settings_screen.dart';
 import '../features/student/add_course_screen.dart';
 import '../features/student/course_attendance_screen.dart';
 import '../features/student/student_home_screen.dart';
+import '../features/super_admin/all_courses_screen.dart';
 import '../features/super_admin/super_admin_home_screen.dart';
 import '../features/super_admin/teachers_screen.dart';
 import '../features/super_admin/terms_screen.dart';
+import '../features/teacher/attendance_matrix_screen.dart';
 import '../features/teacher/course_detail_screen.dart';
+import '../features/teacher/course_split.dart';
 import '../features/teacher/course_form_screen.dart';
 import '../features/teacher/courses_screen.dart';
 import '../features/teacher/device_requests_screen.dart';
 import '../features/teacher/section_detail_screen.dart';
 import '../features/teacher/session_detail_screen.dart';
+import '../features/teacher/student_detail_screen.dart';
 import '../features/teacher/teacher_home_screen.dart';
 import '../shared/role_shell.dart';
 import '../shared/schedule_tab_screen.dart';
@@ -46,7 +50,14 @@ int _id(GoRouterState state, String name) => int.parse(state.pathParameters[name
 
 final _rootKey = GlobalKey<NavigatorState>();
 
-/// Öğretmenin ders yönetimi ekranları (ana sayfa sekmesi altında).
+/// Geniş ekranda ders sayfalarını solda ders/şube ağacıyla gösterir.
+Widget _split(GoRouterState state, Widget child) => CourseSplit(
+  courseId: _id(state, 'courseId'),
+  sectionId: state.pathParameters.containsKey('sectionId') ? _id(state, 'sectionId') : null,
+  child: child,
+);
+
+/// Öğretmenin ders yönetimi ekranları (ana sayfa dalı altında).
 final _courseRoutes = GoRoute(
   path: 'courses',
   builder: (_, _) => const CoursesScreen(),
@@ -54,11 +65,21 @@ final _courseRoutes = GoRoute(
     GoRoute(path: 'new', builder: (_, _) => const CourseFormScreen()),
     GoRoute(
       path: ':courseId',
-      builder: (_, state) => CourseDetailScreen(courseId: _id(state, 'courseId')),
+      builder: (_, state) => _split(state, CourseDetailScreen(courseId: _id(state, 'courseId'))),
       routes: [
         GoRoute(
           path: 'export',
-          builder: (_, state) => ExportScreen(courseId: _id(state, 'courseId')),
+          builder: (_, state) => _split(state, ExportScreen(courseId: _id(state, 'courseId'))),
+        ),
+        GoRoute(
+          path: 'matrix',
+          builder: (_, state) => _split(
+            state,
+            AttendanceMatrixScreen(
+              courseId: _id(state, 'courseId'),
+              sectionId: int.tryParse(state.uri.queryParameters['section'] ?? ''),
+            ),
+          ),
         ),
         GoRoute(
           path: 'sections/new',
@@ -66,16 +87,22 @@ final _courseRoutes = GoRoute(
         ),
         GoRoute(
           path: 'sections/:sectionId',
-          builder: (_, state) => SectionDetailScreen(
-            courseId: _id(state, 'courseId'),
-            sectionId: _id(state, 'sectionId'),
+          builder: (_, state) => _split(
+            state,
+            SectionDetailScreen(
+              courseId: _id(state, 'courseId'),
+              sectionId: _id(state, 'sectionId'),
+            ),
           ),
         ),
         GoRoute(
           path: 'sections/:sectionId/sessions/:sessionId',
-          builder: (_, state) => SessionDetailScreen(
-            sectionId: _id(state, 'sectionId'),
-            sessionId: _id(state, 'sessionId'),
+          builder: (_, state) => _split(
+            state,
+            SessionDetailScreen(
+              sectionId: _id(state, 'sectionId'),
+              sessionId: _id(state, 'sessionId'),
+            ),
           ),
         ),
         GoRoute(
@@ -90,19 +117,18 @@ final _courseRoutes = GoRoute(
   ],
 );
 
-/// Alt barlı kabuk: Ana sayfa · Ders programım · Profil.
+/// Rol kabuğu: telefonda alt bar (Ana sayfa · Ders programım · Profil), geniş ekranda
+/// öğretmen/super admin için sol menü. İlk dal birden fazla kök yol taşıyabilir
+/// (öğretmen + super admin sayfaları aynı dalda, sol menüden gidilir).
 StatefulShellRoute _shell({
   required String root,
-  required Widget home,
-  required List<RouteBase> homeRoutes,
+  required List<RouteBase> homeBranch,
   required bool teacher,
   required List<RouteBase> profileRoutes,
 }) => StatefulShellRoute.indexedStack(
-  builder: (_, _, shell) => RoleShell(shell: shell),
+  builder: (_, state, shell) => RoleShell(shell: shell, location: state.uri.path),
   branches: [
-    StatefulShellBranch(
-      routes: [GoRoute(path: root, builder: (_, _) => home, routes: homeRoutes)],
-    ),
+    StatefulShellBranch(routes: homeBranch),
     StatefulShellBranch(
       routes: [
         GoRoute(
@@ -154,14 +180,19 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       _shell(
         root: '/student',
-        home: const StudentHomeScreen(),
         teacher: false,
-        homeRoutes: [
+        homeBranch: [
           GoRoute(
-            path: 'courses/:courseId',
-            builder: (_, state) => CourseAttendanceScreen(courseId: _id(state, 'courseId')),
+            path: '/student',
+            builder: (_, _) => const StudentHomeScreen(),
+            routes: [
+              GoRoute(
+                path: 'courses/:courseId',
+                builder: (_, state) => CourseAttendanceScreen(courseId: _id(state, 'courseId')),
+              ),
+              GoRoute(path: 'add-course', builder: (_, _) => const AddCourseScreen()),
+            ],
           ),
-          GoRoute(path: 'add-course', builder: (_, _) => const AddCourseScreen()),
         ],
         profileRoutes: [
           GoRoute(path: 'device-transfer', builder: (_, _) => const DeviceTransferScreen()),
@@ -169,20 +200,33 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       _shell(
         root: '/teacher',
-        home: const TeacherHomeScreen(),
         teacher: true,
-        homeRoutes: [_courseRoutes],
-        profileRoutes: [GoRoute(path: 'requests', builder: (_, _) => const DeviceRequestsScreen())],
-      ),
-      GoRoute(
-        path: '/super',
-        builder: (_, _) => const SuperAdminHomeScreen(),
-        routes: [
-          GoRoute(path: 'terms', builder: (_, _) => const TermsScreen()),
-          GoRoute(path: 'teachers', builder: (_, _) => const TeachersScreen()),
-          GoRoute(path: 'users', builder: (_, _) => const UsersScreen()),
-          GoRoute(path: 'device-requests', builder: (_, _) => const DeviceRequestsScreen()),
+        homeBranch: [
+          GoRoute(
+            path: '/teacher',
+            builder: (_, _) => const TeacherHomeScreen(),
+            routes: [
+              _courseRoutes,
+              GoRoute(path: 'requests', builder: (_, _) => const DeviceRequestsScreen()),
+              GoRoute(
+                path: 'students/:studentId',
+                builder: (_, state) => StudentDetailScreen(studentId: _id(state, 'studentId')),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/super',
+            builder: (_, _) => const SuperAdminHomeScreen(),
+            routes: [
+              GoRoute(path: 'terms', builder: (_, _) => const TermsScreen()),
+              GoRoute(path: 'teachers', builder: (_, _) => const TeachersScreen()),
+              GoRoute(path: 'users', builder: (_, _) => const UsersScreen()),
+              GoRoute(path: 'courses', builder: (_, _) => const AllCoursesScreen()),
+              GoRoute(path: 'device-requests', builder: (_, _) => const DeviceRequestsScreen()),
+            ],
+          ),
         ],
+        profileRoutes: [GoRoute(path: 'requests', builder: (_, _) => const DeviceRequestsScreen())],
       ),
     ],
   );

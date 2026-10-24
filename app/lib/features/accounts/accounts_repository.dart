@@ -18,13 +18,19 @@ class AccountsRepository {
     return res.data!['temporary_password'] as String;
   });
 
-  Future<List<AppUser>> search(String query, {UserRole? role}) => guardApi(() async {
-    final res = await _dio.get<List<dynamic>>(
-      '/super/users',
-      queryParameters: {if (query.isNotEmpty) 'q': query, 'role': ?role?.value},
-    );
-    return [for (final u in res.data!) AppUser.fromJson(u as Map<String, dynamic>)];
-  });
+  Future<List<AppUser>> search(String query, {UserRole? role, int offset = 0, int limit = 50}) =>
+      guardApi(() async {
+        final res = await _dio.get<List<dynamic>>(
+          '/super/users',
+          queryParameters: {
+            if (query.isNotEmpty) 'q': query,
+            'role': ?role?.value,
+            if (offset > 0) 'offset': offset,
+            'limit': limit,
+          },
+        );
+        return [for (final u in res.data!) AppUser.fromJson(u as Map<String, dynamic>)];
+      });
 
   /// Öğrenciyi ve tüm verisini kalıcı olarak siler.
   Future<void> deleteStudent(int userId) =>

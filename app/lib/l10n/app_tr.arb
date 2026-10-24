@@ -555,5 +555,159 @@
   },
   "deleteStudentBody": "Öğrencinin hesabı, tüm yoklama kayıtları, ders kayıtları, cihazları ve talepleri silinir. Bu işlem geri alınamaz; yalnızca hesabı kapatmak için \"Hesabı devre dışı bırak\"ı kullan.",
   "studentDeleted": "Öğrenci silindi",
-  "errorOnlyStudentsDeletable": "Öğretmen hesapları silinmez, devre dışı bırakılır."
+  "errorOnlyStudentsDeletable": "Öğretmen hesapları silinmez, devre dışı bırakılır.",
+  "navOverview": "Genel bakış",
+  "dashboardOpenSessions": "Açık yoklamalar",
+  "dashboardToday": "Bugünkü dersler",
+  "dashboardNoClassesToday": "Bugün programında ders yok.",
+  "dashboardNow": "Şimdi",
+  "dashboardNext": "Sıradaki",
+  "dashboardDone": "Bitti",
+  "dashboardAtRisk": "Devamsızlık riski",
+  "dashboardNoAtRisk": "Hakkı azalan öğrenci yok.",
+  "dashboardRecent": "Son yoklamalar",
+  "dashboardNoRecent": "Henüz kapanmış yoklama yok. İlk yoklamayı aldığında katılım burada görünür.",
+  "dashboardParticipation": "Katılım oranı",
+  "statsActiveTerm": "Aktif dönem",
+  "statsTeachers": "Öğretmen",
+  "statsStudents": "Öğrenci",
+  "statsCourses": "Ders (bu dönem)",
+  "statsSessionsToday": "Bugünkü yoklama",
+  "statsOpenSessions": "Açık yoklama",
+  "statsPendingRequests": "Bekleyen talep",
+  "statsDisabled": "Devre dışı hesap",
+  "systemOverview": "Sistem özeti",
+  "viewAll": "Tümü",
+  "createTerm": "Dönem oluştur",
+  "termNoneHintTeacher": "Ders açabilmen için sistem yöneticisinin bir dönemi aktif yapması gerekiyor.",
+  "studentsSearchHint": "Ad veya numara ara",
+  "onlyAtRisk": "Yalnızca riskli",
+  "colStudent": "Öğrenci",
+  "colStudentNo": "Numara",
+  "colEmail": "E-posta",
+  "colRole": "Rol",
+  "colStatus": "Durum",
+  "attendanceTable": "Devam tablosu",
+  "matrixEmpty": "Henüz kapanmış yoklama yok. Tablo ilk yoklamadan sonra dolar.",
+  "matrixHint": "Hücreye tıklayarak Geldi ↔ Gelmedi değiştir. Değişiklikler kaydedilir ve geri alınabilir.",
+  "matrixNotInSection": "Bu oturumda şubede değildi",
+  "noStudentsHint": "Öğrenciler uygulamada {code} kodunu aratarak bu şubeye katılır.",
+  "@noStudentsHint": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "noMatchingStudents": "Filtreye uyan öğrenci yok.",
+  "selectedCount": "{count} seçili",
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkDisableConfirm": "{count} hesap devre dışı bırakılsın mı?",
+  "@bulkDisableConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkDone": "{count} hesap güncellendi",
+  "@bulkDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "previousPage": "Önceki sayfa",
+  "nextPage": "Sonraki sayfa",
+  "pageLabel": "Sayfa {page}",
+  "@pageLabel": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "extendTime": "Süreyi uzat",
+  "extendBy": "+{minutes} dk",
+  "@extendBy": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sessionExtended": "Süre {minutes} dakika uzatıldı",
+  "@sessionExtended": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "notScannedYet": "Katılmayanlar",
+  "markPresent": "Geldi işaretle",
+  "everyonePresent": "Herkes katıldı.",
+  "shortcutsHint": "Kısayollar: F tam ekran · + 5 dk uzat · Esc tam ekrandan çık",
+  "errorSessionTooLong": "Yoklama en fazla 4 saat sürebilir.",
+  "emptyRequestsHint": "Öğrenciler yeni bir telefondan giriş yapmak istediğinde talepleri burada görünür.",
+  "noSessionsHint": "Bu şube için ilk yoklamayı al; oturumlar ve katılım burada listelenir.",
+  "noTeachersHint": "Öğretmenler hesaplarını kendileri açamaz; buradan oluşturup giriş bilgilerini paylaş.",
+  "loading": "Yükleniyor",
+  "allCoursesTitle": "Tüm dersler",
+  "colTeacher": "Öğretmen",
+  "colCourse": "Ders",
+  "colSections": "Şubeler",
+  "allTeachers": "Tüm öğretmenler",
+  "searchCoursesHint": "Ders kodu veya adı",
+  "noCoursesInTerm": "Bu dönemde açılmış ders yok.",
+  "transferCourse": "Devret",
+  "transferCourseTitle": "{code} dersini devret",
+  "@transferCourseTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "transferCourseBody": "Ders; şubeleri, öğrencileri ve yoklama geçmişiyle seçtiğin öğretmene geçer. Eski öğretmen bu dersi artık göremez.",
+  "selectTeacher": "Yeni öğretmen",
+  "courseTransferred": "{code} dersi {name} adlı öğretmene devredildi",
+  "@courseTransferred": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "errorTeacherNotFound": "Öğretmen bulunamadı veya hesabı kapalı.",
+  "studentCoursesTitle": "Bu dönemki dersleri",
+  "studentNoCourses": "Bu dönem görebildiğin bir derse kayıtlı değil.",
+  "devicesTitle": "Cihazlar",
+  "deviceBoundAt": "Bağlandı: {date}",
+  "@deviceBoundAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceRevokedAt": "Bırakıldı: {date}",
+  "@deviceRevokedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "openStudent": "Öğrenciyi aç"
 }

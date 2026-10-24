@@ -1076,4 +1076,255 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorOnlyStudentsDeletable => 'Öğretmen hesapları silinmez, devre dışı bırakılır.';
+
+  @override
+  String get navOverview => 'Genel bakış';
+
+  @override
+  String get dashboardOpenSessions => 'Açık yoklamalar';
+
+  @override
+  String get dashboardToday => 'Bugünkü dersler';
+
+  @override
+  String get dashboardNoClassesToday => 'Bugün programında ders yok.';
+
+  @override
+  String get dashboardNow => 'Şimdi';
+
+  @override
+  String get dashboardNext => 'Sıradaki';
+
+  @override
+  String get dashboardDone => 'Bitti';
+
+  @override
+  String get dashboardAtRisk => 'Devamsızlık riski';
+
+  @override
+  String get dashboardNoAtRisk => 'Hakkı azalan öğrenci yok.';
+
+  @override
+  String get dashboardRecent => 'Son yoklamalar';
+
+  @override
+  String get dashboardNoRecent =>
+      'Henüz kapanmış yoklama yok. İlk yoklamayı aldığında katılım burada görünür.';
+
+  @override
+  String get dashboardParticipation => 'Katılım oranı';
+
+  @override
+  String get statsActiveTerm => 'Aktif dönem';
+
+  @override
+  String get statsTeachers => 'Öğretmen';
+
+  @override
+  String get statsStudents => 'Öğrenci';
+
+  @override
+  String get statsCourses => 'Ders (bu dönem)';
+
+  @override
+  String get statsSessionsToday => 'Bugünkü yoklama';
+
+  @override
+  String get statsOpenSessions => 'Açık yoklama';
+
+  @override
+  String get statsPendingRequests => 'Bekleyen talep';
+
+  @override
+  String get statsDisabled => 'Devre dışı hesap';
+
+  @override
+  String get systemOverview => 'Sistem özeti';
+
+  @override
+  String get viewAll => 'Tümü';
+
+  @override
+  String get createTerm => 'Dönem oluştur';
+
+  @override
+  String get termNoneHintTeacher =>
+      'Ders açabilmen için sistem yöneticisinin bir dönemi aktif yapması gerekiyor.';
+
+  @override
+  String get studentsSearchHint => 'Ad veya numara ara';
+
+  @override
+  String get onlyAtRisk => 'Yalnızca riskli';
+
+  @override
+  String get colStudent => 'Öğrenci';
+
+  @override
+  String get colStudentNo => 'Numara';
+
+  @override
+  String get colEmail => 'E-posta';
+
+  @override
+  String get colRole => 'Rol';
+
+  @override
+  String get colStatus => 'Durum';
+
+  @override
+  String get attendanceTable => 'Devam tablosu';
+
+  @override
+  String get matrixEmpty => 'Henüz kapanmış yoklama yok. Tablo ilk yoklamadan sonra dolar.';
+
+  @override
+  String get matrixHint =>
+      'Hücreye tıklayarak Geldi ↔ Gelmedi değiştir. Değişiklikler kaydedilir ve geri alınabilir.';
+
+  @override
+  String get matrixNotInSection => 'Bu oturumda şubede değildi';
+
+  @override
+  String noStudentsHint(String code) {
+    return 'Öğrenciler uygulamada $code kodunu aratarak bu şubeye katılır.';
+  }
+
+  @override
+  String get noMatchingStudents => 'Filtreye uyan öğrenci yok.';
+
+  @override
+  String selectedCount(int count) {
+    return '$count seçili';
+  }
+
+  @override
+  String bulkDisableConfirm(int count) {
+    return '$count hesap devre dışı bırakılsın mı?';
+  }
+
+  @override
+  String bulkDone(int count) {
+    return '$count hesap güncellendi';
+  }
+
+  @override
+  String get previousPage => 'Önceki sayfa';
+
+  @override
+  String get nextPage => 'Sonraki sayfa';
+
+  @override
+  String pageLabel(int page) {
+    return 'Sayfa $page';
+  }
+
+  @override
+  String get extendTime => 'Süreyi uzat';
+
+  @override
+  String extendBy(int minutes) {
+    return '+$minutes dk';
+  }
+
+  @override
+  String sessionExtended(int minutes) {
+    return 'Süre $minutes dakika uzatıldı';
+  }
+
+  @override
+  String get notScannedYet => 'Katılmayanlar';
+
+  @override
+  String get markPresent => 'Geldi işaretle';
+
+  @override
+  String get everyonePresent => 'Herkes katıldı.';
+
+  @override
+  String get shortcutsHint => 'Kısayollar: F tam ekran · + 5 dk uzat · Esc tam ekrandan çık';
+
+  @override
+  String get errorSessionTooLong => 'Yoklama en fazla 4 saat sürebilir.';
+
+  @override
+  String get emptyRequestsHint =>
+      'Öğrenciler yeni bir telefondan giriş yapmak istediğinde talepleri burada görünür.';
+
+  @override
+  String get noSessionsHint =>
+      'Bu şube için ilk yoklamayı al; oturumlar ve katılım burada listelenir.';
+
+  @override
+  String get noTeachersHint =>
+      'Öğretmenler hesaplarını kendileri açamaz; buradan oluşturup giriş bilgilerini paylaş.';
+
+  @override
+  String get loading => 'Yükleniyor';
+
+  @override
+  String get allCoursesTitle => 'Tüm dersler';
+
+  @override
+  String get colTeacher => 'Öğretmen';
+
+  @override
+  String get colCourse => 'Ders';
+
+  @override
+  String get colSections => 'Şubeler';
+
+  @override
+  String get allTeachers => 'Tüm öğretmenler';
+
+  @override
+  String get searchCoursesHint => 'Ders kodu veya adı';
+
+  @override
+  String get noCoursesInTerm => 'Bu dönemde açılmış ders yok.';
+
+  @override
+  String get transferCourse => 'Devret';
+
+  @override
+  String transferCourseTitle(String code) {
+    return '$code dersini devret';
+  }
+
+  @override
+  String get transferCourseBody =>
+      'Ders; şubeleri, öğrencileri ve yoklama geçmişiyle seçtiğin öğretmene geçer. Eski öğretmen bu dersi artık göremez.';
+
+  @override
+  String get selectTeacher => 'Yeni öğretmen';
+
+  @override
+  String courseTransferred(String code, String name) {
+    return '$code dersi $name adlı öğretmene devredildi';
+  }
+
+  @override
+  String get errorTeacherNotFound => 'Öğretmen bulunamadı veya hesabı kapalı.';
+
+  @override
+  String get studentCoursesTitle => 'Bu dönemki dersleri';
+
+  @override
+  String get studentNoCourses => 'Bu dönem görebildiğin bir derse kayıtlı değil.';
+
+  @override
+  String get devicesTitle => 'Cihazlar';
+
+  @override
+  String deviceBoundAt(String date) {
+    return 'Bağlandı: $date';
+  }
+
+  @override
+  String deviceRevokedAt(String date) {
+    return 'Bırakıldı: $date';
+  }
+
+  @override
+  String get openStudent => 'Öğrenciyi aç';
 }

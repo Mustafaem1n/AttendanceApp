@@ -52,7 +52,7 @@ def _is_open(session: AttendanceSession, now: datetime) -> bool:
 # --- Okuma ---------------------------------------------------------------------------
 
 
-_LOAD_COURSE = selectinload(AttendanceSession.section).selectinload(Section.course)
+LOAD_COURSE = selectinload(AttendanceSession.section).selectinload(Section.course)
 
 
 async def _counts(db: AsyncSession, session: AttendanceSession) -> tuple[int, int]:
@@ -139,7 +139,7 @@ async def own_session(
         .join(Section, Section.id == AttendanceSession.section_id)
         .join(Course, Course.id == Section.course_id)
         .where(AttendanceSession.id == session_id, Course.teacher_id == teacher.id)
-        .options(_LOAD_COURSE)
+        .options(LOAD_COURSE)
     )
     if lock:
         query = query.with_for_update(of=AttendanceSession)
@@ -149,7 +149,7 @@ async def own_session(
     return session
 
 
-async def _open_sessions_of(db: AsyncSession, teacher: User) -> list[AttendanceSession]:
+async def open_sessions_of(db: AsyncSession, teacher: User) -> list[AttendanceSession]:
     return list(
         await db.scalars(
             select(AttendanceSession)
@@ -159,7 +159,7 @@ async def _open_sessions_of(db: AsyncSession, teacher: User) -> list[AttendanceS
                 Course.teacher_id == teacher.id,
                 AttendanceSession.status == SessionStatus.OPEN,
             )
-            .options(_LOAD_COURSE)
+            .options(LOAD_COURSE)
             .order_by(AttendanceSession.started_at.desc())
         )
     )
@@ -182,7 +182,7 @@ async def suggest(db: AsyncSession, teacher: User, now: datetime) -> SuggestResp
         for m in await matching_slots(db, teacher, now)
     ]
     open_sessions = [
-        await summary(db, s) for s in await _open_sessions_of(db, teacher) if _is_open(s, now)
+        await summary(db, s) for s in await open_sessions_of(db, teacher) if _is_open(s, now)
     ]
     return SuggestResponse(matches=matches, open_sessions=open_sessions)
 
@@ -200,7 +200,7 @@ async def section_sessions(
     sessions = await db.scalars(
         select(AttendanceSession)
         .where(AttendanceSession.section_id == section_id)
-        .options(_LOAD_COURSE)
+        .options(LOAD_COURSE)
         .order_by(AttendanceSession.started_at.desc())
     )
     return [await summary(db, s) for s in sessions]
@@ -322,7 +322,7 @@ async def close_expired(factory: async_sessionmaker[AsyncSession], now: datetime
                     AttendanceSession.status == SessionStatus.OPEN,
                     AttendanceSession.ends_at <= now,
                 )
-                .options(_LOAD_COURSE)
+                .options(LOAD_COURSE)
                 .with_for_update(skip_locked=True)
             )
         )
@@ -342,6 +342,91 @@ async def _broadcast_closed(db: AsyncSession, session: AttendanceSession) -> Non
         )
 
 
+# Bir oturum en fazla bu kadar sürebilir (uzatmalar dahil).
+MAX_SESSION_DURATION = timedelta(hours=4)
+
+
+async def _open_own_session(
+    db: AsyncSession, teacher: User, session_id: int, now: datetime
+) -> AttendanceSession:
+    session = await own_session(db, teacher, session_id, lock=True)
+    if not _is_open(session, now):
+        raise AppError(409, "SESSION_CLOSED", "Bu yoklama kapandı")
+    return session
+
+
+async def extend(
+    db: AsyncSession, teacher: User, session_id: int, minutes: int, now: datetime
+) -> SessionDetail:
+    """Açık yoklamanın süresini uzatır (QR ekranındaki "Süreyi uzat")."""
+    session = await _open_own_session(db, teacher, session_id, now)
+    ends_at = session.ends_at + timedelta(minutes=minutes)
+    if ends_at - session.started_at > MAX_SESSION_DURATION:
+        raise AppError(
+            409, "SESSION_TOO_LONG", "Yoklama en fazla 4 saat sürebilir", {"max_minutes": 240}
+        )
+    session.ends_at = ends_at
+    await db.commit()
+    if hub.listeners(session.id):
+        await hub.broadcast(session.id, {"type": "extended", "ends_at": ends_at.isoformat()})
+    return await detail(db, session, now)
+
+
+async def mark_present(
+    db: AsyncSession, teacher: User, session_id: int, student_id: int, now: datetime
+) -> Participant:
+    """Yoklama sürerken öğretmen öğrenciyi elle "Geldi" işaretler (ör. telefonu yanında yok).
+
+    Kayıt `manual` kaynaklıdır; canlı ekrana okutma gibi düşer.
+    """
+    session = await _open_own_session(db, teacher, session_id, now)
+    student = await db.scalar(
+        select(User)
+        .join(Enrollment, Enrollment.student_id == User.id)
+        .where(
+            User.id == student_id,
+            Enrollment.section_id == session.section_id,
+            Enrollment.left_at.is_(None),
+        )
+    )
+    if student is None:
+        raise AppError(404, "NOT_ENROLLED", "Öğrenci bu şubeye kayıtlı değil")
+    record_id = await db.scalar(
+        insert(AttendanceRecord)
+        .values(
+            session_id=session.id,
+            student_id=student.id,
+            status=AttendanceStatus.PRESENT,
+            source=RecordSource.MANUAL,
+            scanned_at=now,
+        )
+        .on_conflict_do_nothing(index_elements=["session_id", "student_id"])
+        .returning(AttendanceRecord.id)
+    )
+    if record_id is None:
+        raise AppError(409, "ALREADY_MARKED", "Öğrenci bu yoklamaya zaten katıldı")
+    await db.commit()
+    participant = Participant(
+        student_id=student.id,
+        first_name=student.first_name,
+        last_name=student.last_name,
+        student_no=student.student_no,
+        scanned_at=now,
+    )
+    if hub.listeners(session.id):
+        present, total = await _counts(db, session)
+        await hub.broadcast(
+            session.id,
+            {
+                "type": "scan",
+                "present_count": present,
+                "total_count": total,
+                "participant": participant.model_dump(mode="json"),
+            },
+        )
+    return participant
+
+
 # --- Öğrenci ------------------------------------------------------------------------
 
 
@@ -355,7 +440,7 @@ async def scan(
     session = await db.scalar(
         select(AttendanceSession)
         .where(AttendanceSession.id == payload.session_id)
-        .options(_LOAD_COURSE)
+        .options(LOAD_COURSE)
         .with_for_update(read=True, of=AttendanceSession)
     )
     if session is None:
@@ -462,7 +547,7 @@ async def active_for_student(
             AttendanceSession.status == SessionStatus.OPEN,
             AttendanceSession.ends_at > now,
         )
-        .options(_LOAD_COURSE)
+        .options(LOAD_COURSE)
         .order_by(AttendanceSession.started_at.desc())
         .limit(1)
     )

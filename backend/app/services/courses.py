@@ -9,9 +9,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.errors import AppError
-from app.models import AttendanceSession, Course, Enrollment, ScheduleSlot, Section, User
-from app.schemas.common import StudentBrief
+from app.core.sql import LIKE_ESCAPE, contains_pattern
+from app.models import (
+    AttendanceSession,
+    Course,
+    Enrollment,
+    ScheduleSlot,
+    Section,
+    User,
+    UserRole,
+)
+from app.schemas.common import StudentBrief, UserBrief
 from app.schemas.courses import (
+    AdminCourseOut,
     CourseCreate,
     CourseOut,
     CourseUpdate,
@@ -386,3 +396,77 @@ async def section_students(
         )
         for e, u in rows
     ]
+
+
+# --- Super admin: tüm dersler ve devir -------------------------------------------------
+
+
+async def _admin_course_out(db: AsyncSession, course: Course, teacher: User) -> AdminCourseOut:
+    out = await _course_out(db, course, include_archived=False)
+    return AdminCourseOut(
+        **out.model_dump(), teacher=UserBrief.model_validate(teacher, from_attributes=True)
+    )
+
+
+async def all_courses(
+    db: AsyncSession, term_id: int | None, teacher_id: int | None, query: str | None
+) -> list[AdminCourseOut]:
+    """Bir dönemdeki (varsayılan: aktif) tüm dersler; öğretmene veya koda/ada göre süzülür."""
+    if term_id is None:
+        term_id = (await require_active_term(db)).id
+    stmt = (
+        select(Course, User)
+        .join(User, User.id == Course.teacher_id)
+        .where(Course.term_id == term_id, ~Course.is_archived)
+        .options(_WITH_SECTIONS)
+        .order_by(Course.code, User.last_name)
+    )
+    if teacher_id is not None:
+        stmt = stmt.where(Course.teacher_id == teacher_id)
+    if query:
+        pattern = contains_pattern(query)
+        stmt = stmt.where(
+            Course.code.ilike(pattern, escape=LIKE_ESCAPE)
+            | Course.name.ilike(pattern, escape=LIKE_ESCAPE)
+        )
+    return [await _admin_course_out(db, c, t) for c, t in (await db.execute(stmt)).all()]
+
+
+async def transfer_course(db: AsyncSession, course_id: int, teacher_id: int) -> AdminCourseOut:
+    """Dersi (tüm şubeleri, öğrencileri ve yoklama geçmişiyle) başka öğretmene devreder.
+    Örn. dönem ortasında öğretmen değişti / ayrıldı. Yeni öğretmenin programıyla çakışamaz."""
+    course = await db.scalar(
+        select(Course).where(Course.id == course_id).options(_WITH_SECTIONS).with_for_update()
+    )
+    if course is None:
+        raise _not_found()
+    target = await db.scalar(
+        select(User).where(
+            User.id == teacher_id,
+            User.role.in_((UserRole.ADMIN, UserRole.SUPER_ADMIN)),
+            User.is_active,
+        )
+    )
+    if target is None:
+        raise AppError(404, "TEACHER_NOT_FOUND", "Öğretmen bulunamadı veya hesabı kapalı")
+    if course.teacher_id != target.id:
+        await _lock_teacher(db, target.id)
+        if await db.scalar(
+            select(Course.id).where(
+                Course.term_id == course.term_id,
+                Course.teacher_id == target.id,
+                Course.code == course.code,
+            )
+        ):
+            raise AppError(409, "COURSE_CODE_TAKEN", "Öğretmenin bu kodla bir dersi zaten var")
+        slots = [
+            SlotIn(weekday=s.weekday, start_time=s.start_time, end_time=s.end_time)
+            for section in course.sections
+            if not section.is_archived
+            for s in section.slots
+        ]
+        if slots:
+            await _check_conflicts(db, target.id, course.term_id, slots)
+        course.teacher_id = target.id
+        await _commit(db)
+    return await _admin_course_out(db, course, target)

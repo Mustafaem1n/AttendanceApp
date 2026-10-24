@@ -49,6 +49,12 @@ class CourseDetailScreen extends ConsumerWidget {
         actions: [
           if (value != null)
             IconButton(
+              icon: const Icon(Icons.grid_on_outlined),
+              tooltip: l10n.attendanceTable,
+              onPressed: () => context.push('/teacher/courses/$courseId/matrix'),
+            ),
+          if (value != null)
+            IconButton(
               icon: const Icon(Icons.download_outlined),
               tooltip: l10n.exportTitle,
               onPressed: () => context.push('/teacher/courses/$courseId/export'),

@@ -79,7 +79,15 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
             children: [
               SectionHeader(title: l10n.myCourses, action: addCourse),
               if (list.isEmpty)
-                EmptyState(icon: Icons.menu_book_outlined, message: l10n.noCoursesStudent),
+                EmptyState(
+                  icon: Icons.menu_book_outlined,
+                  message: l10n.noCoursesStudent,
+                  action: EmptyState.button(
+                    icon: Icons.add,
+                    label: l10n.addCourse,
+                    onPressed: () => context.push('/student/add-course'),
+                  ),
+                ),
               for (final c in list)
                 Padding(padding: const EdgeInsets.only(bottom: 12), child: MyCourseCard(c)),
             ],

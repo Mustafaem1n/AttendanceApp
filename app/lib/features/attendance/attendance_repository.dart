@@ -40,6 +40,24 @@ class AttendanceRepository {
     return SessionDetail.fromJson(res.data!);
   });
 
+  /// Açık yoklamanın süresini uzatır (toplam en fazla 4 saat).
+  Future<SessionDetail> extend(int id, int minutes) => guardApi(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '/admin/sessions/$id/extend',
+      data: {'minutes': minutes},
+    );
+    return SessionDetail.fromJson(res.data!);
+  });
+
+  /// Yoklama sürerken öğrenciyi elle "Geldi" işaretler.
+  Future<Participant> markPresent(int sessionId, int studentId) => guardApi(() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      '/admin/sessions/$sessionId/mark-present',
+      data: {'student_id': studentId},
+    );
+    return Participant.fromJson(res.data!);
+  });
+
   Future<List<SessionSummary>> sectionSessions(int sectionId) => guardApi(() async {
     final res = await _dio.get<List<dynamic>>('/admin/sections/$sectionId/sessions');
     return [for (final s in res.data!) SessionSummary.fromJson(s as Map<String, dynamic>)];

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../shared/async_view.dart';
+import '../../shared/layout.dart';
 import '../../shared/schedule/format.dart';
 import '../courses/models.dart';
 import 'courses_repository.dart';
@@ -28,11 +29,43 @@ class CoursesScreen extends ConsumerWidget {
         child: AsyncView(
           value: courses,
           onRetry: () => ref.invalidate(teacherCoursesProvider),
+          skeleton: const SkeletonCards(),
           data: (list) => list.isEmpty
               ? ListView(
                   children: [
-                    EmptyState(icon: Icons.menu_book_outlined, message: l10n.noCoursesTeacher),
+                    EmptyState(
+                      icon: Icons.menu_book_outlined,
+                      message: l10n.noCoursesTeacher,
+                      action: EmptyState.button(
+                        icon: Icons.add,
+                        label: l10n.newCourse,
+                        onPressed: () => context.push('/teacher/courses/new'),
+                      ),
+                    ),
                   ],
+                )
+              : isWideLayout(context)
+              // Web paneli: kart ızgarası
+              ? LayoutBuilder(
+                  builder: (context, constraints) {
+                    const gap = 16.0;
+                    final width = constraints.maxWidth - 48;
+                    final columns = (width / 400).floor().clamp(1, 4);
+                    final cardWidth = (width - gap * (columns - 1)) / columns;
+                    return ListView(
+                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 96),
+                      children: [
+                        Wrap(
+                          spacing: gap,
+                          runSpacing: gap,
+                          children: [
+                            for (final c in list)
+                              SizedBox(width: cardWidth, child: TeacherCourseCard(c)),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
                 )
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),

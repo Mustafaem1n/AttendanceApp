@@ -1,6 +1,6 @@
 # Yoklama
 
-QR tabanlı üniversite yoklama uygulaması. Öğretmen 10 saniyede bir yenilenen QR ile yoklama alır, öğrenci tek cihaza kilitli hesabıyla QR okutarak katılır. Ayrıntılı gereksinimler ve yol haritası: [PLAN.md](PLAN.md).
+QR tabanlı üniversite yoklama uygulaması. Öğretmen 5 saniyede bir yenilenen QR ile yoklama alır, öğrenci tek cihaza kilitli hesabıyla QR okutarak katılır. Ayrıntılı gereksinimler ve yol haritası: [PLAN.md](PLAN.md).
 
 | Klasör | İçerik |
 |---|---|

@@ -30,7 +30,16 @@ class TermsScreen extends ConsumerWidget {
         value: terms,
         onRetry: () => ref.invalidate(termsProvider),
         data: (list) => list.isEmpty
-            ? EmptyState(icon: Icons.date_range_outlined, message: l10n.noTerms)
+            ? EmptyState(
+                icon: Icons.date_range_outlined,
+                message: l10n.noTerms,
+                action: EmptyState.button(
+                  icon: Icons.add,
+                  label: l10n.newTerm,
+                  onPressed: () =>
+                      showDialog<void>(context: context, builder: (_) => const TermDialog()),
+                ),
+              )
             : ListView.separated(
                 padding: const EdgeInsets.only(bottom: 96),
                 itemCount: list.length,
