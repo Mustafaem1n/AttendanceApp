@@ -43,7 +43,7 @@ _login_attempts = 0
 
 def qr_payload(secret: bytes, session_id: int, unix_time: float) -> str:
     """Öğretmen cihazındaki üretimle aynı (PLAN.md §5.1)."""
-    period = int(unix_time // 10)
+    period = int(unix_time // 5)
     sig = hmac.new(secret, f"{session_id}:{period}".encode(), hashlib.sha256).digest()[:16]
     return f"YKL1|{session_id}|{period}|{base64.urlsafe_b64encode(sig).decode().rstrip('=')}"
 

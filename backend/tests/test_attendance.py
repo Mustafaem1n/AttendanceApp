@@ -123,13 +123,14 @@ async def test_scan_success_and_repeat(world: World) -> None:
 async def test_scan_tolerance_boundary(world: World) -> None:
     s = await world.start()
     t0 = world.clock.now
-    period_start = datetime.fromtimestamp(qr_token.period_at(t0.timestamp()) * 10, UTC)
+    period = qr_token.PERIOD_SECONDS
+    period_start = datetime.fromtimestamp(qr_token.period_at(t0.timestamp()) * period, UTC)
     payload = world.qr(s, at=period_start)
 
-    world.clock.now = period_start + timedelta(seconds=11.9)  # sonraki periyot + 1.9 sn
+    world.clock.now = period_start + timedelta(seconds=period + 0.9)  # sonraki periyot + 0.9 sn
     assert (await world.scan(world.students[0], payload)).status_code == 200
 
-    world.clock.now = period_start + timedelta(seconds=12)  # sonraki periyot + 2 sn
+    world.clock.now = period_start + timedelta(seconds=period + 1)  # sonraki periyot + 1 sn
     r = await world.scan(world.students[1], payload)
     assert (r.status_code, code(r)) == (400, "QR_EXPIRED")
 

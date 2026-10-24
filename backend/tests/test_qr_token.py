@@ -16,18 +16,18 @@ def code_of(fn: object, *args: object) -> str | None:
 
 def test_known_vector() -> None:
     """Flutter'daki qr_token_test.dart aynı vektörü kullanır: iki taraf aynı QR'ı üretmeli."""
-    assert qr_token.build(SECRET, 42, 1700000005.5) == "YKL1|42|170000000|-g-axHfhjWh3pnGL1CvavQ"
+    assert qr_token.build(SECRET, 42, 1700000005.5) == "YKL1|42|340000001|FUeTpMnU82vVBmyzW7CSBw"
     assert qr_token.sign(SECRET, 7, 0) == "qUQWY8OgXf3Gp6x0Go9giw"
 
 
 @pytest.mark.parametrize(
     ("scan_at", "expected"),
     [
-        (1000.0, None),  # periyodun başı
-        (1009.99, None),  # periyodun sonu
-        (1011.99, None),  # yeni periyodun ilk 2 sn'si: tolerans
-        (1012.0, "QR_EXPIRED"),  # tolerans bitti
-        (1025.0, "QR_EXPIRED"),  # iki periyot eski
+        (1000.0, None),  # periyodun başı (5 sn'lik periyot)
+        (1004.99, None),  # periyodun sonu
+        (1005.99, None),  # yeni periyodun ilk 1 sn'si: tolerans
+        (1006.0, "QR_EXPIRED"),  # tolerans bitti
+        (1012.0, "QR_EXPIRED"),  # iki periyot eski
         (999.0, "QR_EXPIRED"),  # gelecekteki periyot
     ],
 )

@@ -54,7 +54,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500)); // geçiş animasyonu
     }
 
-    testWidgets('QR sunucu saatine göre üretilir ve 10 sn\'de bir değişir', (tester) async {
+    testWidgets('QR sunucu saatine göre üretilir ve 5 sn\'de bir değişir', (tester) async {
       // Öğretmenin telefonu 1 dk ileride: offset ile düzeltilmeli
       await openQr(tester, skew: const Duration(minutes: 1));
       final secret = QrToken.decodeSecret(testSecret);

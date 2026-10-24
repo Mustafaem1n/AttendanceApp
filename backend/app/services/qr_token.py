@@ -2,11 +2,12 @@
 
 Öğretmen istemcisi QR'ı sunucuya sormadan yerelde üretir:
 
-    period = floor(unix_time / 10)
+    period = floor(unix_time / 5)
     sig    = HMAC_SHA256(session_secret, f"{session_id}:{period}")[:16]
     QR     = "YKL1|{session_id}|{period}|{base64url(sig)}"
 
-Sunucu, mevcut periyodu veya yeni periyodun ilk 2 saniyesinde bir önceki periyodu kabul eder.
+Sunucu, mevcut periyodu veya yeni periyodun ilk 1 saniyesinde bir önceki periyodu kabul eder
+(ağ gecikmesi ve okutma anında QR'ın değişmesi için).
 Flutter tarafındaki karşılığı: app/lib/features/attendance/qr_token.dart
 """
 
@@ -18,8 +19,8 @@ from dataclasses import dataclass
 from app.core.errors import AppError
 
 PREFIX = "YKL1"
-PERIOD_SECONDS = 10
-TOLERANCE_SECONDS = 2
+PERIOD_SECONDS = 5
+TOLERANCE_SECONDS = 1
 _SIG_BYTES = 16
 
 

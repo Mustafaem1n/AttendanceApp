@@ -5,12 +5,12 @@ import 'package:crypto/crypto.dart';
 
 /// Dönen QR içeriği — backend/app/services/qr_token.py ile birebir aynı algoritma.
 ///
-///     period = floor(unix_time / 10)
+///     period = floor(unix_time / 5)
 ///     sig    = HMAC_SHA256(session_secret, "$sessionId:$period")[:16]
 ///     QR     = "YKL1|$sessionId|$period|${base64url(sig)}"
 abstract final class QrToken {
   static const prefix = 'YKL1';
-  static const periodSeconds = 10;
+  static const periodSeconds = 5;
 
   static int periodAt(double unixSeconds) => (unixSeconds / periodSeconds).floor();
 
