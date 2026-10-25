@@ -709,5 +709,149 @@
       }
     }
   },
-  "openStudent": "Öğrenciyi aç"
+  "openStudent": "Öğrenciyi aç",
+  "activeSessionBanner": "{course} yoklaması açık",
+  "@activeSessionBanner": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "joinNow": "Şimdi katıl",
+  "classNow": "Şu an derstesin",
+  "classNext": "Sıradaki ders",
+  "classTomorrow": "Yarın",
+  "minutesLeft": "{time} kaldı",
+  "@minutesLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "startsIn": "{time} sonra",
+  "@startsIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "durationHM": "{h} sa {m} dk",
+  "@durationHM": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "durationM": "{m} dk",
+  "@durationM": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "riskOneLeft": "{course}: 1 devamsızlık hakkın kaldı",
+  "@riskOneLeft": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "riskExhausted": "{course}: devamsızlık hakkın bitti",
+  "@riskExhausted": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "riskOver": "{course}: devamsızlık sınırını {n} aştın",
+  "@riskOver": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "riskHint": "Kalan derslere katılmaya özen göster.",
+  "attendanceSummaryTitle": "Devam özeti",
+  "overallAttendance": "Genel katılım",
+  "sessionsCount": "{n} oturum",
+  "@sessionsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "calendarTitle": "Takvim",
+  "calendarMixed": "Bazılarına katıldın",
+  "joinWithQr": "QR ile katıl",
+  "joinQrTitle": "Derse katılım QR'ı",
+  "joinQrHint": "Öğrenciler uygulamada Ders Ekle → QR ile katıl'a dokunup bu kodu okutarak bu şubeye katılır.",
+  "scanJoinTitle": "Katılım QR'ını okut",
+  "joinQrInvalid": "Bu bir derse katılım QR'ı değil.",
+  "joinQrNotFound": "Bu QR'daki şube artık açık değil.",
+  "joinQrInAttendance": "Bu bir derse katılım QR'ı. Derse katılmak için Ders Ekle → QR ile katıl'ı kullan.",
+  "notificationsTitle": "Bildirimler",
+  "notificationsEmpty": "Henüz bildirim yok.",
+  "notificationsHint": "Yoklama başlangıçları, devamsızlık uyarıları ve talep sonuçları burada listelenir.",
+  "forgotPassword": "Şifremi unuttum",
+  "forgotPasswordTitle": "Şifreni mi unuttun?",
+  "forgotPasswordBody": "Şifreni dersinin öğretmeni ya da sistem yöneticisi sıfırlayabilir; senin için geçici bir şifre oluşturur. Giriş yaptıktan sonra Profil → Şifre değiştir'den kendi şifreni belirle.\n\nÖğretmensen sistem yöneticisine başvur.",
+  "notificationsSection": "Bildirimler",
+  "remindersTitle": "Ders hatırlatıcısı",
+  "remindersSubtitle": "Ders başlamadan 10 dakika önce bildirim gönder",
+  "remindersDenied": "Bildirim izni verilmedi. Telefonun ayarlarından açabilirsin.",
+  "reminderTitle": "{course} 10 dakika sonra başlıyor",
+  "@reminderTitle": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderBody": "{time} · {place}",
+  "@reminderBody": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "errorOtherSection": "Bu derste başka bir şubeye kayıtlısın. Kendi şubenin yoklamasına katıl.",
+  "scanEnrolledSuccess": "{course} dersine kaydoldun ve yoklaman alındı",
+  "@scanEnrolledSuccess": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "scanBackfilledAbsences": "{n, plural, other{Önceki {n} oturum devamsızlık olarak yazıldı}}",
+  "@scanBackfilledAbsences": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "qrAutoEnrollLabel": "QR ile otomatik kayıt",
+  "qrAutoEnrollHelper": "Kayıtlı olmayan öğrenci yoklama QR'ını okutunca derse kaydedilir; önceki oturumlar devamsızlık sayılır.",
+  "qrAutoEnrollOn": "QR ile otomatik kayıt: açık",
+  "qrAutoEnrollOff": "QR ile otomatik kayıt: kapalı"
 }

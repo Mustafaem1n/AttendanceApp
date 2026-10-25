@@ -37,6 +37,12 @@ class StudentRepository {
     return [for (final c in res.data!) MyCourseAttendance.fromJson(c as Map<String, dynamic>)];
   });
 
+  /// Aktif dönemdeki tüm oturum kayıtlarım (yeni önce).
+  Future<List<AttendanceHistoryItem>> attendanceHistory() => guardApi(() async {
+    final res = await _dio.get<List<dynamic>>('/me/attendance-history');
+    return [for (final r in res.data!) AttendanceHistoryItem.fromJson(r as Map<String, dynamic>)];
+  });
+
   Future<MyCourseAttendanceDetail> courseAttendance(int courseId) => guardApi(() async {
     final res = await _dio.get<Map<String, dynamic>>('/me/attendance/$courseId');
     return MyCourseAttendanceDetail.fromJson(res.data!);
@@ -68,6 +74,10 @@ final myAttendanceProvider = FutureProvider.autoDispose<List<MyCourseAttendance>
   (ref) => ref.watch(studentRepositoryProvider).attendance(),
 );
 
+final myAttendanceHistoryProvider = FutureProvider.autoDispose<List<AttendanceHistoryItem>>(
+  (ref) => ref.watch(studentRepositoryProvider).attendanceHistory(),
+);
+
 final myCourseAttendanceProvider = FutureProvider.autoDispose.family<MyCourseAttendanceDetail, int>(
   (ref, courseId) => ref.watch(studentRepositoryProvider).courseAttendance(courseId),
 );
@@ -76,6 +86,7 @@ void invalidateStudentCourses(WidgetRef ref) {
   ref
     ..invalidate(myEnrollmentsProvider)
     ..invalidate(myAttendanceProvider)
+    ..invalidate(myAttendanceHistoryProvider)
     ..invalidate(myCourseAttendanceProvider)
     ..invalidate(myScheduleProvider)
     ..invalidate(courseSearchProvider);

@@ -73,6 +73,7 @@ class _CourseFormState extends ConsumerState<_CourseForm> {
   late final _section = TextEditingController(text: widget.section?.name);
   late final _classroom = TextEditingController(text: widget.section?.classroom);
   final _absenceLimit = TextEditingController();
+  bool _qrAutoEnroll = true;
   late final List<_SlotRow> _slots = [
     for (final s in widget.section?.slots ?? const <Slot>[]) _SlotRow(s.weekday, s.start, s.end),
   ];
@@ -153,6 +154,7 @@ class _CourseFormState extends ConsumerState<_CourseForm> {
           code: _code.text,
           name: _name.text.trim(),
           absenceLimit: AbsenceLimitField.parse(_absenceLimit.text),
+          qrAutoEnroll: _qrAutoEnroll,
           section: _sectionInput,
         )).id;
       } else if (_isEdit) {
@@ -285,7 +287,14 @@ class _CourseFormState extends ConsumerState<_CourseForm> {
                           onAdd: _slots.length < 14 ? _addSlot : null,
                           onRemove: () => setState(() => _slots.removeAt(i)),
                         ),
-                      if (_isNewCourse) ...[gap, AbsenceLimitField(controller: _absenceLimit)],
+                      if (_isNewCourse) ...[
+                        gap,
+                        AbsenceLimitField(controller: _absenceLimit),
+                        QrAutoEnrollSwitch(
+                          value: _qrAutoEnroll,
+                          onChanged: (v) => setState(() => _qrAutoEnroll = v),
+                        ),
+                      ],
                       const SizedBox(height: 24),
                       FilledButton(
                         onPressed: _saving ? null : _save,

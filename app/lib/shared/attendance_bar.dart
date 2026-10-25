@@ -67,9 +67,17 @@ class AttendanceBar extends StatelessWidget {
                 style: theme.textTheme.bodySmall,
               ),
             ),
-            Text(
-              remainingText(l10n, summary),
-              style: theme.textTheme.bodySmall?.copyWith(color: color, fontWeight: FontWeight.w600),
+            const SizedBox(width: 8),
+            // Dar ekranda uzun metin ("Devamsızlık hakkın kalmadı") satırı taşırmasın
+            Flexible(
+              child: Text(
+                remainingText(l10n, summary),
+                textAlign: TextAlign.end,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ],
         ),

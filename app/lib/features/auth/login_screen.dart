@@ -25,6 +25,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _loading = false;
   String? _error;
   bool _hasPendingRequest = false;
+  final _submitKey = GlobalKey();
+  double _lastInset = 0;
 
   @override
   void initState() {
@@ -67,6 +69,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    final keyboardOpen = inset > 0;
+    if (inset > _lastInset) {
+      // Klavye açılırken giriş butonu klavyenin altında kalmasın.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final target = _submitKey.currentContext;
+        if (target != null && target.mounted) {
+          Scrollable.ensureVisible(
+            target,
+            alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          );
+        }
+      });
+    }
+    _lastInset = inset;
     return Scaffold(
       appBar: AppBar(
         actions: [
@@ -80,7 +97,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: AutofillGroup(
@@ -89,7 +106,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Icon(Icons.qr_code_2_rounded, size: 88, color: theme.colorScheme.primary),
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 200),
+                        child: Icon(
+                          Icons.qr_code_2_rounded,
+                          size: keyboardOpen ? 48 : 88,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
                       const SizedBox(height: 12),
                       Text(
                         l10n.appTitle,
@@ -101,7 +125,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         style: theme.textTheme.bodyLarge,
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: 32),
+                      SizedBox(height: keyboardOpen ? 16 : 32),
                       if (_hasPendingRequest) ...[
                         Card.filled(
                           child: ListTile(
@@ -147,7 +171,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               )
                             : Text(l10n.loginTitle),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 8),
+                      Align(
+                        // Klavye açılınca buraya kadar kaydırılır: buton ve altındaki bağlantı görünür.
+                        key: _submitKey,
+                        child: TextButton(
+                          onPressed: () => showDialog<void>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              icon: const Icon(Icons.lock_reset_rounded),
+                              title: Text(l10n.forgotPasswordTitle),
+                              content: Text(l10n.forgotPasswordBody),
+                              actions: [
+                                FilledButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  child: Text(l10n.done),
+                                ),
+                              ],
+                            ),
+                          ),
+                          child: Text(l10n.forgotPassword),
+                        ),
+                      ),
                       Wrap(
                         alignment: WrapAlignment.center,
                         crossAxisAlignment: WrapCrossAlignment.center,

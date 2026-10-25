@@ -168,3 +168,34 @@ class RosterEntry {
     );
   }
 }
+
+/// Öğrencinin aktif dönemdeki bir oturum kaydı (devam özeti takvimi).
+class AttendanceHistoryItem {
+  const AttendanceHistoryItem({
+    required this.sessionId,
+    required this.courseId,
+    required this.courseCode,
+    required this.courseName,
+    required this.startedAt,
+    required this.present,
+    this.manual = false,
+  });
+
+  final int sessionId;
+  final int courseId;
+  final String courseCode;
+  final String courseName;
+  final DateTime startedAt;
+  final bool present;
+  final bool manual;
+
+  factory AttendanceHistoryItem.fromJson(Map<String, dynamic> json) => AttendanceHistoryItem(
+    sessionId: json['session_id'] as int,
+    courseId: json['course_id'] as int,
+    courseCode: json['course_code'] as String,
+    courseName: json['course_name'] as String,
+    startedAt: DateTime.parse(json['started_at'] as String).toLocal(),
+    present: json['status'] == 'present',
+    manual: json['source'] == 'manual',
+  );
+}

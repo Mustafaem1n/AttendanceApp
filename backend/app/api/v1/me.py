@@ -1,9 +1,12 @@
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Query
 
 from app.core.deps import DbSession, Session, Student
 from app.schemas.auth import EmailChange, PasswordChange, TokenPair, UserOut
 from app.schemas.devices import MyDeviceRequest, TransferRequestCreate
-from app.services import device_requests, profile
+from app.schemas.notifications import InboxItem
+from app.services import device_requests, notify, profile
 
 router = APIRouter(prefix="/me", tags=["profile"])
 
@@ -33,3 +36,11 @@ async def request_device_transfer(
 @router.get("/device-transfer")
 async def my_device_transfer(db: DbSession, student: Student) -> MyDeviceRequest | None:
     return await device_requests.my_transfer(db, student)
+
+
+@router.get("/notifications")
+async def my_notifications(
+    db: DbSession, session: Session, limit: Annotated[int, Query(ge=1, le=100)] = 50
+) -> list[InboxItem]:
+    """Bildirim kutusu: son bildirimler, kullanıcının dilinde."""
+    return await notify.inbox(db, session.user.id, session.user.locale, limit)

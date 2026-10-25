@@ -139,6 +139,7 @@ async def _course_out(db: AsyncSession, course: Course, include_archived: bool) 
         code=course.code,
         name=course.name,
         absence_limit=course.absence_limit,
+        qr_auto_enroll=course.qr_auto_enroll,
         is_archived=course.is_archived,
         sections=[section_out(s, counts.get(s.id, 0)) for s in sections],
     )
@@ -234,6 +235,7 @@ async def create_course(db: AsyncSession, teacher: User, body: CourseCreate) -> 
             code=body.code,
             name=body.name,
             absence_limit=body.absence_limit,
+            qr_auto_enroll=body.qr_auto_enroll,
             sections=[],
         )
         db.add(course)
@@ -242,6 +244,7 @@ async def create_course(db: AsyncSession, teacher: User, body: CourseCreate) -> 
         course.is_archived = False
         course.name = body.name
         course.absence_limit = body.absence_limit
+        course.qr_auto_enroll = body.qr_auto_enroll
 
     course.sections.append(_new_section(body.section))
     await _commit(db)
@@ -267,6 +270,7 @@ async def update_course(
     course.code = body.code
     course.name = body.name
     course.absence_limit = body.absence_limit
+    course.qr_auto_enroll = body.qr_auto_enroll
     await _commit(db)
     return await get_course(db, teacher, course.id)
 

@@ -1335,4 +1335,175 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openStudent => 'Open student';
+
+  @override
+  String activeSessionBanner(String course) {
+    return '$course attendance is open';
+  }
+
+  @override
+  String get joinNow => 'Join now';
+
+  @override
+  String get classNow => 'Class in progress';
+
+  @override
+  String get classNext => 'Next class';
+
+  @override
+  String get classTomorrow => 'Tomorrow';
+
+  @override
+  String minutesLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String startsIn(String time) {
+    return 'in $time';
+  }
+
+  @override
+  String durationHM(int h, int m) {
+    return '$h h $m min';
+  }
+
+  @override
+  String durationM(int m) {
+    return '$m min';
+  }
+
+  @override
+  String riskOneLeft(String course) {
+    return '$course: you have 1 absence left';
+  }
+
+  @override
+  String riskExhausted(String course) {
+    return '$course: no absences left';
+  }
+
+  @override
+  String riskOver(String course, int n) {
+    return '$course: you are $n over the absence limit';
+  }
+
+  @override
+  String get riskHint => 'Make sure to attend the remaining classes.';
+
+  @override
+  String get attendanceSummaryTitle => 'Attendance summary';
+
+  @override
+  String get overallAttendance => 'Overall attendance';
+
+  @override
+  String sessionsCount(int n) {
+    return '$n sessions';
+  }
+
+  @override
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get calendarMixed => 'Attended some';
+
+  @override
+  String get joinWithQr => 'Join with QR';
+
+  @override
+  String get joinQrTitle => 'Course join QR';
+
+  @override
+  String get joinQrHint =>
+      'Students join this section by tapping Add course → Join with QR in the app and scanning this code.';
+
+  @override
+  String get scanJoinTitle => 'Scan the join QR';
+
+  @override
+  String get joinQrInvalid => 'This is not a course join QR.';
+
+  @override
+  String get joinQrNotFound => 'The section in this QR is no longer open.';
+
+  @override
+  String get joinQrInAttendance =>
+      'This is a course join QR. To join the course, use Add course → Join with QR.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsEmpty => 'No notifications yet.';
+
+  @override
+  String get notificationsHint =>
+      'Attendance starts, absence warnings and request results are listed here.';
+
+  @override
+  String get forgotPassword => 'Forgot password';
+
+  @override
+  String get forgotPasswordTitle => 'Forgot your password?';
+
+  @override
+  String get forgotPasswordBody =>
+      'Your course teacher or the system administrator can reset your password and give you a temporary one. After signing in, set your own password in Profile → Change password.\n\nIf you are a teacher, contact the system administrator.';
+
+  @override
+  String get notificationsSection => 'Notifications';
+
+  @override
+  String get remindersTitle => 'Class reminders';
+
+  @override
+  String get remindersSubtitle => 'Notify me 10 minutes before each class';
+
+  @override
+  String get remindersDenied =>
+      'Notification permission was denied. You can enable it in your phone settings.';
+
+  @override
+  String reminderTitle(String course) {
+    return '$course starts in 10 minutes';
+  }
+
+  @override
+  String reminderBody(String time, String place) {
+    return '$time · $place';
+  }
+
+  @override
+  String get errorOtherSection =>
+      'You are enrolled in another section of this course. Join your own section\'s attendance.';
+
+  @override
+  String scanEnrolledSuccess(String course) {
+    return 'You joined $course and your attendance was recorded';
+  }
+
+  @override
+  String scanBackfilledAbsences(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n earlier sessions were recorded as absent',
+      one: '1 earlier session was recorded as absent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get qrAutoEnrollLabel => 'Auto-enroll via QR';
+
+  @override
+  String get qrAutoEnrollHelper =>
+      'Students who aren\'t enrolled are added to the course when they scan the attendance QR; earlier sessions count as absences.';
+
+  @override
+  String get qrAutoEnrollOn => 'Auto-enroll via QR: on';
+
+  @override
+  String get qrAutoEnrollOff => 'Auto-enroll via QR: off';
 }

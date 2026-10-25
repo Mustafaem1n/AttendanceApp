@@ -601,5 +601,63 @@
   "devicesTitle": "Devices",
   "deviceBoundAt": "Bound: {date}",
   "deviceRevokedAt": "Released: {date}",
-  "openStudent": "Open student"
+  "openStudent": "Open student",
+  "activeSessionBanner": "{course} attendance is open",
+  "joinNow": "Join now",
+  "classNow": "Class in progress",
+  "classNext": "Next class",
+  "classTomorrow": "Tomorrow",
+  "minutesLeft": "{time} left",
+  "startsIn": "in {time}",
+  "durationHM": "{h} h {m} min",
+  "durationM": "{m} min",
+  "riskOneLeft": "{course}: you have 1 absence left",
+  "riskExhausted": "{course}: no absences left",
+  "riskOver": "{course}: you are {n} over the absence limit",
+  "riskHint": "Make sure to attend the remaining classes.",
+  "attendanceSummaryTitle": "Attendance summary",
+  "overallAttendance": "Overall attendance",
+  "sessionsCount": "{n} sessions",
+  "calendarTitle": "Calendar",
+  "calendarMixed": "Attended some",
+  "joinWithQr": "Join with QR",
+  "joinQrTitle": "Course join QR",
+  "joinQrHint": "Students join this section by tapping Add course → Join with QR in the app and scanning this code.",
+  "scanJoinTitle": "Scan the join QR",
+  "joinQrInvalid": "This is not a course join QR.",
+  "joinQrNotFound": "The section in this QR is no longer open.",
+  "joinQrInAttendance": "This is a course join QR. To join the course, use Add course → Join with QR.",
+  "notificationsTitle": "Notifications",
+  "notificationsEmpty": "No notifications yet.",
+  "notificationsHint": "Attendance starts, absence warnings and request results are listed here.",
+  "forgotPassword": "Forgot password",
+  "forgotPasswordTitle": "Forgot your password?",
+  "forgotPasswordBody": "Your course teacher or the system administrator can reset your password and give you a temporary one. After signing in, set your own password in Profile → Change password.\n\nIf you are a teacher, contact the system administrator.",
+  "notificationsSection": "Notifications",
+  "remindersTitle": "Class reminders",
+  "remindersSubtitle": "Notify me 10 minutes before each class",
+  "remindersDenied": "Notification permission was denied. You can enable it in your phone settings.",
+  "reminderTitle": "{course} starts in 10 minutes",
+  "reminderBody": "{time} · {place}",
+  "errorOtherSection": "You are enrolled in another section of this course. Join your own section's attendance.",
+  "scanEnrolledSuccess": "You joined {course} and your attendance was recorded",
+  "@scanEnrolledSuccess": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "scanBackfilledAbsences": "{n, plural, =1{1 earlier session was recorded as absent} other{{n} earlier sessions were recorded as absent}}",
+  "@scanBackfilledAbsences": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "qrAutoEnrollLabel": "Auto-enroll via QR",
+  "qrAutoEnrollHelper": "Students who aren't enrolled are added to the course when they scan the attendance QR; earlier sessions count as absences.",
+  "qrAutoEnrollOn": "Auto-enroll via QR: on",
+  "qrAutoEnrollOff": "Auto-enroll via QR: off"
 }

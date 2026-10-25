@@ -99,6 +99,7 @@ class CourseCreate(BaseModel):
     code: CourseCode
     name: CourseName
     absence_limit: AbsenceLimit = None
+    qr_auto_enroll: bool = True
     section: SectionIn
 
 
@@ -106,6 +107,7 @@ class CourseUpdate(BaseModel):
     code: CourseCode
     name: CourseName
     absence_limit: AbsenceLimit = None
+    qr_auto_enroll: bool = True
 
 
 class SectionOut(BaseModel):
@@ -123,6 +125,7 @@ class CourseOut(BaseModel):
     code: str
     name: str
     absence_limit: int | None
+    qr_auto_enroll: bool
     is_archived: bool
     sections: list[SectionOut]
 

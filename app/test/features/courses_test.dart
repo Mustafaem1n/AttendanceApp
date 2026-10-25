@@ -97,6 +97,7 @@ void main() {
         'code': 'MAT101',
         'name': 'Matematik I',
         'absence_limit': null, // boş bırakıldı → sınır yok
+        'qr_auto_enroll': true,
         'section': {
           'name': '2',
           'classroom': null,
@@ -124,9 +125,30 @@ void main() {
       expect(courses.created, isEmpty);
 
       await tester.enterText(limit, '4');
+      // QR ile otomatik kayıt varsayılan olarak açık; kapatılabilir
+      await tester.ensureVisible(find.text('QR ile otomatik kayıt'));
+      await tester.tap(find.text('QR ile otomatik kayıt'));
       await tester.tap(find.text('Kaydet'));
       await tester.pumpAndSettle();
       expect(courses.created.single['absence_limit'], 4);
+      expect(courses.created.single['qr_auto_enroll'], false);
+    });
+
+    testWidgets('Ders düzenlemede QR ile otomatik kayıt kapatılabilir', (tester) async {
+      final courses = await openForm(tester);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Ders adı *'), 'Fizik');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Ders kodu *'), 'FIZ101');
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+      expect(find.text('QR ile otomatik kayıt: açık'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Dersi düzenle'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('QR ile otomatik kayıt'));
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+      expect(courses.updated.single['qr_auto_enroll'], false);
+      expect(find.text('QR ile otomatik kayıt: kapalı'), findsOneWidget);
     });
 
     testWidgets('Saat çakışması ayrıntılı gösterilir', (tester) async {

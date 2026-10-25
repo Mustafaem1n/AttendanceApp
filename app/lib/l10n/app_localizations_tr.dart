@@ -1327,4 +1327,173 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get openStudent => 'Öğrenciyi aç';
+
+  @override
+  String activeSessionBanner(String course) {
+    return '$course yoklaması açık';
+  }
+
+  @override
+  String get joinNow => 'Şimdi katıl';
+
+  @override
+  String get classNow => 'Şu an derstesin';
+
+  @override
+  String get classNext => 'Sıradaki ders';
+
+  @override
+  String get classTomorrow => 'Yarın';
+
+  @override
+  String minutesLeft(String time) {
+    return '$time kaldı';
+  }
+
+  @override
+  String startsIn(String time) {
+    return '$time sonra';
+  }
+
+  @override
+  String durationHM(int h, int m) {
+    return '$h sa $m dk';
+  }
+
+  @override
+  String durationM(int m) {
+    return '$m dk';
+  }
+
+  @override
+  String riskOneLeft(String course) {
+    return '$course: 1 devamsızlık hakkın kaldı';
+  }
+
+  @override
+  String riskExhausted(String course) {
+    return '$course: devamsızlık hakkın bitti';
+  }
+
+  @override
+  String riskOver(String course, int n) {
+    return '$course: devamsızlık sınırını $n aştın';
+  }
+
+  @override
+  String get riskHint => 'Kalan derslere katılmaya özen göster.';
+
+  @override
+  String get attendanceSummaryTitle => 'Devam özeti';
+
+  @override
+  String get overallAttendance => 'Genel katılım';
+
+  @override
+  String sessionsCount(int n) {
+    return '$n oturum';
+  }
+
+  @override
+  String get calendarTitle => 'Takvim';
+
+  @override
+  String get calendarMixed => 'Bazılarına katıldın';
+
+  @override
+  String get joinWithQr => 'QR ile katıl';
+
+  @override
+  String get joinQrTitle => 'Derse katılım QR\'ı';
+
+  @override
+  String get joinQrHint =>
+      'Öğrenciler uygulamada Ders Ekle → QR ile katıl\'a dokunup bu kodu okutarak bu şubeye katılır.';
+
+  @override
+  String get scanJoinTitle => 'Katılım QR\'ını okut';
+
+  @override
+  String get joinQrInvalid => 'Bu bir derse katılım QR\'ı değil.';
+
+  @override
+  String get joinQrNotFound => 'Bu QR\'daki şube artık açık değil.';
+
+  @override
+  String get joinQrInAttendance =>
+      'Bu bir derse katılım QR\'ı. Derse katılmak için Ders Ekle → QR ile katıl\'ı kullan.';
+
+  @override
+  String get notificationsTitle => 'Bildirimler';
+
+  @override
+  String get notificationsEmpty => 'Henüz bildirim yok.';
+
+  @override
+  String get notificationsHint =>
+      'Yoklama başlangıçları, devamsızlık uyarıları ve talep sonuçları burada listelenir.';
+
+  @override
+  String get forgotPassword => 'Şifremi unuttum';
+
+  @override
+  String get forgotPasswordTitle => 'Şifreni mi unuttun?';
+
+  @override
+  String get forgotPasswordBody =>
+      'Şifreni dersinin öğretmeni ya da sistem yöneticisi sıfırlayabilir; senin için geçici bir şifre oluşturur. Giriş yaptıktan sonra Profil → Şifre değiştir\'den kendi şifreni belirle.\n\nÖğretmensen sistem yöneticisine başvur.';
+
+  @override
+  String get notificationsSection => 'Bildirimler';
+
+  @override
+  String get remindersTitle => 'Ders hatırlatıcısı';
+
+  @override
+  String get remindersSubtitle => 'Ders başlamadan 10 dakika önce bildirim gönder';
+
+  @override
+  String get remindersDenied => 'Bildirim izni verilmedi. Telefonun ayarlarından açabilirsin.';
+
+  @override
+  String reminderTitle(String course) {
+    return '$course 10 dakika sonra başlıyor';
+  }
+
+  @override
+  String reminderBody(String time, String place) {
+    return '$time · $place';
+  }
+
+  @override
+  String get errorOtherSection =>
+      'Bu derste başka bir şubeye kayıtlısın. Kendi şubenin yoklamasına katıl.';
+
+  @override
+  String scanEnrolledSuccess(String course) {
+    return '$course dersine kaydoldun ve yoklaman alındı';
+  }
+
+  @override
+  String scanBackfilledAbsences(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Önceki $n oturum devamsızlık olarak yazıldı',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get qrAutoEnrollLabel => 'QR ile otomatik kayıt';
+
+  @override
+  String get qrAutoEnrollHelper =>
+      'Kayıtlı olmayan öğrenci yoklama QR\'ını okutunca derse kaydedilir; önceki oturumlar devamsızlık sayılır.';
+
+  @override
+  String get qrAutoEnrollOn => 'QR ile otomatik kayıt: açık';
+
+  @override
+  String get qrAutoEnrollOff => 'QR ile otomatik kayıt: kapalı';
 }

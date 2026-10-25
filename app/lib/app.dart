@@ -8,6 +8,7 @@ import 'core/preferences.dart';
 import 'core/push/notification_routes.dart';
 import 'core/push/push_repository.dart';
 import 'core/push/push_service.dart';
+import 'core/reminders.dart';
 import 'core/router.dart';
 import 'core/shortcuts.dart';
 import 'core/theme.dart';
@@ -31,8 +32,14 @@ class _YoklamaAppState extends ConsumerState<YoklamaApp> {
   @override
   void initState() {
     super.initState();
-    unawaited(ref.read(pushServiceProvider).init(_onNotificationOpened));
+    unawaited(_initNotifications());
     unawaited(ref.read(shortcutServiceProvider).init(_onShortcut));
+  }
+
+  /// Push ve ders hatırlatıcıları aynı yerel bildirim eklentisini aynı işleyiciyle başlatır.
+  Future<void> _initNotifications() async {
+    await ref.read(pushServiceProvider).init(_onNotificationOpened);
+    await ref.read(reminderServiceProvider).init(_onNotificationOpened);
   }
 
   @override
@@ -76,6 +83,8 @@ class _YoklamaAppState extends ConsumerState<YoklamaApp> {
     _tokenRefresh = null;
     if (user == null) {
       await shortcuts.clear();
+      // Bu telefonda başka biri giriş yaparsa önceki öğrencinin hatırlatıcıları çalmasın
+      await ref.read(reminderServiceProvider).cancelAll();
       return;
     }
     if (user.role == UserRole.student) {

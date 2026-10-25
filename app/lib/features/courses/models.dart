@@ -101,6 +101,7 @@ class Course {
     required this.code,
     required this.name,
     this.absenceLimit,
+    this.qrAutoEnroll = true,
     required this.sections,
     this.isArchived = false,
   });
@@ -111,6 +112,9 @@ class Course {
 
   /// Devamsızlık hakkı (oturum sayısı); `null` = sınır yok.
   final int? absenceLimit;
+
+  /// Kayıtlı olmayan öğrenci yoklama QR'ını okutunca derse otomatik kaydedilir.
+  final bool qrAutoEnroll;
   final bool isArchived;
   final List<Section> sections;
 
@@ -119,6 +123,7 @@ class Course {
     code: json['code'] as String,
     name: json['name'] as String,
     absenceLimit: json['absence_limit'] as int?,
+    qrAutoEnroll: json['qr_auto_enroll'] as bool? ?? true,
     isArchived: json['is_archived'] as bool? ?? false,
     sections: [
       for (final s in json['sections'] as List<dynamic>)

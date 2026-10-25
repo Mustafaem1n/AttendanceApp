@@ -15,6 +15,7 @@ import '../../shared/schedule/format.dart';
 import '../attendance/attendance_repository.dart';
 import '../attendance/models.dart';
 import 'courses_repository.dart';
+import 'join_qr_dialog.dart';
 import 'student_detail_screen.dart';
 
 /// Şube detayı: öğrenciler + devamsızlık barları, oturum geçmişi + katılım grafiği (FR-43).
@@ -37,6 +38,19 @@ class SectionDetailScreen extends ConsumerWidget {
             course == null ? '' : '${course.code} · ${sectionLabel(l10n, section?.name)}',
           ),
           actions: [
+            if (course != null)
+              IconButton(
+                icon: const Icon(Icons.qr_code_2_rounded),
+                tooltip: l10n.joinQrTitle,
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => JoinQrDialog(
+                    sectionId: sectionId,
+                    courseCode: course.code,
+                    sectionName: section?.name,
+                  ),
+                ),
+              ),
             IconButton(
               icon: const Icon(Icons.grid_on_outlined),
               tooltip: l10n.attendanceTable,

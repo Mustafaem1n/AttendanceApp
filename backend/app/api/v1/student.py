@@ -3,7 +3,11 @@ from typing import Annotated
 from fastapi import APIRouter, Query, status
 
 from app.core.deps import DbSession, Student
-from app.schemas.absence import MyCourseAttendance, MyCourseAttendanceDetail
+from app.schemas.absence import (
+    AttendanceHistoryItem,
+    MyCourseAttendance,
+    MyCourseAttendanceDetail,
+)
 from app.schemas.courses import (
     CourseCode,
     EnrollmentCreate,
@@ -47,6 +51,12 @@ async def my_schedule(db: DbSession, student: Student) -> list[ScheduleEntry]:
 async def my_attendance(db: DbSession, student: Student) -> list[MyCourseAttendance]:
     """Tüm derslerimde devam özeti (bar verileri)."""
     return await absence.my_attendance(db, student)
+
+
+@router.get("/me/attendance-history")
+async def my_attendance_history(db: DbSession, student: Student) -> list[AttendanceHistoryItem]:
+    """Aktif dönemdeki tüm oturum kayıtlarım (takvim görünümü)."""
+    return await absence.my_history(db, student)
 
 
 @router.get("/me/attendance/{course_id}")

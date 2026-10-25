@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/error_messages.dart';
 import '../features/auth/auth_controller.dart';
 import '../features/courses/terms_repository.dart';
+import '../features/notifications/notifications_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'async_view.dart';
 
@@ -53,6 +54,7 @@ class HomeScaffold extends ConsumerWidget {
           ],
         ),
         actions: [
+          if (user != null) const NotificationBell(),
           if (showSettings)
             IconButton(
               icon: const Icon(Icons.settings_outlined),

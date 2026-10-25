@@ -13,10 +13,13 @@ import '../features/auth/splash_screen.dart';
 import '../features/auth/user.dart';
 import '../features/device_request/device_request_screen.dart';
 import '../features/export/export_screen.dart';
+import '../features/notifications/notifications_screen.dart';
 import '../features/profile/device_transfer_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/student/add_course_screen.dart';
+import '../features/student/attendance_summary_screen.dart';
+import '../features/student/join_scan_screen.dart';
 import '../features/student/course_attendance_screen.dart';
 import '../features/student/student_home_screen.dart';
 import '../features/super_admin/all_courses_screen.dart';
@@ -169,9 +172,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => DeviceRequestScreen(token: state.extra as String?),
       ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
 
       // Tam ekran (alt bar yok): kamera, yoklama başlatma ve QR ekranı
       GoRoute(path: '/student/scan', builder: (_, _) => const ScanScreen()),
+      GoRoute(path: '/student/join-scan', builder: (_, _) => const JoinScanScreen()),
       GoRoute(path: '/teacher/attendance', builder: (_, _) => const StartSessionScreen()),
       GoRoute(
         path: '/teacher/sessions/:sessionId',
@@ -191,6 +196,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, state) => CourseAttendanceScreen(courseId: _id(state, 'courseId')),
               ),
               GoRoute(path: 'add-course', builder: (_, _) => const AddCourseScreen()),
+              GoRoute(path: 'attendance', builder: (_, _) => const AttendanceSummaryScreen()),
             ],
           ),
         ],
@@ -246,7 +252,7 @@ String? authRedirect(AsyncValue<AppUser?> auth, String path) {
   }
 
   if (path == '/splash' || _publicPaths.contains(path)) return user.role.homePath;
-  if (path == '/settings') return null;
+  if (path == '/settings' || path == '/notifications') return null;
   final allowed = _roleAreas[user.role]!.any((prefix) => path.startsWith(prefix));
   return allowed ? null : user.role.homePath;
 }

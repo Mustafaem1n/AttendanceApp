@@ -36,7 +36,7 @@ from app.schemas.attendance import (
     SuggestResponse,
 )
 from app.services import notify, qr_token
-from app.services.absence import absence_alerts
+from app.services.absence import absence_alerts, course_counts
 from app.services.live import hub
 from app.services.schedule_match import matching_slots, slot_for_section
 
@@ -450,17 +450,25 @@ async def scan(
     if not _is_open(session, now):  # 4
         raise AppError(409, "SESSION_CLOSED", "Bu yoklama kapandı")
 
-    enrolled = await db.scalar(  # 5
-        select(
-            exists().where(
-                Enrollment.section_id == session.section_id,
-                Enrollment.student_id == student.id,
-                Enrollment.left_at.is_(None),
-            )
+    course = session.section.course
+    enrollment = await db.scalar(  # 5
+        select(Enrollment).where(
+            Enrollment.course_id == course.id,
+            Enrollment.student_id == student.id,
+            Enrollment.left_at.is_(None),
         )
     )
-    if not enrolled:
-        raise AppError(403, "NOT_ENROLLED", "Bu derse kayıtlı değilsin")
+    enrolled_now, backfilled = False, []
+    if enrollment is None:
+        backfilled = await _auto_enroll(db, student, session)
+        enrolled_now = True
+    elif enrollment.section_id != session.section_id:
+        raise AppError(
+            409,
+            "OTHER_SECTION",
+            "Bu derste başka bir şubeye kayıtlısın",
+            {"section_id": enrollment.section_id},
+        )
 
     record_id = await db.scalar(  # 6 (idempotent)
         insert(AttendanceRecord)
@@ -486,8 +494,9 @@ async def scan(
         )
     )
     await db.commit()
+    if backfilled:
+        notify.enqueue(db, await _backfill_alerts(db, course, student.id))
 
-    course = session.section.course
     if hub.listeners(session.id):
         present, total = await _counts(db, session)
         await hub.broadcast(
@@ -511,7 +520,57 @@ async def scan(
         course_name=course.name,
         section_name=session.section.name,
         scanned_at=now,
+        enrolled=enrolled_now,
+        backfilled_absences=len(backfilled),
     )
+
+
+async def _auto_enroll(db: AsyncSession, student: User, session: AttendanceSession) -> list[int]:
+    """Kayıtlı olmayan öğrenciyi QR'ın şubesine kaydeder; şubenin geçmiş (kapanmış)
+    oturumlarına "Gelmedi" yazar ve yazılan oturumları döner. Çağıran commit eder."""
+    section, course = session.section, session.section.course
+    term_active = await db.scalar(select(Term.is_active).where(Term.id == course.term_id))
+    if not course.qr_auto_enroll or course.is_archived or section.is_archived or not term_active:
+        raise AppError(403, "NOT_ENROLLED", "Bu derse kayıtlı değilsin")
+
+    try:
+        async with db.begin_nested():
+            db.add(Enrollment(student_id=student.id, section_id=section.id, course_id=course.id))
+    except IntegrityError as exc:  # aynı anda başka yoldan kaydolduysa
+        raise AppError(409, "OTHER_SECTION", "Bu derste başka bir şubeye kayıtlısın") from exc
+
+    past = select(
+        AttendanceSession.id,
+        literal(student.id),
+        literal(AttendanceStatus.ABSENT, AttendanceRecord.status.type),
+        literal(RecordSource.AUTO, AttendanceRecord.source.type),
+    ).where(
+        AttendanceSession.section_id == section.id,
+        AttendanceSession.status == SessionStatus.CLOSED,
+    )
+    return list(
+        await db.scalars(
+            insert(AttendanceRecord)
+            .from_select(["session_id", "student_id", "status", "source"], past)
+            .on_conflict_do_nothing(index_elements=["session_id", "student_id"])
+            .returning(AttendanceRecord.session_id)
+        )
+    )
+
+
+async def _backfill_alerts(db: AsyncSession, course: Course, student_id: int) -> list[notify.Note]:
+    """Geriye dönük devamsızlıklar eşikleri tek seferde atlayabilir: son duruma göre uyar."""
+    if course.absence_limit is None:
+        return []
+    counts = await course_counts(db, course.id, [student_id])
+    remaining = course.absence_limit - counts.get(student_id, (0, 0))[1]
+    if remaining == 1:
+        kind = notify.Kind.ABSENCE_ONE_LEFT
+    elif remaining < 0:
+        kind = notify.Kind.ABSENCE_EXCEEDED
+    else:
+        return []
+    return [notify.Note(student_id, kind, {"course": course.code}, {"course_id": str(course.id)})]
 
 
 async def record_failed_attempt(

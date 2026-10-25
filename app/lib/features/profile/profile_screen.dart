@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api_error.dart';
 import '../../core/error_messages.dart';
+import '../../core/reminders.dart';
 import '../../core/validators.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/appearance_settings.dart';
@@ -12,6 +13,7 @@ import '../../shared/password_field.dart';
 import '../auth/auth_controller.dart';
 import '../auth/user.dart';
 import '../device_request/models.dart';
+import '../student/student_repository.dart';
 import '../teacher/device_requests_repository.dart';
 import 'profile_repository.dart';
 
@@ -81,6 +83,7 @@ class ProfileScreen extends ConsumerWidget {
                 ref.invalidate(pendingDeviceRequestCountProvider);
               },
             ),
+          if (isStudent) ...[section(l10n.notificationsSection), const _RemindersTile()],
           section(l10n.appearanceSection),
           const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: AppearanceSettings()),
           const SizedBox(height: 32),
@@ -294,6 +297,49 @@ class _PasswordDialogState extends ConsumerState<_PasswordDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
       ],
+    );
+  }
+}
+
+/// Ders hatırlatıcısı: açılınca bildirim izni istenir, ders programından hatırlatıcılar kurulur.
+class _RemindersTile extends ConsumerStatefulWidget {
+  const _RemindersTile();
+
+  @override
+  ConsumerState<_RemindersTile> createState() => _RemindersTileState();
+}
+
+class _RemindersTileState extends ConsumerState<_RemindersTile> {
+  bool _busy = false;
+
+  Future<void> _toggle(bool on) async {
+    final l10n = AppLocalizations.of(context);
+    final service = ref.read(reminderServiceProvider);
+    setState(() => _busy = true);
+    try {
+      if (on && !await service.requestPermission()) {
+        if (mounted) showSnack(context, l10n.remindersDenied);
+        return;
+      }
+      await ref.read(remindersEnabledProvider.notifier).set(on);
+      final entries = on ? await ref.read(myScheduleProvider.future) : null;
+      if (mounted) await syncReminders(ref, entries, context);
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, l10n.apiError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SwitchListTile(
+      secondary: const Icon(Icons.alarm_outlined),
+      title: Text(l10n.remindersTitle),
+      subtitle: Text(l10n.remindersSubtitle),
+      value: ref.watch(remindersEnabledProvider),
+      onChanged: _busy ? null : _toggle,
     );
   }
 }

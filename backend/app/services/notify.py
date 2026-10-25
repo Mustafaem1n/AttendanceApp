@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.config import get_settings
 from app.models import NotificationLog, NotificationStatus, PushToken
+from app.schemas.notifications import InboxItem
 
 log = logging.getLogger(__name__)
 
@@ -257,3 +258,34 @@ async def remove_token(db: AsyncSession, user_id: int, token: str) -> None:
     await db.execute(
         delete(PushToken).where(PushToken.token == token, PushToken.user_id == user_id)
     )
+
+
+async def inbox(db: AsyncSession, user_id: int, locale: str, limit: int = 50) -> list[InboxItem]:
+    """Kullanıcının bildirim geçmişi (yeni önce). Push gönderilmemiş (Firebase yok, token yok)
+    bildirimler de listelenir: uygulama içi bildirim kutusu."""
+    rows = await db.scalars(
+        select(NotificationLog)
+        .where(NotificationLog.user_id == user_id)
+        .order_by(NotificationLog.sent_at.desc(), NotificationLog.id.desc())
+        .limit(limit)
+    )
+    items = []
+    for row in rows:
+        try:
+            kind = Kind(row.type)
+        except ValueError:  # eski/bilinmeyen tür
+            continue
+        params = {k: str(v) for k, v in (row.payload.get("params") or {}).items()}
+        data = {k: str(v) for k, v in (row.payload.get("data") or {}).items()}
+        title, body = render(kind, locale, params)
+        items.append(
+            InboxItem(
+                id=row.id,
+                type=kind.value,
+                title=title,
+                body=body,
+                data=data,
+                created_at=row.sent_at,
+            )
+        )
+    return items

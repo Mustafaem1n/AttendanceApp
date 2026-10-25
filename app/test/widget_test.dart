@@ -18,6 +18,19 @@ void main() {
     expect(find.text('QR ile hızlı yoklama'), findsOneWidget);
   });
 
+  testWidgets('Klavye açıkken giriş butonu klavyenin üstünde kalır', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester);
+    await tester.tap(find.byType(TextFormField).at(1));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    final button = tester.getRect(find.widgetWithText(FilledButton, 'Giriş Yap'));
+    expect(button.bottom, lessThanOrEqualTo(640 - 300));
+    expect(button.top, greaterThanOrEqualTo(0));
+  });
+
   testWidgets('Boş form gönderilmez, alanlar uyarı verir', (tester) async {
     final repo = await pumpApp(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'Giriş Yap'));

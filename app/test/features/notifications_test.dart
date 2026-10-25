@@ -43,7 +43,7 @@ void main() {
   });
 
   testWidgets('Öğrenci girişinde: bildirim kaydı ve "Yoklamaya Katıl" kısayolu', (tester) async {
-    setScreenSize(tester);
+    setScreenSize(tester, height: 1400); // Profil sayfasının tamamı kaydırmadan görünsün
     final push = FakePushService();
     final pushRepo = FakePushRepository();
     final shortcuts = FakeShortcuts();

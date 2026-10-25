@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/api_error.dart';
 import '../../core/error_messages.dart';
@@ -66,6 +67,29 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
     }
   }
 
+  /// Öğretmenin gösterdiği katılım QR'ı → o dersi bul → şubeye katılma onayı.
+  Future<void> _scanJoinCode() async {
+    final l10n = AppLocalizations.of(context);
+    final code = await context.push<({int sectionId, String courseCode})>('/student/join-scan');
+    if (code == null || !mounted) return;
+    _search.text = code.courseCode;
+    setState(() => _query = code.courseCode);
+    try {
+      final results = await ref.read(courseSearchProvider(code.courseCode).future);
+      for (final course in results) {
+        for (final section in course.sections) {
+          if (section.id == code.sectionId) {
+            if (mounted) await _join(course, section);
+            return;
+          }
+        }
+      }
+      if (mounted) showSnack(context, l10n.joinQrNotFound);
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, l10n.apiError(e));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -86,6 +110,17 @@ class _AddCourseScreenState extends ConsumerState<AddCourseScreen> {
               ),
               onChanged: _onChanged,
               onSubmitted: (v) => setState(() => _query = v),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _scanJoinCode,
+                icon: const Icon(Icons.qr_code_scanner_rounded),
+                label: Text(l10n.joinWithQr),
+              ),
             ),
           ),
           Expanded(

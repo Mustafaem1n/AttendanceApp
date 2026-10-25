@@ -36,3 +36,23 @@ class AbsenceLimitField extends StatelessWidget {
     );
   }
 }
+
+/// "QR ile otomatik kayıt" ayarı (ders oluşturma/düzenleme).
+class QrAutoEnrollSwitch extends StatelessWidget {
+  const QrAutoEnrollSwitch({super.key, required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      value: value,
+      onChanged: onChanged,
+      title: Text(l10n.qrAutoEnrollLabel),
+      subtitle: Text(l10n.qrAutoEnrollHelper),
+    );
+  }
+}

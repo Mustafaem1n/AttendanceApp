@@ -7,6 +7,9 @@ import 'package:yoklama/core/api_error.dart';
 import 'package:yoklama/core/device_identity.dart';
 import 'package:yoklama/core/push/push_repository.dart';
 import 'package:yoklama/core/push/push_service.dart';
+import 'package:yoklama/core/reminders.dart';
+import 'package:yoklama/features/notifications/notifications_repository.dart';
+import 'package:yoklama/l10n/app_localizations.dart';
 import 'package:yoklama/core/shortcuts.dart';
 import 'package:yoklama/core/feedback.dart';
 import 'package:yoklama/features/absence/models.dart';
@@ -122,6 +125,7 @@ class FakeCoursesRepository extends CoursesRepository {
     required String code,
     required String name,
     int? absenceLimit,
+    bool qrAutoEnroll = true,
     required SectionInput section,
   }) async {
     if (failWith != null) throw failWith!;
@@ -129,6 +133,7 @@ class FakeCoursesRepository extends CoursesRepository {
       'code': code,
       'name': name,
       'absence_limit': absenceLimit,
+      'qr_auto_enroll': qrAutoEnroll,
       'section': section.toJson(),
     });
     final course = Course(
@@ -139,6 +144,30 @@ class FakeCoursesRepository extends CoursesRepository {
       sections: [Section(id: 10, name: section.name, slots: section.slots)],
     );
     courses = [course];
+    return course;
+  }
+
+  final updated = <Map<String, dynamic>>[];
+
+  @override
+  Future<Course> update(
+    int id, {
+    required String code,
+    required String name,
+    int? absenceLimit,
+    bool qrAutoEnroll = true,
+  }) async {
+    updated.add({'code': code, 'name': name, 'qr_auto_enroll': qrAutoEnroll});
+    final old = courses.firstWhere((c) => c.id == id);
+    final course = Course(
+      id: id,
+      code: code,
+      name: name,
+      absenceLimit: absenceLimit,
+      qrAutoEnroll: qrAutoEnroll,
+      sections: old.sections,
+    );
+    courses = [for (final c in courses) c.id == id ? course : c];
     return course;
   }
 }
@@ -155,6 +184,11 @@ class FakeStudentRepository extends StudentRepository {
 
   @override
   Future<List<ScheduleEntry>> schedule() async => scheduleEntries;
+
+  List<AttendanceHistoryItem> historyItems = [];
+
+  @override
+  Future<List<AttendanceHistoryItem>> attendanceHistory() async => historyItems;
 
   @override
   Future<List<SearchResult>> search(String code) async {
@@ -698,4 +732,40 @@ class FakeStudentDetailRepository extends StudentDetailRepository {
 
   @override
   Future<StudentDetail> get(int studentId) async => detail;
+}
+
+class FakeReminderService implements ReminderService {
+  bool permission = true;
+  final calls = <String>[];
+  List<ScheduleEntry> scheduled = [];
+
+  @override
+  Future<void> init(NotificationOpened onOpened) async => calls.add('init');
+
+  @override
+  Future<bool> requestPermission() async {
+    calls.add('permission');
+    return permission;
+  }
+
+  @override
+  Future<void> schedule(List<ScheduleEntry> entries, AppLocalizations l10n) async {
+    calls.add('schedule:${entries.length}');
+    scheduled = entries;
+  }
+
+  @override
+  Future<void> cancelAll() async {
+    calls.add('cancel');
+    scheduled = [];
+  }
+}
+
+class FakeNotificationsRepository extends NotificationsRepository {
+  FakeNotificationsRepository([this.items = const []]) : super(Dio());
+
+  List<InboxItem> items;
+
+  @override
+  Future<List<InboxItem>> inbox() async => items;
 }

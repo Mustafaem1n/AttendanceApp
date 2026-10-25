@@ -11,7 +11,9 @@ import 'package:yoklama/core/api_error.dart';
 import 'package:yoklama/core/device_identity.dart';
 import 'package:yoklama/core/push/push_repository.dart';
 import 'package:yoklama/core/push/push_service.dart';
+import 'package:yoklama/core/reminders.dart';
 import 'package:yoklama/core/shortcuts.dart';
+import 'package:yoklama/features/notifications/notifications_repository.dart';
 import 'package:yoklama/core/storage.dart';
 import 'package:yoklama/core/feedback.dart';
 import 'package:yoklama/features/attendance/attendance_repository.dart';
@@ -75,6 +77,8 @@ Future<FakeAuthRepository> pumpApp(
   FakePushService? push,
   FakePushRepository? pushRepo,
   FakeShortcuts? shortcuts,
+  FakeReminderService? reminders,
+  FakeNotificationsRepository? notifications,
 }) async {
   GoogleFonts.config.allowRuntimeFetching = false;
   SharedPreferences.setMockInitialValues({'locale': 'tr'});
@@ -99,6 +103,10 @@ Future<FakeAuthRepository> pumpApp(
         pushServiceProvider.overrideWithValue(push ?? FakePushService()),
         pushRepositoryProvider.overrideWithValue(pushRepo ?? FakePushRepository()),
         shortcutServiceProvider.overrideWithValue(shortcuts ?? FakeShortcuts()),
+        reminderServiceProvider.overrideWithValue(reminders ?? FakeReminderService()),
+        notificationsRepositoryProvider.overrideWithValue(
+          notifications ?? FakeNotificationsRepository(),
+        ),
         scanFeedbackProvider.overrideWithValue(SilentFeedback()),
         ...overrides,
       ],

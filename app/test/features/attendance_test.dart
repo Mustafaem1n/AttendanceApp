@@ -242,6 +242,39 @@ void main() {
       expect(find.text('MAT101 – Şube 1 yoklamasına katıldın'), findsOneWidget);
     });
 
+    testWidgets('Kayıtlı olmayan öğrenci QR ile derse kaydolur', (tester) async {
+      final repo = await openScanner(tester);
+      repo.onScan = (_) => const ScanResult(
+        courseCode: 'MAT101',
+        courseName: 'Matematik I',
+        sectionName: '1',
+        enrolled: true,
+        backfilledAbsences: 2,
+      );
+      await tester.tap(find.text('Yoklamaya Katıl'));
+      await tester.pumpAndSettle();
+      camera.add('YKL1|7|170000000|abc');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(find.text('MAT101 – Şube 1 dersine kaydoldun ve yoklaman alındı'), findsOneWidget);
+      expect(find.text('Matematik I\nÖnceki 2 oturum devamsızlık olarak yazıldı'), findsOneWidget);
+      await tester.pump(ScanScreen.successHold);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('Başka şubenin QR\'ı reddedilir', (tester) async {
+      final repo = await openScanner(tester);
+      repo.onScan = (_) => const ApiException('OTHER_SECTION', statusCode: 409);
+      await tester.tap(find.text('Yoklamaya Katıl'));
+      await tester.pumpAndSettle();
+      camera.add('YKL1|7|1|x');
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Bu derste başka bir şubeye kayıtlısın. Kendi şubenin yoklamasına katıl.'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('Yoklama QR\'ı olmayan kod sunucuya gönderilmez', (tester) async {
       final repo = await openScanner(tester);
       await tester.tap(find.text('Yoklamaya Katıl'));

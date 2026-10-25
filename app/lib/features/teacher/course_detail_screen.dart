@@ -98,6 +98,7 @@ class CourseDetailScreen extends ConsumerWidget {
                     ? l10n.noAbsenceLimit
                     : l10n.absenceLimitInfo(c.absenceLimit!),
               ),
+              Text(c.qrAutoEnroll ? l10n.qrAutoEnrollOn : l10n.qrAutoEnrollOff),
               const SizedBox(height: 16),
               for (final s in sections) _SectionCard(course: c, section: s),
             ],
@@ -209,6 +210,7 @@ class _EditCourseDialogState extends ConsumerState<_EditCourseDialog> {
   late final _absenceLimit = TextEditingController(
     text: AbsenceLimitField.format(widget.course.absenceLimit),
   );
+  late bool _qrAutoEnroll = widget.course.qrAutoEnroll;
   bool _saving = false;
   String? _error;
 
@@ -231,6 +233,7 @@ class _EditCourseDialogState extends ConsumerState<_EditCourseDialog> {
             code: _code.text,
             name: _name.text.trim(),
             absenceLimit: AbsenceLimitField.parse(_absenceLimit.text),
+            qrAutoEnroll: _qrAutoEnroll,
           );
       invalidateTeacherCourses(ref);
       if (mounted) Navigator.pop(context);
@@ -266,6 +269,10 @@ class _EditCourseDialogState extends ConsumerState<_EditCourseDialog> {
             ),
             const SizedBox(height: 16),
             AbsenceLimitField(controller: _absenceLimit),
+            QrAutoEnrollSwitch(
+              value: _qrAutoEnroll,
+              onChanged: (v) => setState(() => _qrAutoEnroll = v),
+            ),
           ],
         ),
       ),

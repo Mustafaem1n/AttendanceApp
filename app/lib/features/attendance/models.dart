@@ -167,16 +167,28 @@ class SuggestResult {
 }
 
 class ScanResult {
-  const ScanResult({required this.courseCode, required this.courseName, this.sectionName});
+  const ScanResult({
+    required this.courseCode,
+    required this.courseName,
+    this.sectionName,
+    this.enrolled = false,
+    this.backfilledAbsences = 0,
+  });
 
   final String courseCode;
   final String courseName;
   final String? sectionName;
 
+  /// QR ile derse yeni kaydedildi; geçmiş oturumlar için yazılan "Gelmedi" sayısı.
+  final bool enrolled;
+  final int backfilledAbsences;
+
   factory ScanResult.fromJson(Map<String, dynamic> json) => ScanResult(
     courseCode: json['course_code'] as String,
     courseName: json['course_name'] as String,
     sectionName: json['section_name'] as String?,
+    enrolled: json['enrolled'] as bool? ?? false,
+    backfilledAbsences: json['backfilled_absences'] as int? ?? 0,
   );
 }
 

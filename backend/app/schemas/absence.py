@@ -45,6 +45,18 @@ class MySessionRecord(BaseModel):
     source: RecordSource
 
 
+class AttendanceHistoryItem(BaseModel):
+    """Öğrencinin aktif dönemdeki bir oturum kaydı (takvim görünümü)."""
+
+    session_id: int
+    course_id: int
+    course_code: str
+    course_name: str
+    started_at: datetime
+    status: AttendanceStatus
+    source: RecordSource
+
+
 class MyCourseAttendanceDetail(MyCourseAttendance):
     sessions: list[MySessionRecord]
 

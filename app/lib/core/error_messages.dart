@@ -23,6 +23,7 @@ extension ApiErrorL10n on AppLocalizations {
     'QR_INVALID' => errorQrInvalid,
     'SESSION_CLOSED' => errorSessionClosed,
     'NOT_ENROLLED' => errorNotEnrolled,
+    'OTHER_SECTION' => errorOtherSection,
     'ALREADY_MARKED' => errorAlreadyMarked,
     'SESSION_ALREADY_OPEN' => errorSessionAlreadyOpen,
     'RATE_LIMITED' => errorRateLimited,

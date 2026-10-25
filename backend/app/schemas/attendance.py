@@ -81,6 +81,9 @@ class ScanResult(BaseModel):
     course_name: str
     section_name: str | None
     scanned_at: datetime
+    # QR ile derse yeni kaydedildiyse true; geçmiş oturumlar için yazılan "Gelmedi" sayısı.
+    enrolled: bool = False
+    backfilled_absences: int = 0
 
 
 class ActiveSession(BaseModel):

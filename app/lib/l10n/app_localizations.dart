@@ -2480,6 +2480,270 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Öğrenciyi aç'**
   String get openStudent;
+
+  /// No description provided for @activeSessionBanner.
+  ///
+  /// In tr, this message translates to:
+  /// **'{course} yoklaması açık'**
+  String activeSessionBanner(String course);
+
+  /// No description provided for @joinNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi katıl'**
+  String get joinNow;
+
+  /// No description provided for @classNow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şu an derstesin'**
+  String get classNow;
+
+  /// No description provided for @classNext.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıradaki ders'**
+  String get classNext;
+
+  /// No description provided for @classTomorrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yarın'**
+  String get classTomorrow;
+
+  /// No description provided for @minutesLeft.
+  ///
+  /// In tr, this message translates to:
+  /// **'{time} kaldı'**
+  String minutesLeft(String time);
+
+  /// No description provided for @startsIn.
+  ///
+  /// In tr, this message translates to:
+  /// **'{time} sonra'**
+  String startsIn(String time);
+
+  /// No description provided for @durationHM.
+  ///
+  /// In tr, this message translates to:
+  /// **'{h} sa {m} dk'**
+  String durationHM(int h, int m);
+
+  /// No description provided for @durationM.
+  ///
+  /// In tr, this message translates to:
+  /// **'{m} dk'**
+  String durationM(int m);
+
+  /// No description provided for @riskOneLeft.
+  ///
+  /// In tr, this message translates to:
+  /// **'{course}: 1 devamsızlık hakkın kaldı'**
+  String riskOneLeft(String course);
+
+  /// No description provided for @riskExhausted.
+  ///
+  /// In tr, this message translates to:
+  /// **'{course}: devamsızlık hakkın bitti'**
+  String riskExhausted(String course);
+
+  /// No description provided for @riskOver.
+  ///
+  /// In tr, this message translates to:
+  /// **'{course}: devamsızlık sınırını {n} aştın'**
+  String riskOver(String course, int n);
+
+  /// No description provided for @riskHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalan derslere katılmaya özen göster.'**
+  String get riskHint;
+
+  /// No description provided for @attendanceSummaryTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devam özeti'**
+  String get attendanceSummaryTitle;
+
+  /// No description provided for @overallAttendance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Genel katılım'**
+  String get overallAttendance;
+
+  /// No description provided for @sessionsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n} oturum'**
+  String sessionsCount(int n);
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takvim'**
+  String get calendarTitle;
+
+  /// No description provided for @calendarMixed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bazılarına katıldın'**
+  String get calendarMixed;
+
+  /// No description provided for @joinWithQr.
+  ///
+  /// In tr, this message translates to:
+  /// **'QR ile katıl'**
+  String get joinWithQr;
+
+  /// No description provided for @joinQrTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Derse katılım QR\'ı'**
+  String get joinQrTitle;
+
+  /// No description provided for @joinQrHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Öğrenciler uygulamada Ders Ekle → QR ile katıl\'a dokunup bu kodu okutarak bu şubeye katılır.'**
+  String get joinQrHint;
+
+  /// No description provided for @scanJoinTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katılım QR\'ını okut'**
+  String get scanJoinTitle;
+
+  /// No description provided for @joinQrInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bir derse katılım QR\'ı değil.'**
+  String get joinQrInvalid;
+
+  /// No description provided for @joinQrNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu QR\'daki şube artık açık değil.'**
+  String get joinQrNotFound;
+
+  /// No description provided for @joinQrInAttendance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu bir derse katılım QR\'ı. Derse katılmak için Ders Ekle → QR ile katıl\'ı kullan.'**
+  String get joinQrInAttendance;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz bildirim yok.'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yoklama başlangıçları, devamsızlık uyarıları ve talep sonuçları burada listelenir.'**
+  String get notificationsHint;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifremi unuttum'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotPasswordTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreni mi unuttun?'**
+  String get forgotPasswordTitle;
+
+  /// No description provided for @forgotPasswordBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şifreni dersinin öğretmeni ya da sistem yöneticisi sıfırlayabilir; senin için geçici bir şifre oluşturur. Giriş yaptıktan sonra Profil → Şifre değiştir\'den kendi şifreni belirle.\n\nÖğretmensen sistem yöneticisine başvur.'**
+  String get forgotPasswordBody;
+
+  /// No description provided for @notificationsSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimler'**
+  String get notificationsSection;
+
+  /// No description provided for @remindersTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ders hatırlatıcısı'**
+  String get remindersTitle;
+
+  /// No description provided for @remindersSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ders başlamadan 10 dakika önce bildirim gönder'**
+  String get remindersSubtitle;
+
+  /// No description provided for @remindersDenied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirim izni verilmedi. Telefonun ayarlarından açabilirsin.'**
+  String get remindersDenied;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{course} 10 dakika sonra başlıyor'**
+  String reminderTitle(String course);
+
+  /// No description provided for @reminderBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'{time} · {place}'**
+  String reminderBody(String time, String place);
+
+  /// No description provided for @errorOtherSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu derste başka bir şubeye kayıtlısın. Kendi şubenin yoklamasına katıl.'**
+  String get errorOtherSection;
+
+  /// No description provided for @scanEnrolledSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'{course} dersine kaydoldun ve yoklaman alındı'**
+  String scanEnrolledSuccess(String course);
+
+  /// No description provided for @scanBackfilledAbsences.
+  ///
+  /// In tr, this message translates to:
+  /// **'{n, plural, other{Önceki {n} oturum devamsızlık olarak yazıldı}}'**
+  String scanBackfilledAbsences(int n);
+
+  /// No description provided for @qrAutoEnrollLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'QR ile otomatik kayıt'**
+  String get qrAutoEnrollLabel;
+
+  /// No description provided for @qrAutoEnrollHelper.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlı olmayan öğrenci yoklama QR\'ını okutunca derse kaydedilir; önceki oturumlar devamsızlık sayılır.'**
+  String get qrAutoEnrollHelper;
+
+  /// No description provided for @qrAutoEnrollOn.
+  ///
+  /// In tr, this message translates to:
+  /// **'QR ile otomatik kayıt: açık'**
+  String get qrAutoEnrollOn;
+
+  /// No description provided for @qrAutoEnrollOff.
+  ///
+  /// In tr, this message translates to:
+  /// **'QR ile otomatik kayıt: kapalı'**
+  String get qrAutoEnrollOff;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

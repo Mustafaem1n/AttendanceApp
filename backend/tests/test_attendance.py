@@ -161,7 +161,9 @@ async def test_scan_closed_session(world: World) -> None:
     assert code(r) == "SESSION_CLOSED"
 
 
-async def test_scan_not_enrolled(world: World, make_user: MakeUser, login_as: LoginAs) -> None:
+async def test_scan_other_section_rejected(
+    world: World, make_user: MakeUser, login_as: LoginAs
+) -> None:
     s = await world.start()
     other_section = await login_as(await make_user())
     await world.client.post(
@@ -169,10 +171,68 @@ async def test_scan_not_enrolled(world: World, make_user: MakeUser, login_as: Lo
         json={"section_id": world.course["sections"][1]["id"]},
         headers=other_section,
     )
+    r = await world.scan(other_section, world.qr(s))
+    assert (r.status_code, code(r)) == (409, "OTHER_SECTION")
+    r = await world.client.get("/me/enrollments", headers=other_section)
+    assert [e["section"]["id"] for e in r.json()] == [world.course["sections"][1]["id"]]
+
+
+async def _close_session(world: World, duration: int = 10) -> None:
+    s = await world.start(duration=duration)
+    await world.scan(world.students[0], world.qr(s))
+    r = await world.client.post(f"/admin/sessions/{s['id']}/close", headers=world.teacher)
+    assert r.status_code == 200
+    world.clock.advance(days=7)
+
+
+async def test_scan_auto_enrolls_and_backfills(
+    world: World, make_user: MakeUser, login_as: LoginAs
+) -> None:
+    # İki hafta yoklama alındı; öğrenci üçüncü hafta ilk kez QR okutuyor
+    await world.client.put(
+        f"/admin/courses/{world.course['id']}",
+        json={"code": "MAT101", "name": "Matematik I", "absence_limit": 2},
+        headers=world.teacher,
+    )
+    await _close_session(world)
+    await _close_session(world)
+    s = await world.start()
+    newcomer = await login_as(await make_user())
+
+    r = await world.scan(newcomer, world.qr(s))
+    assert r.status_code == 200, r.text
+    assert (r.json()["enrolled"], r.json()["backfilled_absences"]) == (True, 2)
+
+    r = await world.client.get("/me/enrollments", headers=newcomer)
+    assert [e["section"]["id"] for e in r.json()] == [world.section_id]
+    r = await world.client.get(f"/me/attendance/{world.course['id']}", headers=newcomer)
+    summary = r.json()["summary"]
+    assert (summary["present"], summary["absent"], summary["remaining"]) == (1, 2, 0)
+
+    # Artık kayıtlı: tekrar okutma normal akışa düşer
+    assert code(await world.scan(newcomer, world.qr(s))) == "ALREADY_MARKED"
+    # Kayıtlı öğrenci yalnızca yoklamaya eklenir
+    r = await world.scan(world.students[1], world.qr(s))
+    assert (r.json()["enrolled"], r.json()["backfilled_absences"]) == (False, 0)
+    detail = await world.client.get(f"/admin/sessions/{s['id']}", headers=world.teacher)
+    assert (detail.json()["present_count"], detail.json()["total_count"]) == (2, 4)
+
+
+async def test_scan_auto_enroll_disabled(
+    world: World, make_user: MakeUser, login_as: LoginAs
+) -> None:
+    s = await world.start()
+    r = await world.client.put(
+        f"/admin/courses/{world.course['id']}",
+        json={"code": "MAT101", "name": "Matematik I", "qr_auto_enroll": False},
+        headers=world.teacher,
+    )
+    assert r.json()["qr_auto_enroll"] is False
     stranger = await login_as(await make_user())
-    for student in (other_section, stranger):
-        r = await world.scan(student, world.qr(s))
-        assert (r.status_code, code(r)) == (403, "NOT_ENROLLED")
+    r = await world.scan(stranger, world.qr(s))
+    assert (r.status_code, code(r)) == (403, "NOT_ENROLLED")
+    r = await world.client.get("/me/enrollments", headers=stranger)
+    assert r.json() == []
 
 
 async def test_scan_wrong_device_and_role(world: World) -> None:

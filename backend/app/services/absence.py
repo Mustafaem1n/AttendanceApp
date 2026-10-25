@@ -24,6 +24,7 @@ from app.models import (
 from app.schemas.absence import (
     AbsenceLevel,
     AbsenceSummary,
+    AttendanceHistoryItem,
     MyCourseAttendance,
     MyCourseAttendanceDetail,
     MySessionRecord,
@@ -160,6 +161,32 @@ async def _my_course(db: AsyncSession, student: User, row: MyRow) -> MyCourseAtt
 
 async def my_attendance(db: AsyncSession, student: User) -> list[MyCourseAttendance]:
     return [await _my_course(db, student, row) for row in await _my_rows(db, student)]
+
+
+async def my_history(db: AsyncSession, student: User) -> list[AttendanceHistoryItem]:
+    """Aktif dönemdeki tüm kayıtlı oturumlar (yeni önce): öğrencinin takvim görünümü.
+    Ayrıldığı derslerin geçmişi de dahildir (kayıt orada kalır)."""
+    term = await require_active_term(db)
+    rows = await db.execute(
+        select(AttendanceSession.id, AttendanceSession.started_at, AttendanceRecord, Course)
+        .join(AttendanceRecord, AttendanceRecord.session_id == AttendanceSession.id)
+        .join(Section, Section.id == AttendanceSession.section_id)
+        .join(Course, Course.id == Section.course_id)
+        .where(AttendanceRecord.student_id == student.id, Course.term_id == term.id)
+        .order_by(AttendanceSession.started_at.desc())
+    )
+    return [
+        AttendanceHistoryItem(
+            session_id=sid,
+            course_id=course.id,
+            course_code=course.code,
+            course_name=course.name,
+            started_at=at,
+            status=record.status,
+            source=record.source,
+        )
+        for sid, at, record, course in rows
+    ]
 
 
 async def my_course_attendance(

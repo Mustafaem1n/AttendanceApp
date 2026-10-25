@@ -10,6 +10,8 @@ import '../../core/feedback.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/schedule/format.dart';
 import 'attendance_repository.dart';
+import '../courses/join_code.dart';
+import '../student/student_repository.dart';
 import 'qr_token.dart';
 import 'scanner_view.dart';
 
@@ -60,7 +62,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     final feedback = ref.read(scanFeedbackProvider);
     if (!QrToken.looksLikePayload(raw)) {
       unawaited(feedback.failure());
-      setState(() => _result = _Result(_Outcome.failure, l10n.errorQrInvalid));
+      // Derse katılım QR'ı yanlışlıkla yoklama tarayıcısında okutuldu
+      final message = JoinCode.looksLikeJoin(raw) ? l10n.joinQrInAttendance : l10n.errorQrInvalid;
+      setState(() => _result = _Result(_Outcome.failure, message));
       return;
     }
 
@@ -69,12 +73,17 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       final r = await ref.read(attendanceRepositoryProvider).scan(raw);
       unawaited(feedback.success());
       ref.invalidate(activeSessionProvider);
+      if (r.enrolled) invalidateStudentCourses(ref);
       if (!mounted) return;
+      final course = '${r.courseCode} – ${sectionLabel(l10n, r.sectionName)}';
       setState(
         () => _result = _Result(
           _Outcome.success,
-          l10n.scanSuccess('${r.courseCode} – ${sectionLabel(l10n, r.sectionName)}'),
-          r.courseName,
+          r.enrolled ? l10n.scanEnrolledSuccess(course) : l10n.scanSuccess(course),
+          [
+            r.courseName,
+            if (r.backfilledAbsences > 0) l10n.scanBackfilledAbsences(r.backfilledAbsences),
+          ].join('\n'),
         ),
       );
       _leave = Timer(ScanScreen.successHold, _exit);
